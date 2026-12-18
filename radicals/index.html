@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>214 bộ thủ · Chinese radicals</title>
+<meta name="claude:search" content="A trainer for the 214 Kangxi radicals (bộ thủ) of Chinese characters. Listen to a radical and pick it, flip anki-style cards that remember which radicals you know, or browse a tappable table of all 214 grouped by stroke count, with pinyin, English meaning, Hán Việt name, side forms and example characters. Dark, quiet drill page like the Spanish numbers trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+/* Same system as Números en español: one narrow column, a tab bar, a big stage, plain controls. Red accent for Chinese. */
+:root {
+  --bg: #1a1514; --panel: #241c1a; --line: #3a2e2b; --fg: #f1e9e6; --muted: #a8968f;
+  --accent: #ff7a66; --accent-ink: #2a0e09; --good: #7fd1a0; --bad: #f0a05a;
+  --font-body: "Karla", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6efec; --panel: #ffffff; --line: #e3d3cd; --fg: #1f1513; --muted: #6e5c56;
+    --accent: #c8321f; --accent-ink: #ffffff; --good: #1d7a45; --bad: #a85a00; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f6efec; --panel: #ffffff; --line: #e3d3cd; --fg: #1f1513; --muted: #6e5c56;
+  --accent: #c8321f; --accent-ink: #ffffff; --good: #1d7a45; --bad: #a85a00; color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 1rem; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.back { color: var(--muted); text-decoration: none; font-size: .875rem; }
+.back:hover { color: var(--fg); }
+.label { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.1; margin: 6px 0 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 8px 0 0; max-width: 52ch; }
+.zh { font-family: var(--font-zh); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; margin-bottom: -1px; color: var(--muted); font-weight: 700; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tab:hover { color: var(--fg); }
+.voicebar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field select, .field input[type="number"], .field input[type="text"], .field input[type="search"] { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.field input[type="range"] { accent-color: var(--accent); width: 140px; }
+.note { font-size: .875rem; color: var(--muted); }
+.note.warn { color: var(--bad); }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; }
+.big { font-family: var(--font-zh); font-weight: 700; font-size: clamp(4.5rem, 24vw, 7.5rem); line-height: 1.05; min-height: 1.1em; }
+.big.dim { color: var(--muted); font-family: var(--font-display); }
+.facts { display: flex; flex-direction: column; gap: 4px; min-height: 3.2em; }
+.py { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.en { font-size: 1.15rem; }
+.sub { color: var(--muted); font-size: .95rem; }
+.sub b { color: var(--fg); font-weight: 500; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 9px 18px; font-weight: 700; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .45; cursor: default; }
+.opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.opt { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px; font-family: var(--font-zh); font-size: 2.4rem; line-height: 1.2; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { border-color: var(--good); color: var(--good); border-width: 2px; }
+.opt.wrong { border-color: var(--bad); color: var(--bad); border-width: 2px; }
+.opt:disabled { cursor: default; }
+.verdict { min-height: 1.5em; font-weight: 700; }
+.verdict.ok { color: var(--good); }
+.verdict.no { color: var(--bad); }
+.score { display: flex; gap: 24px; flex-wrap: wrap; }
+.score div { display: flex; flex-direction: column; }
+.score b { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.meter { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--good); width: 0; }
+.group h3 { margin: 0 0 10px; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.chip { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.chip:hover { border-color: var(--accent); }
+.chip.known { border-color: var(--good); }
+.chip .d { grid-row: span 2; font-family: var(--font-zh); font-weight: 700; font-size: 1.9rem; line-height: 1; }
+.chip .p { font-weight: 700; font-size: .9rem; }
+.chip .p small { color: var(--muted); font-weight: 400; }
+.chip .e { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; line-height: 1.25; }
+.rules { color: var(--muted); font-size: .9375rem; margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.rules b { color: var(--fg); }
+.rules .zh { color: var(--fg); }
+[hidden] { display: none !important; }
+@media (max-width: 420px) { .opt { font-size: 2rem; } }
+@media (prefers-reduced-motion: no-preference) { .btn, .chip, .tab, .opt { transition: border-color .15s, color .15s, filter .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← Harry's creations</a>
+    <div class="label" style="margin-top:14px">中文 · 部首</div>
+    <h1>214 bộ thủ</h1>
+    <p class="lede">The 214 Kangxi radicals, the building blocks of Chinese characters. Hear one and pick it, flip cards until you know them, or look any of them up. Learn a range at a time, say 1 to 40.</p>
+  </header>
+
+  <div class="voicebar">
+    <div class="field"><label class="label" for="voice">Voice</label><select id="voice"></select></div>
+    <div class="field"><label class="label" for="rate">Speed <span id="rateOut">0.8×</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.05" value="0.8"></div>
+    <div class="field"><label class="label" for="min">Radicals from</label><input id="min" type="number" value="1" min="1" max="214" style="width:90px"></div>
+    <div class="field"><label class="label" for="max">To</label><input id="max" type="number" value="40" min="1" max="214" style="width:90px"></div>
+  </div>
+  <div class="note warn" id="novoice" hidden>No Chinese voice was found in this browser. Add a Chinese (China mainland) voice in your system settings, then reload. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese. On Mac: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Reading and the table still work without sound.</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-listen" aria-selected="true" aria-controls="p-listen">听 Listen</button>
+    <button class="tab" role="tab" id="t-read" aria-selected="false" aria-controls="p-read">读 Read</button>
+    <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref">表 Table</button>
+  </div>
+
+  <section id="p-listen" role="tabpanel" aria-labelledby="t-listen" class="wrap" style="gap:18px">
+    <div class="stage">
+      <div class="label">Listen, then pick the radical</div>
+      <div class="big dim" id="lBig">?</div>
+      <div class="row">
+        <button class="btn primary" id="lPlay">▶ Play</button>
+        <button class="btn" id="lSlow">Slower</button>
+      </div>
+      <div class="opts" id="lOpts"></div>
+      <div class="verdict" id="lVerdict" aria-live="polite"></div>
+      <div class="facts" id="lFacts"></div>
+      <div class="row"><button class="btn" id="lNext" hidden>Next radical →</button><button class="btn" id="lGive">Show answer</button></div>
+    </div>
+    <div class="score">
+      <div><span class="label">Correct</span><b id="sOk">0</b></div>
+      <div><span class="label">Tried</span><b id="sAll">0</b></div>
+      <div><span class="label">Streak</span><b id="sStreak">0</b></div>
+      <div><span class="label">Best streak</span><b id="sBest">0</b></div>
+    </div>
+  </section>
+
+  <section id="p-read" role="tabpanel" aria-labelledby="t-read" class="wrap" hidden style="gap:18px">
+    <p class="note" style="margin:0">Look at the radical and say its sound and meaning aloud. Then show the answer. <b>Got it</b> marks it known, so it stops coming up. <b>Again</b> brings it back in a few cards.</p>
+    <div class="stage">
+      <div class="row" style="justify-content:space-between"><span class="label" id="rPos"></span><span class="label" id="rNum"></span></div>
+      <div class="big" id="rBig"></div>
+      <div class="facts" id="rFacts"><span class="sub">Say it, then show the answer.</span></div>
+      <div class="row" id="rFront"><button class="btn primary" id="rShow">Show answer</button><button class="btn" id="rHear">▶ Hear</button></div>
+      <div class="row" id="rBack" hidden><button class="btn" id="rAgain">Again</button><button class="btn primary" id="rGot">Got it</button><button class="btn" id="rHear2">▶ Hear</button></div>
+    </div>
+    <div class="wrap" style="gap:8px">
+      <div class="row" style="justify-content:space-between"><span class="note" id="rKnown"></span></div>
+      <div class="meter"><i id="rMeter"></i></div>
+    </div>
+    <div class="row"><button class="btn" id="rShuffle">Shuffle</button><button class="btn" id="rReset">Forget this range</button></div>
+  </section>
+
+  <section id="p-ref" role="tabpanel" aria-labelledby="t-ref" class="wrap" hidden style="gap:22px">
+    <div class="stage">
+      <div class="row" style="justify-content:space-between"><span class="label">Tap any radical to hear it</span><span class="label" id="dNum"></span></div>
+      <div class="big" id="dBig">水</div>
+      <div class="facts" id="dFacts"></div>
+      <div class="row"><button class="btn primary" id="dHear">▶ Hear</button><button class="btn" id="dKnow"></button></div>
+    </div>
+    <div class="field"><label class="label" for="find">Find by meaning, pinyin, Hán Việt or number</label><input id="find" type="search" placeholder="e.g. water, shui, Thủy, 85" autocomplete="off"></div>
+    <div id="groups" class="wrap" style="gap:22px"></div>
+    <div class="group"><h3>Patterns worth knowing</h3>
+      <ul class="rules">
+        <li><b>Many radicals shrink when they sit on the side.</b> <span class="zh">水→氵</span> water, <span class="zh">人→亻</span> person, <span class="zh">手→扌</span> hand, <span class="zh">心→忄</span> heart, <span class="zh">言→讠</span> speech, <span class="zh">金→钅</span> metal, <span class="zh">食→饣</span> food.</li>
+        <li><b>Some change on top or underneath:</b> <span class="zh">艸→艹</span> grass on top, <span class="zh">竹→⺮</span> bamboo on top, <span class="zh">火→灬</span> fire underneath, <span class="zh">辵→辶</span> walking wraps around the bottom.</li>
+        <li><b><span class="zh">阝</span> means two things.</b> On the left it is mound (<span class="zh">阜</span>), as in <span class="zh">院 阳</span>. On the right it is city (<span class="zh">邑</span>), as in <span class="zh">都 那</span>.</li>
+        <li><b><span class="zh">月</span> is often meat, not moon.</b> In body words like <span class="zh">肚 胖 脸</span> it is the squeezed form of <span class="zh">肉</span>.</li>
+        <li><b><span class="zh">礻</span> and <span class="zh">衤</span> differ by one dot.</b> <span class="zh">礻</span> (spirit) has no extra dot, as in <span class="zh">视</span>. <span class="zh">衤</span> (clothes) has two dots at the right, as in <span class="zh">裤</span>.</li>
+        <li><b>Simplified characters use simplified radicals:</b> <span class="zh">見→见, 貝→贝, 門→门, 馬→马, 魚→鱼, 鳥→鸟, 車→车</span>. The table shows both.</li>
+        <li><b>The radical usually hints at meaning, the other part at sound:</b> <span class="zh">妈</span> = <span class="zh">女</span> woman + <span class="zh">马</span> mǎ.</li>
+      </ul>
+    </div>
+    <p class="note" style="margin:0">Hán Việt names are the Vietnamese readings used for the 214 bộ thủ. "Seen in" lists everyday characters that contain the shape.</p>
+  </section>
+</div>
+<script>
+var DATA = `一||yī|one|Nhất|三 上
+丨||gǔn|line|Cổn|中 个
+丶||zhǔ|dot|Chủ|主 为
+丿||piě|slash|Phiệt|九 乐
+乙|乚|yǐ|second, hook|Ất|也 乳
+亅||jué|hook|Quyết|了 事
+二||èr|two|Nhị|五 些
+亠||tóu|lid|Đầu|六 京
+人|亻|rén|person|Nhân|你 他
+儿||ér|legs, son|Nhân đi|先 兄
+入||rù|enter|Nhập|全
+八|丷|bā|eight, divide|Bát|公 共
+冂||jiōng|down box, border|Quynh|再 册
+冖||mì|cover|Mịch|写 军
+冫||bīng|ice|Băng|冷 冰
+几||jī|small table|Kỷ|凡 凤
+凵||kǎn|open box|Khảm|出 凶
+刀|刂|dāo|knife|Đao|分 到
+力||lì|power|Lực|加 动
+勹||bāo|wrap|Bao|包 勺
+匕||bǐ|spoon|Chủy|北 化
+匚||fāng|box open right|Phương|区 医
+匸||xì|hiding enclosure|Hệ|匹
+十||shí|ten|Thập|千 南
+卜||bǔ|divination|Bốc|占 卡
+卩|㔾|jié|seal|Tiết|印 即
+厂||hǎn|cliff|Hán|厅 历
+厶||sī|private|Khư|去 参
+又||yòu|again, right hand|Hựu|友 双
+口||kǒu|mouth|Khẩu|吃 喝
+囗||wéi|enclosure|Vi|国 四
+土||tǔ|earth|Thổ|地 在
+士||shì|scholar|Sĩ|声 喜
+夂||zhǐ|go|Truy|冬 各
+夊||suī|go slowly|Tuy|夏
+夕||xī|evening|Tịch|外 多
+大||dà|big|Đại|天 太
+女||nǚ|woman|Nữ|好 妈
+子||zǐ|child|Tử|字 学
+宀||mián|roof|Miên|家 字
+寸||cùn|inch|Thốn|对 时
+小|⺌|xiǎo|small|Tiểu|少 尖
+尢|尣|wāng|lame|Uông|就 尤
+尸||shī|corpse, body|Thi|局 层
+屮||chè|sprout|Triệt|屯
+山||shān|mountain|Sơn|岁 岛
+巛|川|chuān|river|Xuyên|州 巡
+工||gōng|work|Công|左 功
+己||jǐ|oneself|Kỷ|记 起
+巾||jīn|cloth|Cân|布 帮
+干||gān|dry, shield|Can|平 幸
+幺||yāo|short thread|Yêu|么 幼
+广||guǎng|shelter|Nghiễm|店 床
+廴||yǐn|long stride|Dẫn|建 延
+廾||gǒng|two hands|Củng|开 弄
+弋||yì|shoot|Dặc|式 代
+弓||gōng|bow|Cung|张 弟
+彐|彑|jì|snout|Kệ|当 寻
+彡||shān|bristle, hair|Sam|形 影
+彳||chì|step|Xích|很 往
+心|忄 ⺗|xīn|heart|Tâm|想 忙
+戈||gē|halberd|Qua|我 成
+戶|户|hù|door|Hộ|房 所
+手|扌|shǒu|hand|Thủ|打 拿
+支||zhī|branch|Chi|枝 技
+攴|攵|pū|tap, strike|Phộc|教 收
+文||wén|script|Văn|这 齐
+斗||dǒu|dipper|Đẩu|料 科
+斤||jīn|axe|Cân|新 近
+方||fāng|square|Phương|放 旅
+无|旡|wú|not have|Vô|既
+日||rì|sun, day|Nhật|明 早
+曰||yuē|say|Viết|最 曾
+月||yuè|moon|Nguyệt|朋 期
+木||mù|tree|Mộc|林 树
+欠||qiàn|lack, yawn|Khiếm|歌 次
+止||zhǐ|stop|Chỉ|正 步
+歹|歺|dǎi|death|Đãi|死 列
+殳||shū|weapon|Thù|没 段
+毋|母|wú|do not|Vô|每 毒
+比||bǐ|compare|Tỷ|毕 皆
+毛||máo|fur|Mao|尾 毫
+氏||shì|clan|Thị|纸 婚
+气||qì|steam, air|Khí|汽 氧
+水|氵 氺|shuǐ|water|Thủy|河 海
+火|灬|huǒ|fire|Hỏa|热 灯
+爪|爫|zhǎo|claw|Trảo|爬 爱
+父||fù|father|Phụ|爸 爷
+爻||yáo|crossed lines|Hào|爽
+爿|丬|qiáng|split wood|Tường|将 状
+片||piàn|slice|Phiến|版 牌
+牙||yá|tooth, fang|Nha|穿 呀
+牛|牜|niú|cow|Ngưu|物 特
+犬|犭|quǎn|dog|Khuyển|猫 狗
+玄||xuán|dark, profound|Huyền|率 畜
+玉|王|yù|jade|Ngọc|玩 球
+瓜||guā|melon|Qua|孤
+瓦||wǎ|tile|Ngõa|瓶 瓷
+甘||gān|sweet|Cam|甜 某
+生||shēng|life, birth|Sinh|星 姓
+用||yòng|use|Dụng|甭
+田||tián|field|Điền|男 思
+疋|⺪|pǐ|bolt of cloth|Sơ|楚 蛋
+疒||nè|sickness|Nạch|病 疼
+癶||bō|footsteps|Bát|登 凳
+白||bái|white|Bạch|的 百
+皮||pí|skin|Bì|被 破
+皿||mǐn|dish|Mãnh|盘 盖
+目||mù|eye|Mục|看 眼
+矛||máo|spear|Mâu|柔 茅
+矢||shǐ|arrow|Thỉ|知 短
+石||shí|stone|Thạch|研 碗
+示|礻|shì|spirit, show|Thị|视 票
+禸||róu|track|Nhựu|离 禹
+禾||hé|grain|Hòa|种 和
+穴||xué|cave|Huyệt|空 穿
+立||lì|stand|Lập|站 位
+竹|⺮|zhú|bamboo|Trúc|笔 笑
+米||mǐ|rice|Mễ|粉 糖
+糸|纟 糹|mì|silk|Mịch|红 给
+缶||fǒu|jar|Phẫu|缸 罐
+网|罒 ⺳|wǎng|net|Võng|罪 罗
+羊|⺶|yáng|sheep|Dương|美 鲜
+羽||yǔ|feather|Vũ|翻 扇
+老|耂|lǎo|old|Lão|考 孝
+而||ér|and, beard|Nhi|耐 需
+耒||lěi|plow|Lỗi|耕
+耳||ěr|ear|Nhĩ|取 闻
+聿||yù|brush|Duật|律 建
+肉|月|ròu|meat|Nhục|肚 胖
+臣||chén|minister|Thần|卧
+自||zì|self, nose|Tự|息 臭
+至||zhì|arrive|Chí|到 室
+臼||jiù|mortar|Cữu|舅
+舌||shé|tongue|Thiệt|话 甜
+舛||chuǎn|oppose|Suyễn|舞
+舟||zhōu|boat|Chu|船 般
+艮||gèn|stopping|Cấn|很 跟
+色||sè|color|Sắc|艳
+艸|艹|cǎo|grass|Thảo|草 茶
+虍||hū|tiger stripes|Hô|虎 虑
+虫||chóng|insect|Trùng|蚊 虾
+血||xuè|blood|Huyết|恤
+行||xíng|walk, go|Hành|街 衡
+衣|衤|yī|clothes|Y|裤 袜
+襾|西 覀|yà|cover|Á|要 票
+見|见|jiàn|see|Kiến|现 觉
+角||jiǎo|horn|Giác|解 触
+言|讠 訁|yán|speech|Ngôn|说 话
+谷||gǔ|valley|Cốc|欲 浴
+豆||dòu|bean|Đậu|短 登
+豕||shǐ|pig|Thỉ|家 象
+豸||zhì|badger, beast|Trãi|貌
+貝|贝|bèi|shell, money|Bối|贵 财
+赤||chì|red|Xích|赫
+走||zǒu|run, walk|Tẩu|起 赶
+足|⻊|zú|foot|Túc|跑 路
+身||shēn|body|Thân|躺 射
+車|车|chē|cart|Xa|轻 军
+辛||xīn|bitter|Tân|辣 辞
+辰||chén|morning|Thần|唇 晨
+辵|辶|chuò|walk|Sước|这 还
+邑|⻏|yì|city (阝 on the right)|Ấp|都 那
+酉||yǒu|wine jar|Dậu|酒 醒
+釆||biàn|distinguish|Biện|番 释
+里||lǐ|village|Lý|量 野
+金|钅 釒|jīn|gold, metal|Kim|钱 银
+長|长|cháng|long|Trường|张 帐
+門|门|mén|gate|Môn|问 间
+阜|⻖|fù|mound (阝 on the left)|Phụ|院 阳
+隶||lì|capture|Đãi|康
+隹||zhuī|short-tailed bird|Chuy|谁 难
+雨||yǔ|rain|Vũ|雪 雷
+青||qīng|blue, green|Thanh|情 请
+非||fēi|wrong, not|Phi|悲 靠
+面||miàn|face|Diện|
+革||gé|leather|Cách|鞋 靴
+韋|韦|wéi|tanned leather|Vi|伟 围
+韭||jiǔ|leek|Cửu|
+音||yīn|sound|Âm|意 暗
+頁|页|yè|head, page|Hiệt|题 顾
+風|风|fēng|wind|Phong|飘
+飛|飞|fēi|fly|Phi|
+食|饣 飠|shí|eat|Thực|饭 饿
+首||shǒu|head|Thủ|道
+香||xiāng|fragrant|Hương|馨
+馬|马|mǎ|horse|Mã|妈 骑
+骨||gǔ|bone|Cốt|滑
+高||gāo|tall|Cao|搞 稿
+髟||biāo|long hair|Bưu|
+鬥||dòu|fight|Đấu|
+鬯||chàng|sacrificial wine|Sưởng|
+鬲||lì|cauldron|Cách|隔 融
+鬼||guǐ|ghost|Quỷ|魂 魔
+魚|鱼|yú|fish|Ngư|鲜 渔
+鳥|鸟|niǎo|bird|Điểu|鸡 鸭
+鹵|卤|lǔ|salt|Lỗ|
+鹿||lù|deer|Lộc|麓
+麥|麦|mài|wheat|Mạch|
+麻||má|hemp|Ma|嘛 摩
+黃|黄|huáng|yellow|Hoàng|横
+黍||shǔ|millet|Thử|黏
+黑||hēi|black|Hắc|墨 默
+黹||zhǐ|embroidery|Chỉ|
+黽|黾|mǐn|frog|Mãnh|绳 蝇
+鼎||dǐng|tripod|Đỉnh|
+鼓||gǔ|drum|Cổ|
+鼠||shǔ|rat|Thử|
+鼻||bí|nose|Tỵ|
+齊|齐|qí|even, uniform|Tề|济 挤
+齒|齿|chǐ|tooth|Xỉ|龄
+龍|龙|lóng|dragon|Long|聋 笼
+龜|龟|guī|turtle|Quy|
+龠||yuè|flute|Dược|`;
+var STROKE_START = [[1,1],[7,2],[30,3],[61,4],[95,5],[118,6],[147,7],[167,8],[176,9],[187,10],[197,11],[201,12],[205,13],[209,14],[211,15],[212,16],[214,17]];
+function strokesOf(n) { var s = 1; STROKE_START.forEach(function (p) { if (n >= p[0]) s = p[1]; }); return s; }
+var R = DATA.trim().split('\n').map(function (line, i) {
+  var f = line.split('|');
+  return { n: i + 1, c: f[0], v: f[1] ? f[1].split(' ') : [], py: f[2], en: f[3], hv: f[4], ex: f[5] || '', s: strokesOf(i + 1) };
+});
+function bare(py) { return py.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+
+var $ = function (id) { return document.getElementById(id); };
+var store = {
+  get: function (k, d) { try { var v = JSON.parse(localStorage.getItem('rad-' + k)); return v === null ? d : v; } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('rad-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+var known = {}; store.get('known', []).forEach(function (n) { known[n] = 1; });
+function saveKnown() { store.set('known', Object.keys(known).map(Number)); }
+
+/* ---------- voice ---------- */
+var synth = window.speechSynthesis || null, voices = [], voiceSel = $('voice'), rate = $('rate');
+function loadVoices() {
+  if (!synth) { $('novoice').hidden = false; $('novoice').textContent = 'This browser has no text-to-speech support. Reading and the table still work without sound.'; return; }
+  voices = synth.getVoices().filter(function (v) { return /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang); });
+  voiceSel.innerHTML = '';
+  voices.forEach(function (v) { var o = document.createElement('option'); o.value = v.voiceURI; o.textContent = v.name + ' (' + v.lang + ')'; voiceSel.appendChild(o); });
+  if (!voices.length) { $('novoice').hidden = false; return; }
+  $('novoice').hidden = true;
+  var saved = store.get('voice', '');
+  var pick = voices.filter(function (v) { return v.voiceURI === saved; })[0]
+    || voices.filter(function (v) { return /(zh|cmn)[-_](CN|Hans)/i.test(v.lang); })[0] || voices[0];
+  voiceSel.value = pick.voiceURI;
+}
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+voiceSel.addEventListener('change', function () { store.set('voice', voiceSel.value); });
+rate.value = store.get('rate', 0.8);
+function drawRate() { $('rateOut').textContent = (+rate.value).toFixed(2).replace(/0$/, '') + '×'; }
+drawRate();
+rate.addEventListener('input', function () { drawRate(); store.set('rate', +rate.value); });
+function say(r, slow) {
+  if (!synth || !r) return;
+  synth.cancel();
+  var u = new SpeechSynthesisUtterance(r.c);
+  var v = voices.filter(function (x) { return x.voiceURI === voiceSel.value; })[0];
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-CN';
+  u.rate = slow ? Math.max(0.4, +rate.value - 0.3) : +rate.value;
+  synth.speak(u);
+}
+
+/* ---------- range ---------- */
+$('min').value = store.get('min', 1); $('max').value = store.get('max', 40);
+function range() {
+  var a = Math.min(214, Math.max(1, parseInt($('min').value, 10) || 1)), b = Math.min(214, Math.max(1, parseInt($('max').value, 10) || 214));
+  if (b < a) { var t = a; a = b; b = t; }
+  return [a, b];
+}
+function pool() { var r = range(); return R.filter(function (x) { return x.n >= r[0] && x.n <= r[1]; }); }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function onRange() { var r = range(); store.set('min', r[0]); store.set('max', r[1]); cur = null; resetListen(); buildDeck(); }
+$('min').addEventListener('change', onRange); $('max').addEventListener('change', onRange);
+
+function factsHTML(r) {
+  var h = '<div class="py">' + esc(r.py) + '</div><div class="en">' + esc(r.en) + '</div>';
+  h += '<div class="sub">Hán Việt <b>' + esc(r.hv) + '</b> · ' + r.s + (r.s === 1 ? ' stroke' : ' strokes') + '</div>';
+  if (r.v.length) h += '<div class="sub">Other forms <b class="zh">' + esc(r.v.join('  ')) + '</b></div>';
+  if (r.ex) h += '<div class="sub">Seen in <b class="zh">' + esc(r.ex) + '</b></div>';
+  return h;
+}
+
+/* ---------- tabs ---------- */
+var TABS = ['listen', 'read', 'ref'];
+function showTab(name) {
+  TABS.forEach(function (t) { var on = t === name; $('t-' + t).setAttribute('aria-selected', on); $('p-' + t).hidden = !on; });
+  if (synth) synth.cancel();
+  store.set('tab', name);
+  if (name === 'ref') drawTable();
+  if (name === 'read') drawCard();
+}
+TABS.forEach(function (t) { $('t-' + t).addEventListener('click', function () { showTab(t); }); });
+
+/* ---------- listen ---------- */
+var cur = null, answered = false;
+var stats = store.get('stats', { ok: 0, all: 0, streak: 0, best: 0 });
+function drawStats() { $('sOk').textContent = stats.ok; $('sAll').textContent = stats.all; $('sStreak').textContent = stats.streak; $('sBest').textContent = stats.best; }
+function resetListen() {
+  $('lBig').textContent = '?'; $('lBig').classList.add('dim'); $('lFacts').innerHTML = ''; $('lVerdict').textContent = '';
+  $('lOpts').innerHTML = ''; $('lNext').hidden = true; $('lGive').hidden = false;
+}
+function nextQ() {
+  var p = pool(), r;
+  do { r = p[Math.floor(Math.random() * p.length)]; } while (cur && r === cur && p.length > 1);
+  cur = r; answered = false; resetListen();
+  var used = {}; used[bare(r.py)] = 1;
+  var near = shuffle(p.length >= 8 ? p : R), others = [];
+  for (var i = 0; i < near.length && others.length < 3; i++) { var b = bare(near[i].py); if (!used[b]) { used[b] = 1; others.push(near[i]); } }
+  shuffle([r].concat(others)).forEach(function (o) {
+    var btn = document.createElement('button'); btn.className = 'opt'; btn.textContent = o.c; btn.setAttribute('aria-label', 'Radical ' + o.c);
+    btn.addEventListener('click', function () { choose(o, btn); });
+    btn._r = o; $('lOpts').appendChild(btn);
+  });
+  say(cur);
+}
+function revealListen() {
+  answered = true;
+  $('lBig').textContent = cur.c; $('lBig').classList.remove('dim');
+  $('lFacts').innerHTML = factsHTML(cur);
+  Array.prototype.forEach.call($('lOpts').children, function (b) { b.disabled = true; if (b._r === cur) b.classList.add('right'); });
+  $('lNext').hidden = false; $('lGive').hidden = true; $('lNext').focus();
+}
+function choose(o, btn) {
+  if (answered) return;
+  var ok = o === cur;
+  stats.all++;
+  if (ok) { stats.ok++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); } else { stats.streak = 0; btn.classList.add('wrong'); }
+  store.set('stats', stats); drawStats();
+  $('lVerdict').textContent = ok ? '对了! Correct.' : 'Not quite. You picked ' + o.c + ' (' + o.py + ', ' + o.en + ').';
+  $('lVerdict').className = 'verdict ' + (ok ? 'ok' : 'no');
+  revealListen();
+}
+$('lPlay').addEventListener('click', function () { if (!cur) nextQ(); else say(cur); });
+$('lSlow').addEventListener('click', function () { if (!cur) nextQ(); else say(cur, true); });
+$('lNext').addEventListener('click', nextQ);
+$('lGive').addEventListener('click', function () {
+  if (!cur || answered) return;
+  stats.all++; stats.streak = 0; store.set('stats', stats); drawStats();
+  $('lVerdict').textContent = 'Skipped'; $('lVerdict').className = 'verdict no'; revealListen(); say(cur);
+});
+
+/* ---------- read (anki-style) ---------- */
+var deck = [], pos = 0, flipped = false;
+function buildDeck() {
+  var p = pool(), unk = p.filter(function (x) { return !known[x.n]; });
+  deck = shuffle(unk.length ? unk : p); pos = 0; drawCard();
+}
+function drawCard() {
+  var p = pool(), k = p.filter(function (x) { return known[x.n]; }).length;
+  $('rKnown').textContent = k + ' of ' + p.length + ' known in #' + range()[0] + ' to #' + range()[1] + (k === p.length ? '. All known, so this round reviews them.' : '');
+  $('rMeter').style.width = (p.length ? 100 * k / p.length : 0) + '%';
+  if (!deck.length) buildDeck();
+  if (pos >= deck.length) { buildDeck(); return; }
+  var r = deck[pos]; flipped = false;
+  $('rBig').textContent = r.c; $('rNum').textContent = '#' + r.n;
+  $('rPos').textContent = 'Card ' + (pos + 1) + ' of ' + deck.length;
+  $('rFacts').innerHTML = '<span class="sub">Say it, then show the answer.</span>';
+  $('rFront').hidden = false; $('rBack').hidden = true;
+}
+function flip() { var r = deck[pos]; if (!r) return; flipped = true; $('rFacts').innerHTML = factsHTML(r); $('rFront').hidden = true; $('rBack').hidden = false; say(r); $('rGot').focus(); }
+$('rShow').addEventListener('click', flip);
+$('rHear').addEventListener('click', function () { say(deck[pos]); });
+$('rHear2').addEventListener('click', function () { say(deck[pos]); });
+$('rGot').addEventListener('click', function () { var r = deck[pos]; if (r) { known[r.n] = 1; saveKnown(); } pos++; drawCard(); });
+$('rAgain').addEventListener('click', function () {
+  var r = deck[pos]; if (!r) return;
+  delete known[r.n]; saveKnown();
+  deck.splice(pos, 1); deck.splice(Math.min(deck.length, pos + 3), 0, r); drawCard();
+});
+$('rShuffle').addEventListener('click', buildDeck);
+$('rReset').addEventListener('click', function () { pool().forEach(function (x) { delete known[x.n]; }); saveKnown(); buildDeck(); });
+document.addEventListener('keydown', function (e) {
+  if ($('p-read').hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === ' ' && !flipped) { e.preventDefault(); flip(); }
+  else if (flipped && (e.key === '1')) $('rAgain').click();
+  else if (flipped && (e.key === '2' || e.key === 'Enter')) { e.preventDefault(); $('rGot').click(); }
+});
+
+/* ---------- table ---------- */
+var sel = R[84];
+function drawDetail() {
+  $('dBig').textContent = sel.c; $('dNum').textContent = '#' + sel.n; $('dFacts').innerHTML = factsHTML(sel);
+  $('dKnow').textContent = known[sel.n] ? '✓ Known' : 'Mark as known';
+}
+$('dHear').addEventListener('click', function () { say(sel); });
+$('dKnow').addEventListener('click', function () { if (known[sel.n]) delete known[sel.n]; else known[sel.n] = 1; saveKnown(); drawDetail(); drawTable(); });
+function matches(r, q) {
+  if (!q) return true;
+  if (/^\d+$/.test(q)) return r.n === +q;
+  var b = bare(q), hv = r.hv.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+  return r.c === q || r.v.indexOf(q) > -1 || r.ex.indexOf(q) > -1 || bare(r.py) === b.replace(/\s/g, '') || r.en.toLowerCase().indexOf(q.toLowerCase()) > -1
+    || hv.indexOf(b.replace(/đ/g, 'd')) > -1;
+}
+function drawTable() {
+  var q = $('find').value.trim(), host = $('groups'); host.innerHTML = '';
+  var by = {};
+  R.forEach(function (r) { if (matches(r, q)) (by[r.s] = by[r.s] || []).push(r); });
+  var any = false;
+  Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).forEach(function (s) {
+    any = true;
+    var g = document.createElement('div'); g.className = 'group';
+    g.innerHTML = '<h3>' + s + (s === 1 ? ' stroke' : ' strokes') + ' · #' + by[s][0].n + (by[s].length > 1 ? '–' + by[s][by[s].length - 1].n : '') + '</h3><div class="chips"></div>';
+    var box = g.querySelector('.chips');
+    by[s].forEach(function (r) {
+      var b = document.createElement('button'); b.className = 'chip' + (known[r.n] ? ' known' : '');
+      b.innerHTML = '<span class="d">' + esc(r.c) + '</span><span class="p">' + esc(r.py) + ' <small>#' + r.n + '</small></span><span class="e">' + esc(r.en) + '</span>';
+      b.addEventListener('click', function () { sel = r; drawDetail(); say(r); window.scrollTo({ top: $('p-ref').offsetTop - 12, behavior: 'smooth' }); });
+      box.appendChild(b);
+    });
+    host.appendChild(g);
+  });
+  if (!any) host.innerHTML = '<p class="note" style="margin:0">Nothing matches that. Try an English word, pinyin without tones, a Hán Việt name, or a number from 1 to 214.</p>';
+}
+$('find').addEventListener('input', drawTable);
+
+drawStats(); drawDetail(); buildDeck();
+var t0 = store.get('tab', 'listen'); if (TABS.indexOf(t0) > -1 && t0 !== 'listen') showTab(t0);
+</script>
+</body>
+</html>

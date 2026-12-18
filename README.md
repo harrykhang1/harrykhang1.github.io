@@ -3,6 +3,7 @@
 Small tools I make for learning languages.
 
 - `/` home page
-- `/chinese/` HSK 2 word trainer
+- `/radicals/` 214 bộ thủ, the Chinese radicals trainer
+- `/chinese-numbers/` 中文数字, Chinese numbers 0 to 10000
 - `/spanish/` Números en español
 - `/travel/` Español para viajar, a 13-lesson travel Spanish course
