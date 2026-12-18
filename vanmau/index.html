@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vận mẫu · Chinese finals</title>
+<meta name="claude:search" content="A two-slide deck of the Chinese finals (vận mẫu) in Vietnamese: the simple finals a o e i u ü and er, then the full summary table of every final grouped under a, o, e, i, u and ü. Warm paper slides you step through with arrows, a tap or the keyboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Outfit:wght@400;500;700&display=swap">
+<style>
+/* Two slides from Harry's pinyin material, kept as they were. Same warm paper palette as the rest of the site. */
+:root {
+  --bg: #fbf4e9;
+  --ink: #1d1a16;
+  --muted: #6b6257;
+  --line: #e6dccd;
+  --tile: #ffffff;
+  --red: #d2382b;
+  --blue: #2e6e8e;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17;
+    --red: #ff6a5a; --blue: #6fb6d6; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  min-height: 100svh; display: flex; flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px max(20px, env(safe-area-inset-bottom, 0px));
+}
+.top { max-width: 1180px; width: 100%; margin: 0 auto 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.back { color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 500; }
+.back:hover { color: var(--ink); }
+.count { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+
+.stage { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; display: flex; align-items: stretch; }
+.slide {
+  display: none; flex: 1; background: var(--tile); border: 1.5px solid var(--line); border-radius: 22px;
+  padding: clamp(18px, 4vw, 44px); flex-direction: column; gap: clamp(16px, 3vw, 32px);
+}
+.slide[data-on] { display: flex; }
+.slide h2 {
+  font-family: var(--font-display); font-weight: 500; color: var(--blue);
+  font-size: clamp(1.25rem, 4.2vw, 2.25rem); margin: 0; line-height: 1.15;
+}
+.slide.center h2 { text-align: center; }
+
+/* Slide 1: the simple finals, each in its own box */
+.boxes { display: flex; flex-wrap: wrap; gap: clamp(10px, 2vw, 20px); }
+.box {
+  border: 2px solid var(--blue); border-radius: 4px; background: var(--tile);
+  width: clamp(54px, 13vw, 104px); height: clamp(54px, 13vw, 104px);
+  display: grid; place-items: center;
+  font-size: clamp(1.5rem, 6vw, 3rem); line-height: 1;
+}
+.row-2 { margin-top: clamp(4px, 2vw, 18px); }
+
+/* Slide 2: the full summary table */
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; table-layout: fixed; }
+td, th {
+  border: 1px solid var(--line); text-align: center; font-weight: 400;
+  padding: clamp(6px, 1.4vw, 14px) 4px; font-size: clamp(.9rem, 2.3vw, 1.5rem); height: clamp(34px, 5vw, 54px);
+}
+th { font-weight: 400; }
+td.er { color: var(--red); }
+.hint { color: var(--muted); font-size: .8125rem; margin: 0; }
+
+.nav { max-width: 1180px; width: 100%; margin: 14px auto 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.btn {
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px; padding: 11px 20px;
+  border: 1.5px solid var(--line); background: var(--tile); color: var(--ink);
+}
+.btn:hover { border-color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.dots { display: flex; gap: 8px; }
+.dot { width: 9px; height: 9px; border-radius: 999px; background: var(--line); border: 0; padding: 0; cursor: pointer; }
+.dot[aria-current="true"] { background: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="back" href="../">← Harry's creations</a>
+  <div class="count"><span id="now">1</span> / 2</div>
+</header>
+
+<main class="stage">
+
+  <section class="slide" id="s1" data-on aria-label="Slide 1">
+    <h2>1. 单韵母 - Vận mẫu đơn</h2>
+    <div>
+      <div class="boxes">
+        <div class="box">a</div>
+        <div class="box">o</div>
+        <div class="box">e</div>
+        <div class="box">i</div>
+        <div class="box">u</div>
+        <div class="box">ü</div>
+      </div>
+      <div class="boxes row-2">
+        <div class="box">er</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide center" id="s2" aria-label="Slide 2">
+    <h2>TỔNG HỢP VẬN MẪU</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>a</th><th>o</th><th>e</th><th>i</th><th>u</th><th>ü</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ai</td><td>ou</td><td>ei</td><td>ia</td><td>ua</td><td>üe</td></tr>
+          <tr><td>ao</td><td>ong</td><td>en</td><td>ie</td><td>uo</td><td>üan</td></tr>
+          <tr><td>an</td><td></td><td>eng</td><td>iao</td><td>uai</td><td>ün</td></tr>
+          <tr><td>ang</td><td></td><td class="er">er</td><td>iou (iu)</td><td>uei (ui)</td><td></td></tr>
+          <tr><td></td><td></td><td></td><td>ian</td><td>uan</td><td></td></tr>
+          <tr><td></td><td></td><td></td><td>iang</td><td>uen (un)</td><td></td></tr>
+          <tr><td></td><td></td><td></td><td>in</td><td>uang</td><td></td></tr>
+          <tr><td></td><td></td><td></td><td>ing</td><td>ueng</td><td></td></tr>
+          <tr><td></td><td></td><td></td><td>iong</td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Slides">
+  <button class="btn" id="prev" disabled>← Trước</button>
+  <div class="dots">
+    <button class="dot" data-go="1" aria-current="true" aria-label="Slide 1"></button>
+    <button class="dot" data-go="2" aria-label="Slide 2"></button>
+  </div>
+  <button class="btn" id="next">Sau →</button>
+</nav>
+
+<script>
+var at = 1, total = 2;
+function show(n) {
+  at = Math.min(total, Math.max(1, n));
+  for (var i = 1; i <= total; i++) {
+    var el = document.getElementById('s' + i);
+    if (i === at) el.setAttribute('data-on', ''); else el.removeAttribute('data-on');
+  }
+  document.getElementById('now').textContent = at;
+  document.getElementById('prev').disabled = at === 1;
+  document.getElementById('next').disabled = at === total;
+  var dots = document.querySelectorAll('.dot');
+  for (var d = 0; d < dots.length; d++) {
+    dots[d].setAttribute('aria-current', (d + 1) === at ? 'true' : 'false');
+  }
+}
+document.getElementById('prev').addEventListener('click', function () { show(at - 1); });
+document.getElementById('next').addEventListener('click', function () { show(at + 1); });
+var dots = document.querySelectorAll('.dot');
+for (var d = 0; d < dots.length; d++) {
+  dots[d].addEventListener('click', function (e) { show(parseInt(e.currentTarget.getAttribute('data-go'), 10)); });
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { show(at + 1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(at - 1); e.preventDefault(); }
+});
+var x0 = null;
+document.querySelector('.stage').addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; }, { passive: true });
+document.querySelector('.stage').addEventListener('touchend', function (e) {
+  if (x0 === null) return;
+  var dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 50) show(dx < 0 ? at + 1 : at - 1);
+  x0 = null;
+}, { passive: true });
+show(1);
+</script>
+</body>
+</html>
