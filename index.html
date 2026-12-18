@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harry's creations</title>
+<meta name="claude:search" content="Harry's personal hub of things he has made: a Chinese HSK 2 word trainer, a Spanish numbers trainer for prices, and a 13-session travel Spanish course. Bright link page with a big tile for each creation, a single column on phones and a wide three-across layout on desktop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Outfit:wght@400;500;700&display=swap">
+<style>
+/* Layout: warm paper page. Phones: name, intro, then tiles stacked. Desktop: wide hero split into a giant name and an intro panel, then three tiles across. */
+:root {
+  --bg: #fbf4e9;
+  --ink: #1d1a16;
+  --muted: #6b6257;
+  --line: #e6dccd;
+  --tile: #ffffff;
+  --red: #d2382b;
+  --red-soft: #fde3df;
+  --amber: #e7a11a;
+  --amber-soft: #fdefcf;
+  --jade: #0e7a62;
+  --jade-soft: #dcefe8;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17;
+    --red: #ff6a5a; --red-soft: #3a1c18; --amber: #f4b942; --amber-soft: #352a12;
+    --jade: #4ec4a4; --jade-soft: #15302a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17;
+  --red: #ff6a5a; --red-soft: #3a1c18; --amber: #f4b942; --amber-soft: #352a12;
+  --jade: #4ec4a4; --jade-soft: #15302a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-block: 44px 64px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+
+.hello { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: end; }
+.tag { font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 14vw, 9rem); line-height: .9; letter-spacing: -.035em; margin: 0; }
+h1 .dot { color: var(--red); }
+.intro { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lede { font-size: 1.125rem; color: var(--muted); max-width: 46ch; margin: 0; text-wrap: pretty; }
+.stats { display: flex; gap: 28px; flex-wrap: wrap; }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.stats span { font-size: .8125rem; color: var(--muted); }
+.langs { display: flex; gap: 8px; flex-wrap: wrap; }
+.lang { font-weight: 700; font-size: .875rem; border-radius: 999px; padding: 5px 12px; }
+.lang.zh { background: var(--red-soft); color: var(--red); }
+.lang.es { background: var(--amber-soft); color: var(--amber); }
+
+@media (min-width: 900px) {
+  body { padding-block: 72px 88px; }
+  .wrap { gap: 56px; }
+  .hello { grid-template-columns: 1.15fr 1fr; gap: 48px; padding-bottom: 40px; border-bottom: 1.5px solid var(--line); }
+  .intro { padding-bottom: 10px; }
+  .lede { font-size: 1.25rem; }
+}
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.section-head h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin: 0; }
+.section-head span { color: var(--muted); font-size: .875rem; }
+
+.grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
+.tile {
+  display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: inherit; min-width: 0;
+  background: var(--tile); border: 1.5px solid var(--line); border-radius: 22px; padding: 22px;
+}
+.tile:hover { border-color: var(--ink); }
+.tile:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.art { border-radius: 14px; height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+@media (min-width: 1000px) { .art { height: 190px; } }
+.art svg { width: 100%; height: 100%; }
+.art.zh { background: var(--red-soft); }
+.art.es { background: var(--amber-soft); }
+.art.tr { background: var(--jade-soft); }
+.tile h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; margin: 0; }
+.tile p { margin: 0; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .8125rem; font-weight: 500; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); }
+.go { margin-top: auto; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.go span { display: inline-block; }
+.tile:hover .go span { transform: translateX(3px); }
+@media (prefers-reduced-motion: no-preference) { .go span, .tile { transition: transform .15s, border-color .15s; } }
+
+footer { color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); padding-top: 18px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hello">
+    <div>
+      <div class="tag">Things I make</div>
+      <h1>Harry<span class="dot">.</span></h1>
+    </div>
+    <div class="intro">
+      <p class="lede">Small tools I built to learn languages, and whatever I make next. Tap one to try it. Each one works right in your browser, on a phone or a computer.</p>
+      <div class="stats">
+        <div><b>3</b><span>creations</span></div>
+        <div><b>2</b><span>languages</span></div>
+        <div><b>167</b><span>Chinese words</span></div>
+        <div><b>13</b><span>Spanish lessons</span></div>
+      </div>
+      <div class="langs"><span class="lang zh">中文</span><span class="lang es">Español</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="made">
+    <div class="section-head"><h2 id="made">Creations</h2><span>Free to use, no sign-up</span></div>
+    <div class="grid" style="margin-top:18px">
+      <a class="tile" href="chinese/">
+        <div class="art zh" aria-hidden="true">
+          <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+            <rect x="58" y="22" width="92" height="108" rx="14" fill="var(--tile)" stroke="var(--red)" stroke-width="3" transform="rotate(-7 104 76)"/>
+            <rect x="170" y="22" width="92" height="108" rx="14" fill="var(--red)" transform="rotate(6 216 76)"/>
+            <text x="104" y="96" text-anchor="middle" font-size="52" font-weight="700" fill="var(--red)" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" transform="rotate(-7 104 76)">学</text>
+            <text x="216" y="96" text-anchor="middle" font-size="52" font-weight="700" fill="var(--tile)" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" transform="rotate(6 216 76)">习</text>
+          </svg>
+        </div>
+        <h3>HSK 2 Chinese words</h3>
+        <p>Flashcards, quizzes and a word list for the 167 new words in HSK 2, with audio.</p>
+        <div class="chips"><span class="chip">中文</span><span class="chip">Flashcards</span><span class="chip">Quiz</span></div>
+        <div class="go">Start learning <span>→</span></div>
+      </a>
+
+      <a class="tile" href="spanish/">
+        <div class="art es" aria-hidden="true">
+          <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="92" cy="76" r="46" fill="var(--amber)"/>
+            <text x="92" y="92" text-anchor="middle" font-size="44" font-weight="800" fill="var(--tile)" font-family="'Bricolage Grotesque',system-ui,sans-serif">347</text>
+            <rect x="156" y="48" width="132" height="22" rx="11" fill="var(--tile)"/>
+            <rect x="156" y="82" width="96" height="22" rx="11" fill="var(--tile)" opacity=".7"/>
+            <path d="M146 62 l-8 8 l8 8" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Números en español</h3>
+        <p>Hear a price and type it, say prices out loud, and look up any number up to 9999.</p>
+        <div class="chips"><span class="chip">Español</span><span class="chip">Listening</span><span class="chip">Prices</span></div>
+        <div class="go">Start practicing <span>→</span></div>
+      </a>
+
+      <a class="tile" href="travel/">
+        <div class="art tr" aria-hidden="true">
+          <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 112 Q160 18 280 112" fill="none" stroke="var(--jade)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+            <circle cx="40" cy="112" r="9" fill="var(--jade)"/>
+            <circle cx="280" cy="112" r="9" fill="var(--tile)" stroke="var(--jade)" stroke-width="3"/>
+            <g transform="translate(160 52) rotate(18)">
+              <path d="M-26 0 L26 0 M6 0 L-6 -18 M6 0 L-6 18 M-20 0 L-26 -8 M-20 0 L-26 8" stroke="var(--jade)" stroke-width="6" stroke-linecap="round" fill="none"/>
+            </g>
+            <rect x="96" y="118" width="128" height="20" rx="10" fill="var(--tile)"/>
+            <text x="160" y="133" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jade)" font-family="'Outfit',system-ui,sans-serif">¿Dónde está…?</text>
+          </svg>
+        </div>
+        <h3>Español para viajar</h3>
+        <p>A 13-lesson travel Spanish course: key phrases with pronunciation, vocab, homework and a survival sheet.</p>
+        <div class="chips"><span class="chip">Español</span><span class="chip">Travel</span><span class="chip">Course</span></div>
+        <div class="go">Open the course <span>→</span></div>
+      </a>
+    </div>
+  </section>
+
+  <footer>More coming soon.</footer>
+</main>
+</body>
+</html>

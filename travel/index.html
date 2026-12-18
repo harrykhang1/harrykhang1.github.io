@@ -1,0 +1,825 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Español para Viajar</title>
+<meta name="claude:search" content="A 13-session travel Spanish course with grammar notes, key phrases with pronunciation, vocabulary, homework and a survival phrase sheet, with progress you can tick off. Calm study-track page with expandable session cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Piazzolla:opsz,wght@8..30,500;8..30,700&family=Karla:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+
+<style>
+/* Layout: one vertical study track — slim sticky status bar, 13 expandable session cards in date order, survival sheet pinned at the end. */
+:root{
+  --paper:#eceee9;
+  --surface:#fbfbf9;
+  --ink:#141d20;
+  --muted:#5a6560;
+  --line:#d3d8d0;
+  --jade:#0e6c58;
+  --jade-wash:#dfe9e4;
+  --marigold:#9e6a04;
+  --alert:#9c2f24;
+  --f-display:"Piazzolla",Georgia,"Times New Roman",serif;
+  --f-body:"Karla","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"DM Mono","SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1412;
+    --surface:#161d1a;
+    --ink:#e8ece7;
+    --muted:#9aa69f;
+    --line:#28322e;
+    --jade:#4ec4a4;
+    --jade-wash:#1a2a26;
+    --marigold:#e0a63c;
+    --alert:#e0796b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1412;
+  --surface:#161d1a;
+  --ink:#e8ece7;
+  --muted:#9aa69f;
+  --line:#28322e;
+  --jade:#4ec4a4;
+  --jade-wash:#1a2a26;
+  --marigold:#e0a63c;
+  --alert:#e0796b;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding-inline:18px;padding-block:0 64px}
+
+/* ---- sticky status bar ---- */
+.bar{
+  position:sticky;
+  top:env(safe-area-inset-top, 0px);
+  z-index:20;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  margin-inline:-18px;
+  padding:9px 18px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.bar-stat{
+  font-family:var(--f-mono);
+  font-size:12px;
+  letter-spacing:.02em;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.bar-stat b{color:var(--ink);font-weight:500}
+.bar-sp{flex:1 1 auto;min-width:0}
+.track{
+  flex:1 1 90px;
+  min-width:70px;
+  height:5px;
+  border-radius:99px;
+  background:var(--line);
+  overflow:hidden;
+}
+.track i{display:block;height:100%;background:var(--jade);width:0;transition:width .25s ease}
+
+/* ---- hero ---- */
+header.hero{padding-block:34px 26px}
+.eyebrow{
+  font-family:var(--f-mono);
+  font-size:11.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--jade);
+  margin:0 0 12px;
+}
+h1{
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:clamp(34px,9vw,54px);
+  line-height:1.04;
+  letter-spacing:-.015em;
+  margin:0;
+  text-wrap:balance;
+}
+h1 span{display:block;color:var(--muted);font-weight:500;font-size:.5em;letter-spacing:0;margin-top:10px}
+.lede{margin:18px 0 0;max-width:62ch;color:var(--muted)}
+.lede b{color:var(--ink);font-weight:500}
+.facts{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;
+}
+.fact{
+  font-family:var(--f-mono);font-size:11.5px;
+  border:1px solid var(--line);border-radius:3px;
+  padding:5px 9px;color:var(--muted);background:var(--surface);
+}
+
+/* ---- controls ---- */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-block:22px 8px}
+button{
+  font-family:var(--f-body);font-size:13px;font-weight:500;
+  color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:3px;
+  padding:8px 12px;cursor:pointer;
+}
+button:hover{border-color:var(--jade)}
+button[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:var(--surface)}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+
+/* ---- section headings ---- */
+.sec-head{
+  display:flex;align-items:baseline;gap:12px;
+  margin-block:40px 16px;padding-bottom:8px;border-bottom:2px solid var(--ink);
+}
+.sec-head h2{
+  font-family:var(--f-display);font-weight:700;font-size:23px;margin:0;letter-spacing:-.01em;
+}
+.sec-head p{margin:0;font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+
+/* ---- session cards ---- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:4px;
+  margin-bottom:9px;
+  overflow:hidden;
+}
+.card[open]{border-color:var(--jade)}
+summary{
+  list-style:none;cursor:pointer;
+  padding:13px 15px;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:13px;
+}
+summary::-webkit-details-marker{display:none}
+.num{
+  font-family:var(--f-mono);font-size:12px;font-weight:500;
+  width:30px;height:30px;flex:none;
+  display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:3px;
+  color:var(--muted);background:var(--paper);
+}
+.card.done .num{background:var(--jade);border-color:var(--jade);color:var(--surface)}
+.s-title{min-width:0}
+.s-title strong{
+  display:block;font-family:var(--f-display);font-weight:700;font-size:17px;line-height:1.25;
+}
+.s-title em{
+  display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:2px;
+}
+.s-title .tr{font-family:var(--f-body);font-weight:400;font-size:13.5px;color:var(--muted)}
+/* demonstratives table (unit 2) */
+.dem-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px;margin-top:2px}
+.dem{width:100%;border-collapse:collapse;font-size:13.5px;min-width:430px}
+.dem th,.dem td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.dem tr:last-child td{border-bottom:0}
+.dem th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--paper)}
+.dem td.pl b{font-family:var(--f-display);color:var(--jade);font-size:15px}
+.dem-note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.dem-note b{color:var(--ink);font-weight:500}
+.s-date{
+  font-family:var(--f-mono);font-size:11px;color:var(--muted);white-space:nowrap;text-align:right;
+}
+.body{padding:2px 15px 18px;border-top:1px solid var(--line);margin-top:0}
+
+/* ---- inner blocks ---- */
+.focus{
+  margin:14px 0 0;padding:11px 13px;
+  background:var(--jade-wash);border-radius:3px;
+  font-size:14px;
+}
+h4{
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--marigold);margin:22px 0 9px;font-weight:500;
+}
+.gram{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.gram li{font-size:14.5px;padding-left:13px;border-left:2px solid var(--line)}
+.gram b{font-weight:700;font-family:var(--f-display);font-size:15.5px}
+
+/* phrases */
+.ph{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.ph>div{background:var(--surface);padding:9px 11px}
+.ph .es{font-family:var(--f-display);font-weight:500;font-size:16px;line-height:1.3}
+.ph .pr{font-family:var(--f-mono);font-size:11.5px;color:var(--jade);margin-top:3px}
+.ph .en{font-size:13.5px;color:var(--muted);margin-top:3px}
+body.hide-en .ph .en{visibility:hidden}
+body.hide-en .ph .en::after{content:"· · ·";visibility:visible;color:var(--line)}
+
+/* vocab */
+.voc{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:7px 16px;margin:0;padding:0}
+.voc div{font-size:14px;display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding-bottom:4px;min-width:0}
+.voc span:first-child{font-weight:500}
+.voc span:last-child{color:var(--muted);font-size:12.5px;text-align:right;flex:none;max-width:52%}
+body.hide-en .voc span:last-child{visibility:hidden}
+
+/* numbers grid */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.nums div{
+  font-family:var(--f-mono);font-size:12.5px;
+  border:1px solid var(--line);border-radius:3px;padding:6px 8px;
+  display:flex;justify-content:space-between;gap:6px;
+}
+.nums b{color:var(--jade);font-weight:500;flex:none}
+
+/* task */
+.task{
+  margin-top:22px;padding:12px 13px;
+  border:1px dashed var(--line);border-radius:3px;font-size:14px;
+}
+.task strong{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;font-weight:500}
+
+/* done toggle */
+.done-row{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.done-row label{display:inline-flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}
+.done-row input{width:17px;height:17px;accent-color:var(--jade);flex:none}
+
+/* survival sheet */
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px 15px}
+.sheet h3{
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--marigold);margin:20px 0 9px;font-weight:500;
+}
+.sheet h3:first-child{margin-top:0}
+.sheet .alert{color:var(--alert)}
+.note{font-size:13px;color:var(--muted);margin-top:26px;max-width:62ch}
+.note code{font-family:var(--f-mono);font-size:12px;color:var(--ink)}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:420px){
+  summary{grid-template-columns:auto 1fr;gap:11px;padding:12px}
+  .s-date{grid-column:2;text-align:left;margin-top:4px}
+  .body{padding-inline:12px}
+}
+</style>
+
+<div class="wrap">
+
+  <div class="bar">
+    <span class="bar-stat" id="count">—</span>
+    <span class="bar-sp track"><i id="fill"></i></span>
+    <span class="bar-stat"><b id="done">0</b>/13 hechas</span>
+  </div>
+
+  <header class="hero">
+    <a href="../" style="display:inline-block;margin-bottom:18px;color:var(--muted);text-decoration:none;font-size:14px">← Harry's creations</a>
+    <p class="eyebrow">Curso intensivo · 9 oct – 6 nov 2026</p>
+    <h1>Español para Viajar<span>Thirteen sessions, three a week, before the trip</span></h1>
+    <p class="lede">A travel-weighted run through the first five chapters of an intro university Spanish course. The grammar arrives in the order you'll actually need it: <b>naming things, asking prices, asking where</b>. Each session is about 45 minutes. The last one lands on <b>Friday 6 November</b>, leaving the weekend clear before you fly.</p>
+    <div class="facts">
+      <span class="fact">13 sesiones</span>
+      <span class="fact">lun · mié · vie</span>
+      <span class="fact">~45 min cada una</span>
+    </div>
+    <div class="controls">
+      <button id="quiz" aria-pressed="false">Ocultar inglés</button>
+      <button id="expand">Abrir todas</button>
+      <button id="reset">Reiniciar progreso</button>
+    </div>
+  </header>
+
+  <section id="plan">
+    <div class="sec-head">
+      <h2>Plan de estudio</h2>
+      <p>13 sesiones</p>
+    </div>
+    <div id="cards"></div>
+  </section>
+
+  <section id="hoja">
+    <div class="sec-head">
+      <h2>Hoja de supervivencia</h2>
+      <p>para el teléfono</p>
+    </div>
+    <div class="sheet" id="sheet"></div>
+    <p class="note">Emergency numbers differ by country. Look up the police, ambulance and tourist-assistance numbers for where you are going and save them to your phone before you fly.</p>
+  </section>
+
+</div>
+
+<script>
+var SESSIONS = [
+{
+  n:1, date:"vie 9 oct", title:"Sonidos y saludos", en:"Sounds and greetings",
+  focus:"Spanish spelling is almost perfectly phonetic. Get the five vowels and the stress rule down on day one and every word afterwards costs you less.",
+  gram:[
+    {t:"Las cinco vocales", d:"a = ah, e = eh, i = ee, o = oh, u = oo. Always. They never slide into each other the way English vowels do."},
+    {t:"El acento (stress)", d:"Word ends in a vowel, -n or -s → stress the second-to-last syllable (mercado → mer-CA-do). Ends in any other consonant → stress the last (hotel → ho-TEL). A written accent overrides both (está → es-TÁ)."},
+    {t:"Letras raras", d:"ñ = \"ny\". ll / y = \"y\" as in yes. h is silent. j and g (before e/i) are a throaty h. r at the start of a word rolls; rr always rolls."},
+    {t:"Tú vs. usted", d:"Both mean \"you\". Use usted with anyone you don't know. Usage varies by country and region, but usted is the safe default with strangers, older people and anyone serving you."}
+  ],
+  phr:[
+    ["Buenos días.","Good morning.","BWEH-nohs DEE-ahs"],
+    ["Buenas tardes. / Buenas noches.","Good afternoon. / Good evening.","BWEH-nahs TAR-dehs / NOH-chehs"],
+    ["Por favor. / Gracias. / De nada.","Please. / Thank you. / You're welcome.","por fah-VOR / GRAH-syahs / deh NAH-dah"],
+    ["Disculpe.","Excuse me. (to get attention)","dees-KOOL-peh"],
+    ["Con permiso.","Excuse me. (to get past someone)","kohn per-MEE-soh"],
+    ["Me llamo Harry. / Soy Harry.","My name is Harry. / I'm Harry.","meh YAH-moh"],
+    ["Mucho gusto.","Nice to meet you.","MOO-choh GOOS-toh"],
+    ["¿Cómo está usted?","How are you? (formal)","KOH-moh es-TAH oos-TED"],
+    ["No hablo mucho español.","I don't speak much Spanish.","noh AH-bloh MOO-choh es-pah-NYOL"],
+    ["¿Habla inglés?","Do you speak English?","AH-blah een-GLEHS"],
+    ["Más despacio, por favor.","Slower, please.","mahs des-PAH-syoh"],
+    ["No entiendo.","I don't understand.","noh en-TYEN-doh"]
+  ],
+  voc:[["sí / no","yes / no"],["señor","sir"],["señora","ma'am"],["señorita","miss"],["bien","well / fine"],["mal","badly"],["también","also"],["pero","but"],["muy","very"],["un poco","a little"]],
+  task:"Say the five vowels out loud ten times. Then introduce yourself aloud five different ways, mixing greeting + name + mucho gusto. Record one on your phone and listen back — that catches the English vowels sneaking in."
+},
+{
+  n:2, date:"lun 12 oct", title:"Las cosas y sus nombres", en:"Nouns, gender, and \"what is this?\"",
+  focus:"Every Spanish noun is masculine or feminine, and the words around it have to agree. This is the single piece of machinery you can't skip.",
+  gram:[
+    {t:"Género", d:"Nouns ending in -o are usually masculine (el mercado), in -a usually feminine (la tienda). Common exceptions: el día, el mapa, el problema, la mano, la foto."},
+    {t:"Artículos", d:"the = el / la (singular), los / las (plural). a/an = un / una; some = unos / unas. Learn every new noun with its article attached — \"la calle\", never just \"calle\"."},
+    {t:"Plurales", d:"Ends in a vowel → add -s (tienda → tiendas). Ends in a consonant → add -es (hotel → hoteles). Ends in -z → -ces (vez → veces)."},
+    {t:"esto / eso / aquello", d:"These three have no gender and no plural. Use them to point at something whose name you don't know (¿Qué es esto?) or at a whole idea (Eso es todo = That's all). Point and say ¿Qué es esto? — this one question will carry you through any market."},
+    {t:"este / ese / aquel", d:"When you do know the noun, use the version that matches its gender and number: este mercado, esta calle, estos boletos, estas bolsas. Same for ese / esa and aquel / aquella. See the table below."},
+    {t:"Tres distancias", d:"Spanish splits \"this / that\" into three distances, where English has two. este = this one, near me. ese = that one, near you or not far. aquel = that one way over there, far from both of us. Not sure which? Use ese."},
+    {t:"aquí / ahí / allí", d:"The same three distances for places (\"here / there\"). aquí = here, where I am. ahí = there, near you or in the area we're talking about. allí = over there, farther away. In Latin America you'll also hear acá (= aquí) and allá (= allí, but vaguer and farther). In fast speech ahí and allí get mixed up all the time, so don't stress the difference."},
+    {t:"Sin tilde", d:"You may see old spellings like éste or ése with an accent. The accent is no longer required. Today it is written este, ese, esto, with none."}
+  ],
+  dem:{
+    head:["Distancia","Lugar","m. sing.","f. sing.","m. pl.","f. pl.","sin género"],
+    rows:[
+      ["Near me (this)","aquí / acá","este","esta","estos","estas","esto"],
+      ["Near you (that)","ahí","ese","esa","esos","esas","eso"],
+      ["Far (that over there)","allí / allá","aquel","aquella","aquellos","aquellas","aquello"]
+    ],
+    note:"Pick by what you are pointing at: <b>este baño</b> (this bathroom), <b>esa tienda</b> (that shop), <b>aquellos buses</b> (those buses way over there). If you don't know the word for it, drop the noun and use <b>esto / eso</b>. Two quick combos: <b>aquí, por favor</b> (here, please) and <b>¿Es allí?</b> (is it over there?)."
+  },
+  phr:[
+    ["¿Qué es esto?","What is this?","keh es ES-toh"],
+    ["¿Cómo se llama esto?","What is this called?","KOH-moh seh YAH-mah ES-toh"],
+    ["¿Cómo se dice \"backpack\" en español?","How do you say \"backpack\" in Spanish?","KOH-moh seh DEE-seh"],
+    ["¿Qué significa eso?","What does that mean?","keh seeg-nee-FEE-kah"],
+    ["¿Puede escribirlo?","Can you write it down?","PWEH-deh es-kree-BEER-loh"],
+    ["Quiero esto, por favor.","I want this one, please.","KYEH-roh ES-toh"],
+    ["Ese, no. Este.","Not that one. This one.","EH-seh noh · ES-teh"],
+    ["¿Es este o ese?","Is it this one or that one?","ehs ES-teh oh EH-seh"],
+    ["¿Es aquí o allí?","Is it here or over there?","ehs ah-KEE oh ah-YEE"],
+    ["Aquí, por favor.","Here, please. (to a driver, say)","ah-KEE por fah-VOR"],
+    ["Eso, allí.","That, over there.","EH-soh ah-YEE"]
+  ],
+  voc:[["el mercado","market"],["la tienda","small shop"],["la panadería","bakery"],["la calle","street"],["el baño","bathroom"],["el agua (f.)","water"],["la cuenta","the bill"],["el dinero","money"],["la llave","key"],["el cuarto","room"],["la mochila","backpack"],["el boleto","ticket"],["la parada","bus stop"],["la bolsa","bag"],["el precio","price"],["la gente","people"]],
+  task:"Walk around your apartment and name fifteen objects out loud with the right article. Anything you can't name, look up and write on a list — those are your personal high-frequency words."
+},
+{
+  n:3, date:"mié 14 oct", title:"Números y precios", en:"Numbers and prices",
+  focus:"The highest-leverage session in the whole course. Prices are quoted fast, in the local currency; if you can't hear numbers you will overpay all week.",
+  gram:[
+    {t:"Concordancia", d:"\"One\" changes gender: un dólar, una cerveza. Veintiuno → veintiún dólares."},
+    {t:"Los cientos", d:"100 alone is cien; 101–199 is ciento (ciento cincuenta). 200–900 agree in gender: doscientos dólares, doscientas personas."},
+    {t:"La moneda", d:"Currency names change by country (pesos, soles, euros, dólares). Learn the number first; the currency name just rides along. Decimals are said with \"con\": 1.50 → uno con cincuenta. Many countries write prices with a decimal comma or a dot for thousands, so read carefully."},
+    {t:"Oír el precio", d:"Prices come at you as a single blur. Ask ¿Cuánto? once, then ¿Puede escribirlo? and let them write the figure. Nobody minds."}
+  ],
+  nums:[["1","uno"],["2","dos"],["3","tres"],["4","cuatro"],["5","cinco"],["6","seis"],["7","siete"],["8","ocho"],["9","nueve"],["10","diez"],["11","once"],["12","doce"],["13","trece"],["14","catorce"],["15","quince"],["16","dieciséis"],["17","diecisiete"],["18","dieciocho"],["19","diecinueve"],["20","veinte"],["30","treinta"],["40","cuarenta"],["50","cincuenta"],["60","sesenta"],["70","setenta"],["80","ochenta"],["90","noventa"],["100","cien"],["200","doscientos"],["500","quinientos"],["1000","mil"],["2000","dos mil"]],
+  phr:[
+    ["¿Cuánto cuesta?","How much does it cost?","KWAN-toh KWES-tah"],
+    ["¿Cuánto cuestan?","How much do they cost? (plural)","KWAN-toh KWES-tahn"],
+    ["¿Cuánto es todo?","How much is it altogether?","KWAN-toh es TOH-doh"],
+    ["Es muy caro.","That's very expensive.","es mwee KAH-roh"],
+    ["¿Me hace un descuento?","Can you give me a discount?","meh AH-seh oon des-KWEN-toh"],
+    ["Le doy cuarenta.","I'll give you forty.","leh doy kwah-REN-tah"],
+    ["¿Acepta tarjeta?","Do you take cards?","ah-SEP-tah tar-HEH-tah"],
+    ["Solo tengo efectivo.","I only have cash.","SOH-loh TEN-goh eh-fek-TEE-voh"],
+    ["¿Tiene cambio de cien?","Do you have change for a hundred?","TYEH-neh KAM-byoh deh syen"],
+    ["Está bien, gracias.","That's fine / no thanks.","es-TAH byen"]
+  ],
+  voc:[["el efectivo","cash"],["la tarjeta","card"],["el cambio","change"],["el billete","banknote"],["barato","cheap"],["caro","expensive"],["gratis","free"],["el descuento","discount"],["la propina","tip"],["el cajero","ATM"]],
+  task:"Write down ten prices between 15 and 850 and say each aloud without looking at the number words. Then have someone (or a text-to-speech app) read prices at you and write the digits — hearing is harder than saying."
+},
+{
+  n:4, date:"vie 16 oct", title:"Verbos -ar, ser y estar", en:"-ar verbs, and the two verbs for \"to be\"",
+  focus:"Your first real conjugation, plus the ser/estar split that English speakers trip over for years. The travel shortcut: estar for where things are.",
+  gram:[
+    {t:"Verbos -ar", d:"Drop -ar, add: -o, -as, -a, -amos, -an. hablar → hablo, hablas, habla, hablamos, hablan. Same for comprar, buscar, necesitar, tomar, pagar, llegar."},
+    {t:"Ser", d:"soy, eres, es, somos, son. Identity and permanent traits: Soy de California. Es mi amigo. El mercado es grande."},
+    {t:"Estar", d:"estoy, estás, está, estamos, están. Location and temporary states: ¿Dónde está el baño? Estoy cansado. El café está frío."},
+    {t:"Regla de viaje", d:"If you're asking where something is, it's always está. ¿Dónde está…? is the second-most useful question in this course."}
+  ],
+  phr:[
+    ["¿Dónde está el baño?","Where is the bathroom?","DOHN-deh es-TAH el BAH-nyoh"],
+    ["¿Dónde está la parada del bus?","Where is the bus stop?","lah pah-RAH-dah del boos"],
+    ["¿Dónde hay un cajero?","Where is there an ATM?","DOHN-deh eye oon kah-HEH-roh"],
+    ["Busco el mercado.","I'm looking for the market.","BOOS-koh el mer-KAH-doh"],
+    ["Necesito un taxi.","I need a taxi.","neh-seh-SEE-toh"],
+    ["Estoy perdido. / perdida.","I'm lost.","es-TOY per-DEE-doh"],
+    ["Soy de California, de Estados Unidos.","I'm from California, in the US.","soy deh … es-TAH-dohs oo-NEE-dohs"],
+    ["Hablo un poco de español.","I speak a little Spanish.","AH-bloh oon POH-koh"],
+    ["¿Dónde compro un chip para el teléfono?","Where do I buy a SIM card?","DOHN-deh KOHM-proh oon cheep"]
+  ],
+  voc:[["hablar","to speak"],["comprar","to buy"],["buscar","to look for"],["necesitar","to need"],["tomar","to take / drink"],["pagar","to pay"],["llegar","to arrive"],["caminar","to walk"],["aquí","here"],["allí","there"],["cansado","tired"],["abierto","open"],["cerrado","closed"]],
+  task:"Conjugate hablar, comprar and necesitar out loud until you stop thinking. Then write six sentences about your actual trip — Necesito un hotel en el centro, Busco la terminal — and say them."
+},
+{
+  n:5, date:"lun 19 oct", title:"Ir, tener y direcciones", en:"Going, having, and getting directions",
+  focus:"Three irregular verbs that do an enormous amount of work, plus the vocabulary for understanding the answer when someone points down a street.",
+  gram:[
+    {t:"Verbos -er / -ir", d:"-er: como, comes, come, comemos, comen. -ir: vivo, vives, vive, vivimos, viven. Only the nosotros form differs between them."},
+    {t:"Ir", d:"voy, vas, va, vamos, van. Voy al centro. ¿Va al aeropuerto este bus?"},
+    {t:"Ir a + infinitivo", d:"This is your whole future tense. Voy a comprar = I'm going to buy. Vamos a comer = we're going to eat. Learn this instead of the real future tense."},
+    {t:"Tener", d:"tengo, tienes, tiene, tenemos, tienen. Also makes states: tengo hambre (hungry), tengo sed (thirsty), tengo frío (cold), tengo prisa (in a hurry)."}
+  ],
+  phr:[
+    ["¿Cómo llego a la terminal?","How do I get to the terminal?","KOH-moh YEH-goh ah"],
+    ["¿Está lejos? / ¿Está cerca?","Is it far? / Is it close?","es-TAH LEH-hohs / SEHR-kah"],
+    ["¿Cuántas cuadras?","How many blocks?","KWAN-tahs KWAH-drahs"],
+    ["Siga derecho.","Go straight ahead.","SEE-gah deh-REH-choh"],
+    ["A la derecha. / A la izquierda.","To the right. / To the left.","ah lah deh-REH-chah / ees-KYEHR-dah"],
+    ["En la esquina.","On the corner.","en lah es-KEE-nah"],
+    ["Voy al centro mañana.","I'm going downtown tomorrow.","voy ahl SEN-troh"],
+    ["Vamos a comer algo.","Let's go eat something.","VAH-mohs ah koh-MEHR AHL-goh"],
+    ["Tengo hambre. / Tengo sed.","I'm hungry. / I'm thirsty.","TEN-goh AHM-breh / sed"],
+    ["¿Me puede mostrar en el mapa?","Can you show me on the map?","meh PWEH-deh mohs-TRAR"]
+  ],
+  voc:[["derecho","straight ahead"],["la cuadra","block"],["la esquina","corner"],["cerca de","near to"],["lejos de","far from"],["al lado de","next to"],["enfrente de","across from"],["detrás de","behind"],["arriba","up / upstairs"],["abajo","down"],["la iglesia","church"],["el parque","park"],["la plaza","main square"]],
+  task:"Pull up any Spanish-speaking city on a map and narrate a route out loud: Siga derecho tres cuadras, a la derecha en la esquina. Then do the reverse — have someone give you directions in Spanish and follow them on the map."
+},
+{
+  n:6, date:"mié 21 oct", title:"Repaso y el mercado", en:"Review and the market",
+  focus:"Nothing new. Everything from the first five sessions, pushed through the one situation you'll be in most: standing in front of a stall with something in your hand.",
+  gram:[
+    {t:"Repaso", d:"Noun gender and articles, numbers to 1000, -ar verbs, ser vs. estar, ir, tener, direction words. If any of these feel shaky, this is the session to go back."},
+    {t:"Cantidades", d:"una libra (a pound), medio kilo, una docena (a dozen), un poco más, un poco menos, otro / otra (another)."},
+    {t:"Comparar", d:"más grande (bigger), más pequeño (smaller), más barato (cheaper), otro color (a different colour)."},
+    {t:"Regatear", d:"Bargaining is normal in craft markets, not in shops or restaurants. Ask the price, look unconvinced, name about two-thirds, settle in the middle. Stay friendly — it's a conversation, not a fight."}
+  ],
+  phr:[
+    ["¿Cuánto por este?","How much for this one?","KWAN-toh por ES-teh"],
+    ["¿Tiene otro color?","Do you have another colour?","TYEH-neh OH-troh koh-LOR"],
+    ["¿Tiene uno más grande?","Do you have a bigger one?","OO-noh mahs GRAHN-deh"],
+    ["¿Me lo deja en sesenta?","Would you let it go for sixty?","meh loh DEH-hah en"],
+    ["Me llevo dos.","I'll take two.","meh YEH-voh dohs"],
+    ["Solo estoy viendo, gracias.","I'm just looking, thanks.","SOH-loh es-TOY VYEN-doh"],
+    ["Está muy bonito.","It's very nice.","es-TAH mwee boh-NEE-toh"],
+    ["¿Usted lo hizo?","Did you make it?","oos-TED loh EE-soh"],
+    ["Regreso más tarde.","I'll come back later.","reh-GREH-soh mahs TAR-deh"]
+  ],
+  voc:[["la libra","pound"],["el kilo","kilo"],["la docena","dozen"],["otro / otra","another"],["más / menos","more / less"],["grande / pequeño","big / small"],["el color","colour"],["rojo","red"],["azul","blue"],["verde","green"],["negro","black"],["blanco","white"],["la artesanía","handicrafts"],["el recuerdo","souvenir"]],
+  task:"Run the full market scene out loud, start to finish: greet, ask what it is, ask the price, ask for a discount, counter, agree, pay, thank. Do it three times with different prices."
+},
+{
+  n:7, date:"vie 23 oct", title:"Comida y restaurantes", en:"Food and eating out",
+  focus:"Ordering, asking what's in it, and the two sentences that matter most if something would make you ill.",
+  gram:[
+    {t:"Querer (e→ie)", d:"quiero, quieres, quiere, queremos, quieren. Quiero is fine but blunt; quisiera (I would like) is the polite form and is worth memorising as a fixed phrase."},
+    {t:"Me gusta / me gustan", d:"Literally \"it pleases me\". Singular thing → me gusta el café. Plural → me gustan los frijoles. No me gusta = I don't like it."},
+    {t:"Sin / con", d:"sin = without, con = with. Sin picante, sin hielo, con limón. Two of the most useful words on any menu."},
+    {t:"El agua", d:"Bottled water is agua embotellada. Ask sin gas (still) or con gas (sparkling). In many places tap water isn't drunk, and ¿Se puede tomar el agua de la llave? is a normal question."}
+  ],
+  phr:[
+    ["Una mesa para dos, por favor.","A table for two, please.","OO-nah MEH-sah PAH-rah dohs"],
+    ["¿Qué me recomienda?","What do you recommend?","keh meh reh-koh-MYEN-dah"],
+    ["Quisiera el pollo, por favor.","I'd like the chicken, please.","kee-SYEH-rah el POH-yoh"],
+    ["¿Qué lleva este plato?","What's in this dish?","keh YEH-vah ES-teh PLAH-toh"],
+    ["Sin picante, por favor.","Not spicy, please.","seen pee-KAHN-teh"],
+    ["Soy alérgico a los mariscos.","I'm allergic to shellfish.","soy ah-LEHR-hee-koh"],
+    ["Un agua sin gas, por favor.","A still water, please.","oon AH-gwah seen gahs"],
+    ["¿Está incluida la propina?","Is the tip included?","in-kloo-EE-dah lah proh-PEE-nah"],
+    ["La cuenta, por favor.","The bill, please.","lah KWEN-tah"],
+    ["Para llevar.","To go.","PAH-rah yeh-VAR"],
+    ["Estaba delicioso.","That was delicious.","es-TAH-bah deh-lee-SYOH-soh"]
+  ],
+  voc:[["el desayuno","breakfast"],["el almuerzo","lunch"],["la cena","dinner"],["el pollo","chicken"],["la carne","meat"],["los frijoles","beans"],["el arroz","rice"],["las tortillas","tortillas"],["los huevos","eggs"],["el plátano","plantain"],["la sopa","soup"],["el aguacate","avocado"],["el café","coffee"],["el jugo","juice"],["la cerveza","beer"],["picante","spicy"]],
+  task:"Order a full meal out loud — drink, main, a question about an ingredient, the bill. Then do it again as if you're allergic to something, and again as if the first thing you wanted was sold out."
+},
+{
+  n:8, date:"lun 26 oct", title:"Transporte y la hora", en:"Getting around and telling time",
+  focus:"Buses, trains, taxis and boats are all sorted out by asking someone. Time comes with it, because every answer is a departure time.",
+  gram:[
+    {t:"La hora", d:"Es la una (1:00). Son las dos / tres / … for everything else. Son las tres y media (3:30), y cuarto (3:15), menos cuarto (2:45), y veinte (3:20)."},
+    {t:"De la mañana / tarde / noche", d:"a las ocho de la mañana = 8am. Schedules on signs often use 24-hour time (18:00), but people speak in 12."},
+    {t:"A + hora", d:"¿A qué hora sale? (what time does it leave?) → Sale a las seis. The a is doing the work of English \"at\"."},
+    {t:"Medios de transporte", d:"el autobús (bus), el tren, el metro, el taxi, el barco (boat), el avión. Local words differ by country, so point and ask ¿Este va a…? to confirm any of them."}
+  ],
+  phr:[
+    ["¿A qué hora sale?","What time does it leave?","ah keh OH-rah SAH-leh"],
+    ["¿A qué hora llega?","What time does it arrive?","ah keh OH-rah YEH-gah"],
+    ["¿Cuánto tarda?","How long does it take?","KWAN-toh TAR-dah"],
+    ["¿Cuánto cuesta el pasaje al aeropuerto?","How much is the fare to the airport?","el pah-SAH-heh ahl ah-eh-roh-PWER-toh"],
+    ["¿Este bus va al centro?","Does this bus go downtown?","ES-teh boos vah ahl SEN-troh"],
+    ["¿Dónde me bajo?","Where do I get off?","DOHN-deh meh BAH-hoh"],
+    ["Me bajo aquí, por favor.","I'm getting off here, please.","meh BAH-hoh ah-KEE"],
+    ["Pare aquí, por favor.","Stop here, please.","PAH-reh ah-KEE"],
+    ["¿Hay otro más tarde?","Is there a later one?","eye OH-troh mahs TAR-deh"],
+    ["¿Me avisa cuando lleguemos?","Will you tell me when we get there?","meh ah-VEE-sah KWAN-doh"]
+  ],
+  voc:[["el autobús","bus"],["el tren","train"],["el taxi","taxi"],["el barco","boat"],["la terminal","bus terminal"],["el pasaje","fare"],["la maleta","suitcase"],["el viaje","trip"],["salir","to leave"],["llegar","to arrive"],["temprano","early"],["tarde","late"],["ahora","now"]],
+  task:"Say twelve clock times aloud at random. Then run a ticket-counter scene: destination, departure, duration, price, confirm."
+},
+{
+  n:9, date:"mié 28 oct", title:"Alojamiento y problemas", en:"Lodging and things going wrong",
+  focus:"Checking in, and the small set of sentences for when the shower is cold or the key doesn't turn.",
+  gram:[
+    {t:"Hay", d:"One word, means both \"there is\" and \"there are\". ¿Hay agua caliente? ¿Hay wifi? No hay. It never conjugates — the easiest high-value word in Spanish."},
+    {t:"Concordancia de adjetivos", d:"Adjectives match the noun: un cuarto pequeño, una habitación pequeña, dos cuartos pequeños. Adjectives normally come after the noun."},
+    {t:"No funciona", d:"The all-purpose \"it's broken\". No funciona la ducha / el aire / la llave. Pair it with a pointed finger and you're understood."},
+    {t:"El tiempo", d:"Hace calor (it's hot), hace frío, está lloviendo (it's raining). Check the forecast for where you are going and pack by it."}
+  ],
+  phr:[
+    ["Tengo una reservación a nombre de Harry.","I have a reservation under Harry.","ah NOHM-breh deh"],
+    ["¿Hay habitaciones disponibles?","Do you have rooms available?","ah-bee-tah-SYOH-nehs dees-poh-NEE-blehs"],
+    ["¿Cuánto por noche?","How much per night?","KWAN-toh por NOH-cheh"],
+    ["¿Hay agua caliente?","Is there hot water?","eye AH-gwah kah-LYEN-teh"],
+    ["¿Cuál es la clave del wifi?","What's the wifi password?","kwahl es lah KLAH-veh"],
+    ["No funciona la ducha.","The shower doesn't work.","noh foon-SYOH-nah lah DOO-chah"],
+    ["Necesito toallas, por favor.","I need towels, please.","toh-AH-yahs"],
+    ["¿A qué hora es el check-out?","What time is check-out?","ah keh OH-rah es"],
+    ["¿Puedo dejar mi maleta aquí?","Can I leave my suitcase here?","PWEH-doh deh-HAR"],
+    ["Hace frío en la noche.","It gets cold at night.","AH-seh FREE-oh"]
+  ],
+  voc:[["la habitación","room"],["la llave","key"],["la toalla","towel"],["el papel higiénico","toilet paper"],["la ducha","shower"],["el ventilador","fan"],["la cama","bed"],["la sábana","sheet"],["limpio / sucio","clean / dirty"],["la clave","password"],["la noche","night"],["disponible","available"]],
+  task:"Run a check-in start to finish, then invent three problems with the room and complain about each in one sentence. Write the wifi question on a note — you will use it in the first ten minutes of every stay."
+},
+{
+  n:10, date:"vie 30 oct", title:"Pedir con cortesía y el pasado", en:"Polite requests and a first past tense",
+  focus:"Poder turns every blunt sentence into a polite one, and a handful of past-tense forms lets you talk about the day you just had.",
+  gram:[
+    {t:"Poder (o→ue)", d:"puedo, puedes, puede, podemos, pueden. ¿Me puede ayudar? ¿Puedo pagar con tarjeta? This is the politeness switch for the whole language."},
+    {t:"¿Me puede…?", d:"Attach any infinitive: ¿Me puede ayudar / repetir / escribir / mostrar / llamar un taxi? One pattern, dozens of sentences."},
+    {t:"Pretérito — yo", d:"-ar verbs → -é (compré, hablé, llegué). -er/-ir → -í (comí, salí). Irregulars worth memorising: fui (I went / I was), tuve (I had), estuve (I was)."},
+    {t:"Pretérito — él/ella", d:"-ar → -ó (compró), -er/-ir → -ió (comió). You mostly need to recognise these, not produce them."}
+  ],
+  phr:[
+    ["¿Me puede ayudar?","Can you help me?","meh PWEH-deh ah-yoo-DAR"],
+    ["¿Puede repetir, por favor?","Can you repeat that, please?","PWEH-deh reh-peh-TEER"],
+    ["¿Me puede escribir el precio?","Can you write the price down?","es-kree-BEER el PREH-syoh"],
+    ["¿Puedo pagar con tarjeta?","Can I pay by card?","PWEH-doh pah-GAR"],
+    ["¿Me puede llamar un taxi?","Can you call me a taxi?","yah-MAR oon TAK-see"],
+    ["¿Se puede tomar fotos?","Is it okay to take photos?","seh PWEH-deh toh-MAR FOH-tohs"],
+    ["Fui al museo ayer.","I went to the museum yesterday.","fwee ahl moo-SEH-oh ah-YEHR"],
+    ["Compré esto en el mercado.","I bought this at the market.","kohm-PREH ES-toh"],
+    ["Ya comí, gracias.","I already ate, thanks.","yah koh-MEE"],
+    ["Me gustó mucho.","I liked it a lot.","meh goos-TOH MOO-choh"]
+  ],
+  voc:[["ayer","yesterday"],["hoy","today"],["mañana","tomorrow"],["anoche","last night"],["ya","already"],["todavía no","not yet"],["ayudar","to help"],["repetir","to repeat"],["mostrar","to show"],["esperar","to wait"],["permiso","permission"]],
+  task:"Take five blunt sentences from earlier sessions and rebuild each with ¿Me puede…? or ¿Puedo…? Then describe yesterday in four past-tense sentences — real ones, about your actual day."
+},
+{
+  n:11, date:"lun 2 nov", title:"Salud y emergencias", en:"Health, pharmacy, emergencies",
+  focus:"The session you hope to waste. Learn it cold anyway — these are the sentences you can't look up when you need them.",
+  gram:[
+    {t:"Doler", d:"Works like gustar. Me duele la cabeza (my head hurts), me duele el estómago. Plural thing → me duelen los pies. Use el/la, not \"my\"."},
+    {t:"Tener + estado", d:"tengo fiebre (fever), tengo tos (cough), tengo náuseas, tengo frío, tengo sueño. Spanish \"has\" these states rather than \"is\" them."},
+    {t:"La farmacia", d:"Pharmacists in many countries advise directly and sell many things over the counter. ¿Tiene algo para…? is the normal opening."},
+    {t:"Números de emergencia", d:"Numbers differ by country: 911 works in Mexico and several other countries, 112 in Spain and the EU, and many places have their own. Look up police, ambulance and tourist-assistance numbers for where you are going and save them before you fly."}
+  ],
+  phr:[
+    ["Necesito una farmacia.","I need a pharmacy.","far-MAH-syah"],
+    ["¿Tiene algo para el dolor de estómago?","Do you have something for a stomach ache?","AHL-goh PAH-rah el doh-LOR"],
+    ["Me duele la cabeza.","My head hurts.","meh DWEH-leh lah kah-BEH-sah"],
+    ["Tengo fiebre.","I have a fever.","TEN-goh FYEH-breh"],
+    ["Soy alérgico a la penicilina.","I'm allergic to penicillin.","ah-LEHR-hee-koh ah lah"],
+    ["¿Dónde está el hospital más cercano?","Where's the nearest hospital?","mahs sehr-KAH-noh"],
+    ["Necesito un doctor.","I need a doctor.","oon dok-TOR"],
+    ["¡Ayuda!","Help!","ah-YOO-dah"],
+    ["Me robaron.","I've been robbed.","meh roh-BAH-rohn"],
+    ["Perdí mi pasaporte.","I lost my passport.","per-DEE mee pah-sah-POR-teh"],
+    ["Llame a la policía.","Call the police.","YAH-meh ah lah poh-lee-SEE-ah"]
+  ],
+  voc:[["la farmacia","pharmacy"],["la pastilla","pill / tablet"],["la medicina","medicine"],["el dolor","pain"],["la fiebre","fever"],["la cabeza","head"],["el estómago","stomach"],["la garganta","throat"],["el hospital","hospital"],["la policía","police"],["el seguro","insurance"],["la embajada","embassy"]],
+  task:"Say the four emergency sentences until they come out without thinking. Save the local emergency numbers in your phone tonight, plus your country's embassy contact, and write your allergy sentence on the back of a card in your wallet."
+},
+{
+  n:12, date:"mié 4 nov", title:"Entender el español real", en:"Understanding fast, real-world speech",
+  focus:"Textbook Spanish gets you understood. This session is about understanding people back when they speak at full speed. Slang and regional words change a lot by country, so leave those for when you arrive and listen for them.",
+  gram:[
+    {t:"Tú, usted, vos, vosotros", d:"Tú and usted are the two you will produce. You may hear vos (parts of Latin America) and vosotros (Spain). Recognise them, don't use them. Usted is safe everywhere."},
+    {t:"Palabras de relleno", d:"pues, bueno, a ver, es que, o sea: small filler words that buy thinking time. Mostly ignore them and listen for what comes after."},
+    {t:"Diminutivos", d:"-ito / -ita softens things: poquito, cerquita, un momentito. It signals friendliness more than size."},
+    {t:"Cuando se acelera", d:"Catch the first word and the last word and guess the middle. Then repeat back what you think you heard: ¿Dijo que…? People will correct you kindly."}
+  ],
+  phr:[
+    ["Pues, a ver…","Well, let's see…","pwes, ah behr"],
+    ["Es que no entiendo bien.","It's just that I don't understand well.","es keh noh en-TYEN-doh byen"],
+    ["¿Dijo cuarenta o catorce?","Did you say forty or fourteen?","DEE-hoh kwah-REN-tah oh kah-TOR-seh"],
+    ["¿Dijo que…?","Did you say that…?","DEE-hoh keh"],
+    ["¿Puede decirlo de otra manera?","Can you say it another way?","PWEH-deh deh-SEER-loh deh OH-trah mah-NEH-rah"],
+    ["¿Cómo se escribe?","How do you spell it?","KOH-moh seh es-KREE-beh"],
+    ["Un momentito, por favor.","Just a moment, please.","oon moh-men-TEE-toh"],
+    ["Claro, gracias.","Of course, thanks.","KLAH-roh"]
+  ],
+  voc:[["pues","well"],["bueno","well / okay"],["a ver","let's see"],["o sea","I mean"],["es que","it's just that"],["claro","of course"],["entonces","so / then"],["ya","already / got it"],["mira / mire","look"],["oye / oiga","hey / listen"],["un momentito","a moment"],["otra manera","another way"]],
+  task:"Watch fifteen minutes of a Spanish-language news clip or vlog from anywhere without subtitles and write down every word you catch. Then watch again with subtitles. The gap between the two lists is your real level."
+},
+{
+  n:13, date:"vie 6 nov", title:"Repaso final y simulacro", en:"Final review and dress rehearsal",
+  focus:"No new material. Six full scenes, out loud, start to finish — then pack the survival sheet onto your phone and stop studying.",
+  gram:[
+    {t:"Los seis simulacros", d:"1. Arrival: taxi from the airport, agree a price, give an address. 2. Hotel check-in with one problem. 3. Restaurant: order, ask an ingredient, get the bill. 4. Market: price, discount, buy. 5. Bus terminal: destination, time, duration, fare. 6. Pharmacy: describe a symptom, ask for something."},
+    {t:"Las cinco preguntas", d:"If everything else falls out of your head, these five carry a whole week: ¿Cuánto cuesta? ¿Dónde está…? ¿A qué hora…? ¿Tiene…? ¿Me puede ayudar?"},
+    {t:"Cuando no entiendes", d:"Three sentences, in order: ¿Puede repetir? → Más despacio, por favor. → ¿Puede escribirlo? There is no fourth sentence you need."},
+    {t:"El último consejo", d:"Open every interaction with buenos días and close it with gracias, muy amable. People are usually patient with learners, and the greeting buys you more goodwill than perfect grammar would."}
+  ],
+  phr:[
+    ["Buenos días, ¿me puede ayudar?","Good morning, can you help me?","meh PWEH-deh ah-yoo-DAR"],
+    ["Disculpe, ¿cuánto cuesta esto?","Excuse me, how much is this?","KWAN-toh KWES-tah ES-toh"],
+    ["¿Dónde está la terminal, por favor?","Where's the terminal, please?","DOHN-deh es-TAH"],
+    ["¿A qué hora sale el próximo?","What time does the next one leave?","el PROK-see-moh"],
+    ["¿Tiene algo más barato?","Do you have anything cheaper?","AHL-goh mahs bah-RAH-toh"],
+    ["Más despacio, por favor. No entiendo.","Slower please. I don't understand.","mahs des-PAH-syoh"],
+    ["Muchas gracias, muy amable.","Thank you very much, that's very kind.","mwee ah-MAH-bleh"]
+  ],
+  voc:[["próximo","next"],["último","last"],["amable","kind"],["listo","ready"],["todo bien","all good"],["claro","of course"],["¿verdad?","right?"],["tal vez","maybe"],["seguro","sure / safe"],["despacio","slowly"]],
+  task:"Run all six scenes out loud without notes. Any scene that stalls, reread that session's phrase list and run it again. Then screenshot the survival sheet below and put it in your phone's favourites."
+}
+];
+
+var SHEET = [
+ {h:"Las cinco preguntas", alert:false, items:[
+   ["¿Cuánto cuesta?","How much is it?"],
+   ["¿Dónde está…?","Where is…?"],
+   ["¿A qué hora sale?","What time does it leave?"],
+   ["¿Tiene…?","Do you have…?"],
+   ["¿Me puede ayudar?","Can you help me?"]
+ ]},
+ {h:"Cortesía", alert:false, items:[
+   ["Buenos días / Buenas tardes","Good morning / afternoon"],
+   ["Por favor · Gracias · Muy amable","Please · Thanks · Very kind of you"],
+   ["Disculpe · Con permiso","Excuse me · Coming through"],
+   ["Mucho gusto","Nice to meet you"],
+   ["Con mucho gusto","You're very welcome"]
+ ]},
+ {h:"Cuando no entiendes", alert:false, items:[
+   ["¿Puede repetir?","Can you repeat that?"],
+   ["Más despacio, por favor.","Slower, please."],
+   ["¿Puede escribirlo?","Can you write it down?"],
+   ["No hablo mucho español.","I don't speak much Spanish."]
+ ]},
+ {h:"Dinero", alert:false, items:[
+   ["¿Cuánto es todo?","How much altogether?"],
+   ["Es muy caro. ¿Me hace un descuento?","Too expensive. Any discount?"],
+   ["Solo tengo efectivo.","I only have cash."],
+   ["¿Tiene cambio de cien?","Change for a hundred?"],
+   ["La cuenta, por favor.","The bill, please."]
+ ]},
+ {h:"Emergencia", alert:true, items:[
+   ["¡Ayuda!","Help!"],
+   ["Necesito un doctor.","I need a doctor."],
+   ["Soy alérgico a la penicilina.","I'm allergic to penicillin."],
+   ["Me robaron. / Perdí mi pasaporte.","I was robbed. / I lost my passport."],
+   ["Policía · Ambulancia","Look up and save the local numbers before you fly"]
+ ]}
+];
+
+var KEY = "gt-espanol-hechas-v1";
+
+function load(){
+  try{ var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : []; }
+  catch(e){ return []; }
+}
+function save(a){
+  try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){}
+}
+
+var done = load();
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function sessionHTML(s){
+  var h = '';
+  h += '<details class="card' + (done.indexOf(s.n) > -1 ? ' done' : '') + '" data-n="' + s.n + '">';
+  h += '<summary><span class="num">' + s.n + '</span>';
+  h += '<span class="s-title"><strong>' + esc(s.title) + ' <span class="tr">(' + esc(s.en) + ')</span></strong></span>';
+  h += '<span class="s-date">' + esc(s.date) + '</span></summary>';
+  h += '<div class="body">';
+  h += '<p class="focus">' + esc(s.focus) + '</p>';
+
+  h += '<h4>Gramática</h4><ul class="gram">';
+  for (var i = 0; i < s.gram.length; i++){
+    h += '<li><b>' + esc(s.gram[i].t) + '</b> — ' + esc(s.gram[i].d) + '</li>';
+  }
+  h += '</ul>';
+
+  if (s.dem){
+    h += '<h4>Palabras cortas: este, ese, aquí, allí…</h4><div class="dem-wrap"><table class="dem"><thead><tr>';
+    for (var a = 0; a < s.dem.head.length; a++){ h += '<th>' + esc(s.dem.head[a]) + '</th>'; }
+    h += '</tr></thead><tbody>';
+    for (var r = 0; r < s.dem.rows.length; r++){
+      h += '<tr>';
+      for (var c = 0; c < s.dem.rows[r].length; c++){
+        h += (c < 2) ? '<td>' + esc(s.dem.rows[r][c]) + '</td>' : '<td class="pl"><b>' + esc(s.dem.rows[r][c]) + '</b></td>';
+      }
+      h += '</tr>';
+    }
+    h += '</tbody></table></div><p class="dem-note">' + s.dem.note + '</p>';
+  }
+
+  if (s.nums){
+    h += '<h4>Números</h4><div class="nums">';
+    for (var k = 0; k < s.nums.length; k++){
+      h += '<div><b>' + esc(s.nums[k][0]) + '</b><span>' + esc(s.nums[k][1]) + '</span></div>';
+    }
+    h += '</div>';
+  }
+
+  h += '<h4>Frases clave</h4><div class="ph">';
+  for (var j = 0; j < s.phr.length; j++){
+    h += '<div><div class="es">' + esc(s.phr[j][0]) + '</div><div class="pr">' + esc(s.phr[j][2]) + '</div><div class="en">' + esc(s.phr[j][1]) + '</div></div>';
+  }
+  h += '</div>';
+
+  h += '<h4>Vocabulario</h4><div class="voc">';
+  for (var v = 0; v < s.voc.length; v++){
+    h += '<div><span>' + esc(s.voc[v][0]) + '</span><span>' + esc(s.voc[v][1]) + '</span></div>';
+  }
+  h += '</div>';
+
+  h += '<div class="task"><strong>Tarea</strong>' + esc(s.task) + '</div>';
+  h += '<div class="done-row"><label><input type="checkbox" id="chk-' + s.n + '"' + (done.indexOf(s.n) > -1 ? ' checked' : '') + '> Sesión ' + s.n + ' completada</label></div>';
+  h += '</div></details>';
+  return h;
+}
+
+function sheetHTML(){
+  var h = '';
+  for (var i = 0; i < SHEET.length; i++){
+    var g = SHEET[i];
+    h += '<h3' + (g.alert ? ' class="alert"' : '') + '>' + esc(g.h) + '</h3><div class="ph">';
+    for (var j = 0; j < g.items.length; j++){
+      h += '<div><div class="es">' + esc(g.items[j][0]) + '</div><div class="en">' + esc(g.items[j][1]) + '</div></div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+function paint(){
+  var n = done.length;
+  document.getElementById("done").textContent = n;
+  document.getElementById("fill").style.width = (n / 13 * 100) + "%";
+}
+
+function countdown(){
+  var trip = new Date(2026, 10, 10);
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var days = Math.round((trip - today) / 86400000);
+  var el = document.getElementById("count");
+  if (days > 1){ el.innerHTML = "<b>" + days + "</b> días para el viaje"; }
+  else if (days === 1){ el.innerHTML = "<b>Mañana</b> sale el vuelo"; }
+  else if (days === 0){ el.innerHTML = "<b>¡Hoy!</b> Buen viaje"; }
+  else { el.innerHTML = "<b>¡Buen viaje!</b>"; }
+}
+
+(function init(){
+  var out = '';
+  for (var i = 0; i < SESSIONS.length; i++){ out += sessionHTML(SESSIONS[i]); }
+  document.getElementById("cards").innerHTML = out;
+  document.getElementById("sheet").innerHTML = sheetHTML();
+  paint();
+  countdown();
+
+  document.getElementById("cards").addEventListener("change", function(e){
+    var t = e.target;
+    if (t.type !== "checkbox") return;
+    var card = t.closest(".card");
+    var n = parseInt(card.getAttribute("data-n"), 10);
+    var at = done.indexOf(n);
+    if (t.checked && at === -1){ done.push(n); card.classList.add("done"); }
+    else if (!t.checked && at > -1){ done.splice(at, 1); card.classList.remove("done"); }
+    save(done);
+    paint();
+  });
+
+  var quiz = document.getElementById("quiz");
+  quiz.addEventListener("click", function(){
+    var on = quiz.getAttribute("aria-pressed") === "true";
+    quiz.setAttribute("aria-pressed", on ? "false" : "true");
+    document.body.classList.toggle("hide-en", !on);
+    quiz.textContent = on ? "Ocultar inglés" : "Mostrar inglés";
+  });
+
+  var exp = document.getElementById("expand");
+  exp.addEventListener("click", function(){
+    var cards = document.querySelectorAll(".card");
+    var anyClosed = false;
+    for (var i = 0; i < cards.length; i++){ if (!cards[i].open){ anyClosed = true; break; } }
+    for (var j = 0; j < cards.length; j++){ cards[j].open = anyClosed; }
+    exp.textContent = anyClosed ? "Cerrar todas" : "Abrir todas";
+  });
+
+  document.getElementById("reset").addEventListener("click", function(){
+    done = [];
+    save(done);
+    var boxes = document.querySelectorAll('.done-row input');
+    for (var i = 0; i < boxes.length; i++){ boxes[i].checked = false; }
+    var cards = document.querySelectorAll(".card");
+    for (var j = 0; j < cards.length; j++){ cards[j].classList.remove("done"); }
+    paint();
+  });
+})();
+</script>
+
+</body></html>

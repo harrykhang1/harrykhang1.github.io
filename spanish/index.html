@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Números en Español</title>
+<meta name="claude:search" content="A Spanish numbers trainer for travel prices. Listen to a spoken number and type the digits, say ten prices aloud and check yourself, or look up any number from 0 to 9999 in a tappable reference table. Dark, quiet drill page like a language flashcard app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column, a tab bar, a big numeral stage, and plain controls underneath. Dark-first, like the task card it came from. */
+:root {
+  --bg: #151c1a;
+  --panel: #1c2623;
+  --line: #2c3a36;
+  --fg: #e9eeeb;
+  --muted: #93a39d;
+  --accent: #f0b95a;
+  --accent-ink: #231805;
+  --good: #7fd1a0;
+  --bad: #f08a7a;
+  --font-body: "Karla", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eef2ef; --panel: #ffffff; --line: #cfd9d4; --fg: #17211e; --muted: #5b6b65;
+    --accent: #b36a00; --accent-ink: #ffffff; --good: #1d7a45; --bad: #b3392a; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eef2ef; --panel: #ffffff; --line: #cfd9d4; --fg: #17211e; --muted: #5b6b65;
+  --accent: #b36a00; --accent-ink: #ffffff; --good: #1d7a45; --bad: #b3392a; color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 1rem; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.back { color: var(--muted); text-decoration: none; font-size: .875rem; }
+.back:hover { color: var(--fg); }
+.label { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.1; margin: 6px 0 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 8px 0 0; max-width: 52ch; }
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; margin-bottom: -1px; color: var(--muted); font-weight: 700; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tab:hover { color: var(--fg); }
+
+.voicebar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field select, .field input[type="number"], .field input[type="text"] {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0;
+}
+.field input[type="range"] { accent-color: var(--accent); width: 140px; }
+.note { font-size: .875rem; color: var(--muted); }
+.note.warn { color: var(--bad); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; display: flex; flex-direction: column; gap: 18px; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 11vw, 4.2rem); line-height: 1.05; font-variant-numeric: tabular-nums; min-height: 1.1em; overflow-wrap: anywhere; }
+.big.dim { color: var(--muted); }
+.words { font-size: 1.25rem; font-weight: 500; min-height: 1.6em; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 9px 18px; font-weight: 700; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .45; cursor: default; }
+.answer { display: flex; flex-wrap: wrap; gap: 10px; }
+.answer input { flex: 1 1 140px; min-width: 0; font-family: var(--font-display); font-size: 1.6rem; font-variant-numeric: tabular-nums; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+.verdict { min-height: 1.5em; font-weight: 700; }
+.verdict.ok { color: var(--good); }
+.verdict.no { color: var(--bad); }
+.score { display: flex; gap: 24px; flex-wrap: wrap; }
+.score div { display: flex; flex-direction: column; }
+.score b { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card .n { font-family: var(--font-display); font-weight: 700; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.card .w { min-height: 3em; color: var(--fg); overflow-wrap: anywhere; }
+.card .w.hidden { color: var(--muted); font-style: italic; }
+.card .row { gap: 8px; }
+.card .btn { padding: 6px 14px; font-size: .875rem; }
+
+.group h3 { margin: 0 0 10px; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.chip { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.chip:hover { border-color: var(--accent); }
+.chip .d { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.chip .e { color: var(--muted); font-size: .9rem; text-align: right; overflow-wrap: anywhere; }
+.rules { color: var(--muted); font-size: .9375rem; margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.rules b { color: var(--fg); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { .btn, .chip, .tab { transition: border-color .15s, color .15s, filter .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← Harry's creations</a>
+    <div class="label" style="margin-top:14px">Español</div>
+    <h1>Números en español</h1>
+    <p class="lede">Practice with prices. Hear a number and write the digits, or see the digits and say them aloud. Hearing is harder than saying, so start with Escuchar.</p>
+  </header>
+
+  <div class="voicebar" id="voicebar">
+    <div class="field"><label class="label" for="voice">Voice</label><select id="voice"></select></div>
+    <div class="field"><label class="label" for="rate">Speed <span id="rateOut">0.9×</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.05" value="0.9"></div>
+    <div class="field"><label class="label" for="unit">Say after number</label>
+      <select id="unit"><option value="">nothing</option><option value="quetzales">quetzales</option><option value="pesos">pesos</option><option value="euros">euros</option><option value="dólares">dólares</option></select></div>
+  </div>
+  <div class="note warn" id="novoice" hidden>No Spanish voice was found in this browser. Add one in your system settings (on Mac: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices), then reload.</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-listen" aria-selected="true" aria-controls="p-listen">Escuchar</button>
+    <button class="tab" role="tab" id="t-speak" aria-selected="false" aria-controls="p-speak">Hablar</button>
+    <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref">Tabla</button>
+  </div>
+
+  <section id="p-listen" role="tabpanel" aria-labelledby="t-listen" class="wrap" style="gap:18px">
+    <div class="row">
+      <div class="field"><label class="label" for="min">From</label><input id="min" type="number" value="15" min="0" max="9999" style="width:100px"></div>
+      <div class="field"><label class="label" for="max">To</label><input id="max" type="number" value="850" min="1" max="9999" style="width:100px"></div>
+    </div>
+    <div class="stage">
+      <div class="label">Listen, then type the digits</div>
+      <div class="big dim" id="lBig">?</div>
+      <div class="row">
+        <button class="btn primary" id="lPlay">▶ Play</button>
+        <button class="btn" id="lSlow">Slower</button>
+      </div>
+      <form class="answer" id="lForm" autocomplete="off">
+        <input id="lIn" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Digits" aria-label="Digits you heard">
+        <button class="btn primary" id="lCheck" type="submit">Check</button>
+      </form>
+      <div class="verdict" id="lVerdict" aria-live="polite"></div>
+      <div class="words" id="lWords"></div>
+      <div class="row"><button class="btn" id="lNext" hidden>Next number →</button><button class="btn" id="lGive">Show answer</button></div>
+    </div>
+    <div class="score">
+      <div><span class="label">Correct</span><b id="sOk">0</b></div>
+      <div><span class="label">Tried</span><b id="sAll">0</b></div>
+      <div><span class="label">Streak</span><b id="sStreak">0</b></div>
+      <div><span class="label">Best streak</span><b id="sBest">0</b></div>
+    </div>
+  </section>
+
+  <section id="p-speak" role="tabpanel" aria-labelledby="t-speak" class="wrap" hidden style="gap:18px">
+    <p class="note" style="margin:0">Ten prices. Say each one aloud without peeking, then reveal the words and play the voice to check yourself.</p>
+    <div class="row"><button class="btn primary" id="sNew">New ten prices</button><button class="btn" id="sRevealAll">Reveal all</button></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="p-ref" role="tabpanel" aria-labelledby="t-ref" class="wrap" hidden style="gap:22px">
+    <div class="stage">
+      <div class="label">Try any number, 0 to 9999</div>
+      <form class="answer" id="rForm" autocomplete="off">
+        <input id="rIn" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 347" value="347" aria-label="Number to convert">
+        <button class="btn primary" type="submit">Say it</button>
+      </form>
+      <div class="words" id="rWords"></div>
+    </div>
+    <div class="group"><h3>0 – 29 (tap to hear)</h3><div class="chips" id="g1"></div></div>
+    <div class="group"><h3>Tens</h3><div class="chips" id="g2"></div></div>
+    <div class="group"><h3>Hundreds</h3><div class="chips" id="g3"></div></div>
+    <div class="group"><h3>Patterns worth knowing</h3>
+      <ul class="rules">
+        <li><b>16 to 29</b> are one word: dieciséis, veintidós. Accents appear on 16, 22, 23, 26.</li>
+        <li><b>31 to 99</b> join with <b>y</b>: treinta y uno, noventa y nueve.</li>
+        <li><b>100</b> alone is <b>cien</b>. Past that it is <b>ciento</b>: ciento cinco.</li>
+        <li><b>500, 700, 900</b> are irregular: quinientos, setecientos, novecientos.</li>
+        <li><b>1000</b> is just <b>mil</b>, never "un mil".</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+var SMALL = ['', 'uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince',
+  'dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco',
+  'veintiséis','veintisiete','veintiocho','veintinueve'];
+var TENS = ['', '', '', 'treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+var HUND = ['', 'ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+
+function under100(n) {
+  if (n < 30) return SMALL[n];
+  var t = Math.floor(n / 10), u = n % 10;
+  return TENS[t] + (u ? ' y ' + SMALL[u] : '');
+}
+function under1000(n) {
+  if (n === 100) return 'cien';
+  var h = Math.floor(n / 100), r = n % 100, out = [];
+  if (h) out.push(HUND[h]);
+  if (r) out.push(under100(r));
+  return out.join(' ');
+}
+function words(n) {
+  n = Math.floor(n);
+  if (n === 0) return 'cero';
+  var out = [];
+  if (n >= 1000) {
+    var t = Math.floor(n / 1000);
+    if (t === 1) out.push('mil');
+    else {
+      var tw = under1000(t).replace(/veintiuno$/, 'veintiún').replace(/uno$/, 'un');
+      out.push(tw + ' mil');
+    }
+    n %= 1000;
+  }
+  if (n) out.push(under1000(n));
+  return out.join(' ');
+}
+
+var voices = [], synth = window.speechSynthesis || null;
+var $ = function (id) { return document.getElementById(id); };
+var voiceSel = $('voice'), rate = $('rate'), unit = $('unit');
+
+function loadVoices() {
+  if (!synth) { $('novoice').hidden = false; $('novoice').textContent = 'This browser has no text-to-speech support. You can still use the written drills.'; return; }
+  voices = synth.getVoices().filter(function (v) { return /^es/i.test(v.lang); });
+  var saved = ''; try { saved = localStorage.getItem('num-voice') || ''; } catch (e) {}
+  voiceSel.innerHTML = '';
+  voices.forEach(function (v) {
+    var o = document.createElement('option'); o.value = v.voiceURI; o.textContent = v.name + ' (' + v.lang + ')'; voiceSel.appendChild(o);
+  });
+  if (!voices.length) { $('novoice').hidden = false; return; }
+  $('novoice').hidden = true;
+  var pick = voices.filter(function (v) { return v.voiceURI === saved; })[0]
+    || voices.filter(function (v) { return /es[-_](MX|US|419)/i.test(v.lang); })[0] || voices[0];
+  voiceSel.value = pick.voiceURI;
+}
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+voiceSel.addEventListener('change', function () { try { localStorage.setItem('num-voice', voiceSel.value); } catch (e) {} });
+rate.addEventListener('input', function () { $('rateOut').textContent = (+rate.value).toFixed(2).replace(/0$/, '') + '×'; });
+
+function say(n, opts) {
+  if (!synth) return;
+  opts = opts || {};
+  synth.cancel();
+  var text = words(n) + (unit.value ? ' ' + unit.value : '');
+  var u = new SpeechSynthesisUtterance(text);
+  var v = voices.filter(function (x) { return x.voiceURI === voiceSel.value; })[0];
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-MX';
+  u.rate = opts.slow ? Math.max(0.5, +rate.value - 0.3) : +rate.value;
+  synth.speak(u);
+}
+
+var TABS = ['listen', 'speak', 'ref'];
+function showTab(name) {
+  TABS.forEach(function (t) {
+    var on = t === name;
+    $('t-' + t).setAttribute('aria-selected', on);
+    $('p-' + t).hidden = !on;
+  });
+  if (synth) synth.cancel();
+  try { localStorage.setItem('num-tab', name); } catch (e) {}
+}
+TABS.forEach(function (t) { $('t-' + t).addEventListener('click', function () { showTab(t); if (t === 'speak' && !$('cards').children.length) newTen(); }); });
+
+var cur = null, answered = false;
+var stats = { ok: 0, all: 0, streak: 0, best: 0 };
+try { var s = JSON.parse(localStorage.getItem('num-stats') || 'null'); if (s) stats = s; } catch (e) {}
+function saveStats() { try { localStorage.setItem('num-stats', JSON.stringify(stats)); } catch (e) {} }
+function drawStats() { $('sOk').textContent = stats.ok; $('sAll').textContent = stats.all; $('sStreak').textContent = stats.streak; $('sBest').textContent = stats.best; }
+
+function range() {
+  var a = Math.max(0, parseInt($('min').value, 10) || 0), b = Math.min(9999, parseInt($('max').value, 10) || 0);
+  if (b < a) { var t = a; a = b; b = t; }
+  return [a, b];
+}
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+function nextNumber() {
+  var r = range(), n;
+  do { n = rnd(r[0], r[1]); } while (n === cur && r[1] > r[0]);
+  cur = n; answered = false;
+  $('lBig').textContent = '?'; $('lBig').classList.add('dim');
+  $('lWords').textContent = ''; $('lVerdict').textContent = ''; $('lVerdict').className = 'verdict';
+  $('lIn').value = ''; $('lIn').disabled = false; $('lCheck').disabled = false; $('lNext').hidden = true; $('lGive').hidden = false;
+  say(cur); $('lIn').focus();
+}
+function reveal() {
+  $('lBig').textContent = cur; $('lBig').classList.remove('dim');
+  $('lWords').textContent = words(cur) + (unit.value ? ' ' + unit.value : '');
+  $('lNext').hidden = false; $('lGive').hidden = true; $('lCheck').disabled = true; $('lIn').disabled = true; answered = true;
+  $('lNext').focus();
+}
+$('lPlay').addEventListener('click', function () { if (cur === null) nextNumber(); else say(cur); });
+$('lSlow').addEventListener('click', function () { if (cur === null) nextNumber(); else say(cur, { slow: true }); });
+$('lNext').addEventListener('click', nextNumber);
+$('lGive').addEventListener('click', function () {
+  if (cur === null || answered) return;
+  stats.all++; stats.streak = 0; saveStats(); drawStats();
+  $('lVerdict').textContent = 'Skipped'; $('lVerdict').className = 'verdict no'; reveal();
+});
+$('lForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (cur === null) { nextNumber(); return; }
+  if (answered) return;
+  var v = $('lIn').value.replace(/[^0-9]/g, '');
+  if (v === '') return;
+  var ok = parseInt(v, 10) === cur;
+  stats.all++;
+  if (ok) { stats.ok++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); }
+  else stats.streak = 0;
+  saveStats(); drawStats();
+  $('lVerdict').textContent = ok ? '¡Correcto!' : 'Not quite. You typed ' + parseInt(v, 10) + '.';
+  $('lVerdict').className = 'verdict ' + (ok ? 'ok' : 'no');
+  reveal();
+});
+$('min').addEventListener('change', function () { cur = null; });
+$('max').addEventListener('change', function () { cur = null; });
+
+function newTen() {
+  var r = range(), box = $('cards'), used = {};
+  box.innerHTML = '';
+  var count = Math.min(10, r[1] - r[0] + 1);
+  while (Object.keys(used).length < count) used[rnd(r[0], r[1])] = 1;
+  Object.keys(used).map(Number).forEach(function (n) {
+    var c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<div class="n"></div><div class="w hidden">Say it aloud, then reveal.</div>' +
+      '<div class="row"><button class="btn rv">Reveal</button><button class="btn pl">▶ Hear</button></div>';
+    c.querySelector('.n').textContent = n;
+    var w = c.querySelector('.w');
+    function show() { w.textContent = words(n) + (unit.value ? ' ' + unit.value : ''); w.classList.remove('hidden'); }
+    c.querySelector('.rv').addEventListener('click', show);
+    c.querySelector('.pl').addEventListener('click', function () { show(); say(n); });
+    c._show = show;
+    box.appendChild(c);
+  });
+}
+$('sNew').addEventListener('click', newTen);
+$('sRevealAll').addEventListener('click', function () { Array.prototype.forEach.call($('cards').children, function (c) { c._show(); }); });
+
+function chips(host, nums) {
+  nums.forEach(function (n) {
+    var b = document.createElement('button'); b.className = 'chip';
+    b.innerHTML = '<span class="d">' + n + '</span><span class="e">' + words(n) + '</span>';
+    b.addEventListener('click', function () { say(n); });
+    host.appendChild(b);
+  });
+}
+var a = []; for (var i = 0; i <= 29; i++) a.push(i);
+chips($('g1'), a);
+chips($('g2'), [30, 40, 50, 60, 70, 80, 90]);
+chips($('g3'), [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]);
+
+function tryIt() {
+  var v = parseInt($('rIn').value.replace(/[^0-9]/g, ''), 10);
+  if (isNaN(v) || v > 9999) { $('rWords').textContent = 'Enter a whole number from 0 to 9999.'; return; }
+  $('rWords').textContent = words(v); say(v);
+}
+$('rForm').addEventListener('submit', function (e) { e.preventDefault(); tryIt(); });
+$('rWords').textContent = words(347);
+
+drawStats();
+try { var t0 = localStorage.getItem('num-tab'); if (t0 && TABS.indexOf(t0) > -1 && t0 !== 'listen') { showTab(t0); if (t0 === 'speak') newTen(); } } catch (e) {}
+</script>
+</body>
+</html>
