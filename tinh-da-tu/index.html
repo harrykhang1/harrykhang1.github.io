@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>静夜思 · Tĩnh dạ tứ</title>
+<meta name="claude:search" content="Li Bai's poem 静夜思 (Jìng yè sī, Tĩnh dạ tứ): the four lines in Chinese characters with tone-marked pinyin above each character, then the same poem read in Hán Việt and a plain Vietnamese translation. Warm paper page in the style of Harry's site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Outfit:wght@400;500;700&display=swap">
+<style>
+/* One poem: Hán tự with pinyin on top, then Hán Việt and Vietnamese. Same warm paper palette as the rest of the site. */
+:root {
+  --bg: #fbf4e9;
+  --ink: #1d1a16;
+  --muted: #6b6257;
+  --line: #e6dccd;
+  --tile: #ffffff;
+  --red: #d2382b;
+  --red-soft: #fde3df;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-han: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Noto Sans SC", "PingFang SC", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17;
+    --red: #ff6a5a; --red-soft: #3a1c18; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px max(40px, env(safe-area-inset-bottom, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.back { color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 500; }
+.back:hover { color: var(--ink); }
+
+.card { background: var(--tile); border: 1.5px solid var(--line); border-radius: 22px; padding: clamp(20px, 5vw, 48px); }
+.label { font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+
+/* Chinese with pinyin */
+.zh { text-align: center; font-family: var(--font-han); }
+.zh h1 { font-weight: 700; font-size: clamp(2rem, 8vw, 3.2rem); margin: 0; line-height: 1.2; color: var(--red); }
+.zh .by { font-size: clamp(1.1rem, 4vw, 1.5rem); margin: 4px 0 clamp(18px, 4vw, 30px); color: var(--muted); }
+.zh .line { font-size: clamp(1.9rem, 8.4vw, 3.1rem); margin: 0; line-height: 1.1; letter-spacing: .04em; }
+.zh .line + .line { margin-top: clamp(10px, 2.6vw, 18px); }
+ruby { ruby-position: over; }
+rt { font-family: var(--font-body); font-size: clamp(.8rem, 2.6vw, 1rem); color: var(--muted); letter-spacing: 0; font-weight: 500; padding-bottom: 2px; }
+.zh h1 rt { color: var(--red); opacity: .8; }
+
+/* Hán Việt and Vietnamese */
+.vi { display: grid; grid-template-columns: 1fr; gap: 26px; }
+@media (min-width: 620px) { .vi { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.vi h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; margin: 0 0 2px; }
+.vi .sub { color: var(--muted); font-size: .9375rem; margin: 0 0 14px; }
+.vi p.stanza { margin: 0; font-size: clamp(1.1rem, 3.6vw, 1.3rem); line-height: 1.7; }
+.vi .hv h2 { color: var(--red); }
+.note { color: var(--muted); font-size: .8125rem; margin: 0; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="../">← Harry's creations</a>
+
+  <section class="card zh" lang="zh-Hans" aria-label="Bài thơ bằng chữ Hán với pinyin">
+    <h1><ruby>静<rt>Jìng</rt></ruby><ruby>夜<rt>yè</rt></ruby><ruby>思<rt>sī</rt></ruby></h1>
+    <p class="by"><ruby>李<rt>Lǐ</rt></ruby><ruby>白<rt>Bái</rt></ruby></p>
+    <p class="line"><ruby>床<rt>chuáng</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>明<rt>míng</rt></ruby><ruby>月<rt>yuè</rt></ruby><ruby>光<rt>guāng</rt></ruby>，</p>
+    <p class="line"><ruby>疑<rt>yí</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>地<rt>dì</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>霜<rt>shuāng</rt></ruby>。</p>
+    <p class="line"><ruby>举<rt>jǔ</rt></ruby><ruby>头<rt>tóu</rt></ruby><ruby>望<rt>wàng</rt></ruby><ruby>明<rt>míng</rt></ruby><ruby>月<rt>yuè</rt></ruby>，</p>
+    <p class="line"><ruby>低<rt>dī</rt></ruby><ruby>头<rt>tóu</rt></ruby><ruby>思<rt>sī</rt></ruby><ruby>故<rt>gù</rt></ruby><ruby>乡<rt>xiāng</rt></ruby>。</p>
+  </section>
+
+  <section class="card" aria-label="Phiên âm Hán Việt và dịch nghĩa">
+    <div class="vi">
+      <div class="hv" lang="vi">
+        <h2>Tĩnh dạ tứ</h2>
+        <p class="sub">Lý Bạch · phiên âm Hán Việt</p>
+        <p class="stanza">Sàng tiền minh nguyệt quang,<br>Nghi thị địa thượng sương.<br>Cử đầu vọng minh nguyệt,<br>Đê đầu tư cố hương.</p>
+      </div>
+      <div lang="vi">
+        <h2>Cảm nghĩ trong đêm thanh tĩnh</h2>
+        <p class="sub">Dịch nghĩa tiếng Việt</p>
+        <p class="stanza">Ánh trăng sáng trước giường,<br>Ngỡ là sương trên mặt đất.<br>Ngẩng đầu nhìn vầng trăng sáng,<br>Cúi đầu nhớ quê cũ.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Bản phổ biến của bài thơ (đời Thanh, Đường thi tam bách thủ).</p>
+</main>
+</body>
+</html>
