@@ -96,6 +96,26 @@ button { cursor: pointer; }
 .rules { color: var(--muted); font-size: .9375rem; margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
 .rules b { color: var(--fg); }
 .rules .zh { color: var(--fg); }
+.strokes { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.strokes th { text-align: left; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.strokes td { padding: 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.strokes tr:first-child td { border-top: 0; }
+.strokes tbody tr { cursor: pointer; }
+.strokes tbody tr:hover td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.strokes .pic { width: 76px; }
+.strokes .pic svg { width: 64px; height: 64px; display: block; background: var(--bg); border-radius: 10px; }
+.strokes .pic path.s { fill: none; stroke: var(--fg); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.strokes .pic circle { fill: var(--accent); }
+.strokes .pic path.a { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.strokes .nm { font-family: var(--font-zh); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+.strokes .nm span { font-family: var(--font-body); color: var(--accent); font-size: 1rem; margin-left: 6px; }
+.strokes .en { font-size: .95rem; }
+.strokes .how { color: var(--muted); font-size: .9rem; }
+.strokes .exm { display: none; margin-top: 4px; }
+.strokes .ex { font-family: var(--font-zh); font-size: 1.15rem; white-space: nowrap; }
+@media (max-width: 520px) { .strokes .exc { display: none; } .strokes .exm { display: block; } .strokes td { padding: 10px 8px; } .strokes .pic { width: 64px; } .strokes .pic svg { width: 54px; height: 54px; } }
+@media (max-width: 420px) { .tab { padding: 10px 8px; } }
+.tabs { overflow-x: auto; scrollbar-width: none; }
 [hidden] { display: none !important; }
 @media (max-width: 420px) { .opt { font-size: 2rem; } }
 @media (prefers-reduced-motion: no-preference) { .btn, .chip, .tab, .opt { transition: border-color .15s, color .15s, filter .15s; } }
@@ -122,6 +142,7 @@ button { cursor: pointer; }
     <button class="tab" role="tab" id="t-listen" aria-selected="true" aria-controls="p-listen">听 Listen</button>
     <button class="tab" role="tab" id="t-read" aria-selected="false" aria-controls="p-read">读 Read</button>
     <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref">表 Table</button>
+    <button class="tab" role="tab" id="t-strokes" aria-selected="false" aria-controls="p-strokes">笔 Strokes</button>
   </div>
 
   <section id="p-listen" role="tabpanel" aria-labelledby="t-listen" class="wrap" style="gap:18px">
@@ -182,6 +203,14 @@ button { cursor: pointer; }
       </ul>
     </div>
     <p class="note" style="margin:0">Hán Việt names are the Vietnamese readings used for the 214 bộ thủ. "Seen in" lists everyday characters that contain the shape.</p>
+  </section>
+  <section id="p-strokes" role="tabpanel" aria-labelledby="t-strokes" class="wrap" hidden style="gap:18px">
+    <p class="note" style="margin:0">Every character is written with these 8 basic strokes, 八种基本笔画. The red dot shows where the brush starts, the arrow which way it moves. Tap a row to hear the stroke's name.</p>
+    <table class="strokes">
+      <thead><tr><th>Stroke</th><th>Name</th><th>How to write it</th><th class="exc">Seen in</th></tr></thead>
+      <tbody id="strokeRows"></tbody>
+    </table>
+    <p class="note" style="margin:0">The Vietnamese name of each stroke is in brackets. Most other strokes are these eight joined together, like 横折钩 (across, down, then a hook) in 月 and 门.</p>
   </section>
 </div>
 <script>
@@ -467,7 +496,7 @@ function factsHTML(r) {
 }
 
 /* ---------- tabs ---------- */
-var TABS = ['listen', 'read', 'ref'];
+var TABS = ['listen', 'read', 'ref', 'strokes'];
 function showTab(name) {
   TABS.forEach(function (t) { var on = t === name; $('t-' + t).setAttribute('aria-selected', on); $('p-' + t).hidden = !on; });
   if (synth) synth.cancel();
@@ -599,6 +628,27 @@ function drawTable() {
 }
 $('find').addEventListener('input', drawTable);
 
+
+/* ---------- the 8 basic strokes ---------- */
+var STROKES = [
+  { zh: '横', py: 'héng', en: 'horizontal', vi: 'Ngang', how: 'Left to right, rising very slightly.', ex: '一 三 十', d: 'M18 52 L82 46', a: 'M72 38 L82 46 L71 54' },
+  { zh: '竖', py: 'shù', en: 'vertical', vi: 'Sổ', how: 'Straight down, top to bottom.', ex: '十 中 丰', d: 'M50 14 L50 86', a: 'M42 76 L50 86 L58 76' },
+  { zh: '撇', py: 'piě', en: 'left-falling', vi: 'Phẩy', how: 'From top right, sweep down to the left and taper.', ex: '人 八 九', d: 'M66 16 Q62 60 22 84', a: 'M26 73 L22 84 L34 84' },
+  { zh: '点', py: 'diǎn', en: 'dot', vi: 'Chấm', how: 'A short press from top left down to the right.', ex: '六 主 小', d: 'M40 34 L60 60', a: 'M50 58 L60 60 L59 49' },
+  { zh: '捺', py: 'nà', en: 'right-falling', vi: 'Mác', how: 'From top left, sweep down to the right, pressing harder at the end.', ex: '人 大 八', d: 'M24 18 Q46 64 84 80', a: 'M72 82 L84 80 L76 70' },
+  { zh: '提', py: 'tí', en: 'rising', vi: 'Hất', how: 'A quick flick from bottom left up to the right.', ex: '打 我 地', d: 'M24 76 L80 32', a: 'M69 32 L80 32 L78 43' },
+  { zh: '折', py: 'zhé', en: 'turning', vi: 'Gập', how: 'Across to the right, then turn sharply and go down, in one stroke.', ex: '口 日 五', d: 'M18 26 L76 26 L76 86', a: 'M68 76 L76 86 L84 76' },
+  { zh: '钩', py: 'gōu', en: 'hook', vi: 'Móc', how: 'Go down, then flick up and to the left at the end.', ex: '小 水 了', d: 'M56 14 L56 80 L36 66', a: 'M38 77 L36 66 L47 66' }
+];
+STROKES.forEach(function (k) {
+  var tr = document.createElement('tr');
+  var start = k.d.match(/M(\d+) (\d+)/);
+  tr.innerHTML = '<td class="pic"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="s" d="' + k.d + '"/><circle cx="' + start[1] + '" cy="' + start[2] + '" r="7"/><path class="a" d="' + k.a + '"/></svg></td>' +
+    '<td><div class="nm">' + k.zh + '<span>' + k.py + '</span></div><div class="en">' + k.en + ' <span class="sub">(' + k.vi + ')</span></div></td>' +
+    '<td class="how">' + k.how + '<div class="exm">Seen in <span class="ex">' + k.ex + '</span></div></td><td class="ex exc">' + k.ex + '</td>';
+  tr.addEventListener('click', function () { say({ c: k.zh }); });
+  $('strokeRows').appendChild(tr);
+});
 drawStats(); drawDetail(); buildDeck();
 var t0 = store.get('tab', 'listen'); if (TABS.indexOf(t0) > -1 && t0 !== 'listen') showTab(t0);
 </script>
