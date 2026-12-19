@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>静夜思 · Tĩnh dạ tứ</title>
+<title>Tĩnh dạ tứ · 静夜思 · Lý Bạch</title>
+<meta name="description" content="Bài thơ Tĩnh dạ tứ của Lý Bạch: chữ Hán có pinyin, phiên âm Hán Việt và dịch nghĩa.">
+<meta property="og:title" content="Tĩnh dạ tứ · 静夜思 · Lý Bạch">
+<meta property="og:description" content="Bài thơ Tĩnh dạ tứ của Lý Bạch: chữ Hán có pinyin, phiên âm Hán Việt và dịch nghĩa.">
+<meta property="og:locale" content="vi_VN">
 <meta name="claude:search" content="Li Bai's poem 静夜思 (Jìng yè sī, Tĩnh dạ tứ): the four lines in Chinese characters with tone-marked pinyin above each character, then the same poem read in Hán Việt and a plain Vietnamese translation. Warm paper page in the style of Harry's site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,11 +65,16 @@ rt { font-family: var(--font-body); font-size: clamp(.8rem, 2.6vw, 1rem); color:
 .vi p.stanza { margin: 0; font-size: clamp(1.1rem, 3.6vw, 1.3rem); line-height: 1.7; }
 .vi .hv h2 { color: var(--red); }
 .note { color: var(--muted); font-size: .8125rem; margin: 0; }
+.langsw { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel, var(--tile)); z-index: 5; }
+.langsw button { font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; cursor: pointer; }
+.langsw button[aria-pressed="true"] { background: var(--accent, var(--red)); color: #fff; }
+.langsw button:focus-visible { outline: 2px solid var(--accent, var(--red)); outline-offset: -2px; }
 </style>
 </head>
 <body>
+<div class="langsw" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="vi" aria-pressed="true">VI</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
 <main class="wrap">
-  <a class="back" href="../">← Harry's creations</a>
+  <a class="back" href="../" data-en="← Harry's creations">← Các sản phẩm của Harry</a>
 
   <section class="card zh" lang="zh-Hans" aria-label="Bài thơ bằng chữ Hán với pinyin">
     <h1><ruby>静<rt>Jìng</rt></ruby><ruby>夜<rt>yè</rt></ruby><ruby>思<rt>sī</rt></ruby></h1>
@@ -80,18 +89,44 @@ rt { font-family: var(--font-body); font-size: clamp(.8rem, 2.6vw, 1rem); color:
     <div class="vi">
       <div class="hv" lang="vi">
         <h2>Tĩnh dạ tứ</h2>
-        <p class="sub">Lý Bạch · phiên âm Hán Việt</p>
+        <p class="sub" data-en="Li Bai · Hán Việt reading">Lý Bạch · phiên âm Hán Việt</p>
         <p class="stanza">Sàng tiền minh nguyệt quang,<br>Nghi thị địa thượng sương.<br>Cử đầu vọng minh nguyệt,<br>Đê đầu tư cố hương.</p>
       </div>
       <div lang="vi">
-        <h2>Cảm nghĩ trong đêm thanh tĩnh</h2>
-        <p class="sub">Dịch nghĩa tiếng Việt</p>
-        <p class="stanza">Ánh trăng sáng trước giường,<br>Ngỡ là sương trên mặt đất.<br>Ngẩng đầu nhìn vầng trăng sáng,<br>Cúi đầu nhớ quê cũ.</p>
+        <h2 data-en="Quiet Night Thoughts">Cảm nghĩ trong đêm thanh tĩnh</h2>
+        <p class="sub" data-en="English translation">Dịch nghĩa tiếng Việt</p>
+        <p class="stanza" data-en="Bright moonlight before my bed,<br>I take it for frost on the ground.<br>I raise my head to gaze at the bright moon,<br>I lower my head and think of home.">Ánh trăng sáng trước giường,<br>Ngỡ là sương trên mặt đất.<br>Ngẩng đầu nhìn vầng trăng sáng,<br>Cúi đầu nhớ quê cũ.</p>
       </div>
     </div>
   </section>
 
-  <p class="note">Bản phổ biến của bài thơ (đời Thanh, Đường thi tam bách thủ).</p>
+  <p class="note" data-en="The popular version of the poem (Qing dynasty, Three Hundred Tang Poems).">Bản phổ biến của bài thơ (đời Thanh, Đường thi tam bách thủ).</p>
 </main>
+<script>
+/* Language switch: Vietnamese by default, English on request. Shared key across Harry's Chinese pages. */
+var LANG = 'vi';
+try { LANG = localStorage.getItem('harry-lang') === 'en' ? 'en' : 'vi'; } catch (e) {}
+var onLangChange = [];
+function L(vi, en) { return LANG === 'en' ? en : vi; }
+function applyLang() {
+  document.documentElement.lang = LANG;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en]'), function (el) {
+    if (!el.hasAttribute('data-vi')) el.setAttribute('data-vi', el.innerHTML);
+    el.innerHTML = LANG === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-vi');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en-ph]'), function (el) {
+    if (!el.hasAttribute('data-vi-ph')) el.setAttribute('data-vi-ph', el.getAttribute('placeholder') || '');
+    el.setAttribute('placeholder', LANG === 'en' ? el.getAttribute('data-en-ph') : el.getAttribute('data-vi-ph'));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
+  if (window.PAGE_TITLE) document.title = LANG === 'en' ? PAGE_TITLE[1] : PAGE_TITLE[0];
+  onLangChange.forEach(function (f) { f(); });
+}
+Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) {
+  b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
+});
+var PAGE_TITLE = ['Tĩnh dạ tứ · 静夜思 · Lý Bạch', 'Quiet Night Thoughts · 静夜思 · Li Bai'];
+applyLang();
+</script>
 </body>
 </html>

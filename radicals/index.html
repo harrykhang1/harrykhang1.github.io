@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>214 bộ thủ · Chinese radicals</title>
-<meta name="claude:search" content="A trainer for the 214 Kangxi radicals (bộ thủ) of Chinese characters. Listen to a radical and pick it, flip anki-style cards that remember which radicals you know, or browse a tappable table of all 214 grouped by stroke count, with pinyin, English meaning, Hán Việt name, side forms and example characters. Dark, quiet drill page like the Spanish numbers trainer.">
+<title>214 bộ thủ · 8 nét cơ bản</title>
+<meta name="description" content="8 nét cơ bản và 214 bộ thủ của chữ Hán: bảng tra, luyện nghe và thẻ ghi nhớ.">
+<meta property="og:title" content="214 bộ thủ · 8 nét cơ bản">
+<meta property="og:description" content="8 nét cơ bản và 214 bộ thủ của chữ Hán: bảng tra, luyện nghe và thẻ ghi nhớ.">
+<meta property="og:locale" content="vi_VN">
+<meta name="claude:search" content="Harry's Vietnamese-first page for Chinese characters: a table of the 8 basic strokes (Nét ngang, Nét sổ…) with a drawing of each, a table of the 214 radicals (bộ thủ) with Hán Việt names and Vietnamese meanings, a listening quiz and flashcards. VI/EN switch at the top right.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&family=Noto+Sans+SC:wght@400;700&display=swap">
@@ -36,7 +40,6 @@ body {
   padding-block: 28px 56px;
 }
 .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
-section.wrap { width: 100%; margin: 0; }
 .back { color: var(--muted); text-decoration: none; font-size: .875rem; }
 .back:hover { color: var(--fg); }
 .label { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -97,123 +100,134 @@ button { cursor: pointer; }
 .rules b { color: var(--fg); }
 .rules .zh { color: var(--fg); }
 .strokes { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-.strokes th { text-align: left; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-.strokes td { padding: 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.strokes td { padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
 .strokes tr:first-child td { border-top: 0; }
-.strokes tbody tr { cursor: pointer; }
-.strokes tbody tr:hover td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.strokes .pic { width: 76px; }
+.strokes .pic { width: 84px; }
 .strokes .pic svg { width: 64px; height: 64px; display: block; background: var(--bg); border-radius: 10px; }
 .strokes .pic path.s { fill: none; stroke: var(--fg); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .strokes .pic circle { fill: var(--accent); }
 .strokes .pic path.a { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.strokes .nm { font-family: var(--font-zh); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
-.strokes .nm span { font-family: var(--font-body); color: var(--accent); font-size: 1rem; margin-left: 6px; }
-.strokes .en { font-size: .95rem; }
-.strokes .how { color: var(--muted); font-size: .9rem; }
-.strokes .exm { display: none; margin-top: 4px; }
-.strokes .ex { font-family: var(--font-zh); font-size: 1.15rem; white-space: nowrap; }
-@media (max-width: 520px) { .strokes .exc { display: none; } .strokes .exm { display: block; } .strokes td { padding: 10px 8px; } .strokes .pic { width: 64px; } .strokes .pic svg { width: 54px; height: 54px; } }
-@media (max-width: 420px) { .tab { padding: 10px 8px; } }
+.strokes .sname { font-weight: 700; font-size: 1.15rem; }
+.strokes .sdesc { color: var(--muted); }
+.py small { font-weight: 500; color: var(--muted); font-size: 1rem; margin-left: 6px; }
+details.voice { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); }
+details.voice summary { cursor: pointer; font-weight: 700; font-size: .9rem; }
 .tabs { overflow-x: auto; scrollbar-width: none; }
+@media (max-width: 420px) { .tab { padding: 10px 9px; } }
+header { padding-right: 96px; }
+.langsw { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel, var(--tile)); z-index: 5; }
+.langsw button { font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; cursor: pointer; }
+.langsw button[aria-pressed="true"] { background: var(--accent, var(--red)); color: #fff; }
+.langsw button:focus-visible { outline: 2px solid var(--accent, var(--red)); outline-offset: -2px; }
 [hidden] { display: none !important; }
 @media (max-width: 420px) { .opt { font-size: 2rem; } }
 @media (prefers-reduced-motion: no-preference) { .btn, .chip, .tab, .opt { transition: border-color .15s, color .15s, filter .15s; } }
 </style>
 </head>
 <body>
+<div class="langsw" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="vi" aria-pressed="true">VI</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
 <div class="wrap">
   <header>
-    <a class="back" href="../">← Harry's creations</a>
-    <div class="label" style="margin-top:14px">中文 · 部首</div>
-    <h1>214 bộ thủ</h1>
-    <p class="lede">The 214 Kangxi radicals, the building blocks of Chinese characters. Hear one and pick it, flip cards until you know them, or look any of them up. Learn a range at a time, say 1 to 40.</p>
+    <a class="back" href="../" data-en="← Harry's creations">← Các sản phẩm của Harry</a>
+    <div class="label" style="margin-top:14px" data-en="Chinese">Tiếng Trung</div>
+    <h1 data-en="214 radicals">214 bộ thủ</h1>
+    <p class="lede" data-en="The 8 basic strokes and the 214 radicals of Chinese characters.">8 nét cơ bản và 214 bộ thủ của chữ Hán.</p>
   </header>
 
-  <div class="voicebar">
-    <div class="field"><label class="label" for="voice">Voice</label><select id="voice"></select></div>
-    <div class="field"><label class="label" for="rate">Speed <span id="rateOut">0.8×</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.05" value="0.8"></div>
-    <div class="field"><label class="label" for="min">Radicals from</label><input id="min" type="number" value="1" min="1" max="214" style="width:90px"></div>
-    <div class="field"><label class="label" for="max">To</label><input id="max" type="number" value="40" min="1" max="214" style="width:90px"></div>
-  </div>
-  <div class="note warn" id="novoice" hidden>No Chinese voice was found in this browser. Add a Chinese (China mainland) voice in your system settings, then reload. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese. On Mac: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Reading and the table still work without sound.</div>
-
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-listen" aria-selected="true" aria-controls="p-listen">听 Listen</button>
-    <button class="tab" role="tab" id="t-read" aria-selected="false" aria-controls="p-read">读 Read</button>
-    <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref">表 Table</button>
-    <button class="tab" role="tab" id="t-strokes" aria-selected="false" aria-controls="p-strokes">笔 Strokes</button>
+    <button class="tab" role="tab" id="t-strokes" aria-selected="true" aria-controls="p-strokes" data-en="Strokes">Nét viết</button>
+    <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref" data-en="Radicals">Bảng bộ thủ</button>
+    <button class="tab" role="tab" id="t-listen" aria-selected="false" aria-controls="p-listen" data-en="Listening">Luyện nghe</button>
+    <button class="tab" role="tab" id="t-read" aria-selected="false" aria-controls="p-read" data-en="Flashcards">Thẻ ghi nhớ</button>
   </div>
 
-  <section id="p-listen" role="tabpanel" aria-labelledby="t-listen" class="wrap" style="gap:18px">
+  <section id="p-strokes" role="tabpanel" aria-labelledby="t-strokes" class="wrap" style="gap:16px">
+    <p class="note" style="margin:0" data-en="Red dot: where the stroke starts. Arrow: which way it goes.">Chấm đỏ: chỗ bắt đầu. Mũi tên: hướng viết.</p>
+    <table class="strokes"><tbody id="strokeRows"></tbody></table>
+  </section>
+
+  <section id="p-ref" role="tabpanel" aria-labelledby="t-ref" class="wrap" hidden style="gap:20px">
     <div class="stage">
-      <div class="label">Listen, then pick the radical</div>
+      <div class="row" style="justify-content:space-between"><span class="label" data-en="Tap a radical to hear it">Bấm vào một bộ để nghe</span><span class="label" id="dNum"></span></div>
+      <div class="big" id="dBig"></div>
+      <div class="facts" id="dFacts"></div>
+      <div class="row"><button class="btn primary" id="dHear" data-en="▶ Hear">▶ Nghe</button><button class="btn" id="dKnow"></button></div>
+    </div>
+    <div class="field"><input id="find" type="search" placeholder="Tìm: nước, Thủy, shui, 85" data-en-ph="Find: water, shui, Thủy, 85" autocomplete="off" aria-label="Tìm bộ thủ"></div>
+    <div id="groups" class="wrap" style="gap:20px"></div>
+  </section>
+
+  <div class="row" id="rangeRow" hidden>
+    <div class="field"><label class="label" for="min" data-en="Radicals from">Từ bộ số</label><input id="min" type="number" value="1" min="1" max="214" style="width:90px"></div>
+    <div class="field"><label class="label" for="max" data-en="To">Đến</label><input id="max" type="number" value="40" min="1" max="214" style="width:90px"></div>
+  </div>
+
+  <section id="p-listen" role="tabpanel" aria-labelledby="t-listen" class="wrap" hidden style="gap:18px">
+    <div class="stage">
+      <div class="label" data-en="Listen, then pick the radical">Nghe rồi chọn bộ thủ</div>
       <div class="big dim" id="lBig">?</div>
       <div class="row">
-        <button class="btn primary" id="lPlay">▶ Play</button>
-        <button class="btn" id="lSlow">Slower</button>
+        <button class="btn primary" id="lPlay" data-en="▶ Play">▶ Nghe</button>
+        <button class="btn" id="lSlow" data-en="Slower">Chậm hơn</button>
       </div>
       <div class="opts" id="lOpts"></div>
       <div class="verdict" id="lVerdict" aria-live="polite"></div>
       <div class="facts" id="lFacts"></div>
-      <div class="row"><button class="btn" id="lNext" hidden>Next radical →</button><button class="btn" id="lGive">Show answer</button></div>
+      <div class="row"><button class="btn" id="lNext" hidden data-en="Next →">Tiếp →</button><button class="btn" id="lGive" data-en="Show answer">Xem đáp án</button></div>
     </div>
     <div class="score">
-      <div><span class="label">Correct</span><b id="sOk">0</b></div>
-      <div><span class="label">Tried</span><b id="sAll">0</b></div>
-      <div><span class="label">Streak</span><b id="sStreak">0</b></div>
-      <div><span class="label">Best streak</span><b id="sBest">0</b></div>
+      <div><span class="label" data-en="Correct">Đúng</span><b id="sOk">0</b></div>
+      <div><span class="label" data-en="Tried">Đã làm</span><b id="sAll">0</b></div>
+      <div><span class="label" data-en="Streak">Liên tiếp</span><b id="sStreak">0</b></div>
     </div>
   </section>
 
   <section id="p-read" role="tabpanel" aria-labelledby="t-read" class="wrap" hidden style="gap:18px">
-    <p class="note" style="margin:0">Look at the radical and say its sound and meaning aloud. Then show the answer. <b>Got it</b> marks it known, so it stops coming up. <b>Again</b> brings it back in a few cards.</p>
     <div class="stage">
       <div class="row" style="justify-content:space-between"><span class="label" id="rPos"></span><span class="label" id="rNum"></span></div>
       <div class="big" id="rBig"></div>
-      <div class="facts" id="rFacts"><span class="sub">Say it, then show the answer.</span></div>
-      <div class="row" id="rFront"><button class="btn primary" id="rShow">Show answer</button><button class="btn" id="rHear">▶ Hear</button></div>
-      <div class="row" id="rBack" hidden><button class="btn" id="rAgain">Again</button><button class="btn primary" id="rGot">Got it</button><button class="btn" id="rHear2">▶ Hear</button></div>
+      <div class="facts" id="rFacts"></div>
+      <div class="row" id="rFront"><button class="btn primary" id="rShow" data-en="Show answer">Xem đáp án</button><button class="btn" id="rHear" data-en="▶ Hear">▶ Nghe</button></div>
+      <div class="row" id="rBack" hidden><button class="btn" id="rAgain" data-en="Again">Chưa thuộc</button><button class="btn primary" id="rGot" data-en="Got it">Đã thuộc</button><button class="btn" id="rHear2" data-en="▶ Hear">▶ Nghe</button></div>
     </div>
-    <div class="wrap" style="gap:8px">
-      <div class="row" style="justify-content:space-between"><span class="note" id="rKnown"></span></div>
-      <div class="meter"><i id="rMeter"></i></div>
-    </div>
-    <div class="row"><button class="btn" id="rShuffle">Shuffle</button><button class="btn" id="rReset">Forget this range</button></div>
+    <div class="wrap" style="gap:8px"><span class="note" id="rKnown"></span><div class="meter"><i id="rMeter"></i></div></div>
+    <div class="row"><button class="btn" id="rShuffle" data-en="Shuffle">Xáo trộn</button><button class="btn" id="rReset" data-en="Start this range over">Học lại từ đầu</button></div>
   </section>
 
-  <section id="p-ref" role="tabpanel" aria-labelledby="t-ref" class="wrap" hidden style="gap:22px">
-    <div class="stage">
-      <div class="row" style="justify-content:space-between"><span class="label">Tap any radical to hear it</span><span class="label" id="dNum"></span></div>
-      <div class="big" id="dBig">水</div>
-      <div class="facts" id="dFacts"></div>
-      <div class="row"><button class="btn primary" id="dHear">▶ Hear</button><button class="btn" id="dKnow"></button></div>
+  <details class="voice">
+    <summary data-en="Voice and speed">Giọng đọc và tốc độ</summary>
+    <div class="voicebar" style="margin-top:12px">
+      <div class="field"><label class="label" for="voice" data-en="Voice">Giọng</label><select id="voice"></select></div>
+      <div class="field"><label class="label" for="rate"><span data-en="Speed">Tốc độ</span> <span id="rateOut">0.8×</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.05" value="0.8"></div>
     </div>
-    <div class="field"><label class="label" for="find">Find by meaning, pinyin, Hán Việt or number</label><input id="find" type="search" placeholder="e.g. water, shui, Thủy, 85" autocomplete="off"></div>
-    <div id="groups" class="wrap" style="gap:22px"></div>
-    <div class="group"><h3>Patterns worth knowing</h3>
-      <ul class="rules">
-        <li><b>Many radicals shrink when they sit on the side.</b> <span class="zh">水→氵</span> water, <span class="zh">人→亻</span> person, <span class="zh">手→扌</span> hand, <span class="zh">心→忄</span> heart, <span class="zh">言→讠</span> speech, <span class="zh">金→钅</span> metal, <span class="zh">食→饣</span> food.</li>
-        <li><b>Some change on top or underneath:</b> <span class="zh">艸→艹</span> grass on top, <span class="zh">竹→⺮</span> bamboo on top, <span class="zh">火→灬</span> fire underneath, <span class="zh">辵→辶</span> walking wraps around the bottom.</li>
-        <li><b><span class="zh">阝</span> means two things.</b> On the left it is mound (<span class="zh">阜</span>), as in <span class="zh">院 阳</span>. On the right it is city (<span class="zh">邑</span>), as in <span class="zh">都 那</span>.</li>
-        <li><b><span class="zh">月</span> is often meat, not moon.</b> In body words like <span class="zh">肚 胖 脸</span> it is the squeezed form of <span class="zh">肉</span>.</li>
-        <li><b><span class="zh">礻</span> and <span class="zh">衤</span> differ by one dot.</b> <span class="zh">礻</span> (spirit) has no extra dot, as in <span class="zh">视</span>. <span class="zh">衤</span> (clothes) has two dots at the right, as in <span class="zh">裤</span>.</li>
-        <li><b>Simplified characters use simplified radicals:</b> <span class="zh">見→见, 貝→贝, 門→门, 馬→马, 魚→鱼, 鳥→鸟, 車→车</span>. The table shows both.</li>
-        <li><b>The radical usually hints at meaning, the other part at sound:</b> <span class="zh">妈</span> = <span class="zh">女</span> woman + <span class="zh">马</span> mǎ.</li>
-      </ul>
-    </div>
-    <p class="note" style="margin:0">Hán Việt names are the Vietnamese readings used for the 214 bộ thủ. "Seen in" lists everyday characters that contain the shape.</p>
-  </section>
-  <section id="p-strokes" role="tabpanel" aria-labelledby="t-strokes" class="wrap" hidden style="gap:18px">
-    <p class="note" style="margin:0">Every character is written with these 8 basic strokes, 八种基本笔画. The red dot shows where the brush starts, the arrow which way it moves. Tap a row to hear the stroke's name.</p>
-    <table class="strokes">
-      <thead><tr><th>Stroke</th><th>Name</th><th>How to write it</th><th class="exc">Seen in</th></tr></thead>
-      <tbody id="strokeRows"></tbody>
-    </table>
-    <p class="note" style="margin:0">The Vietnamese name of each stroke is in brackets. Most other strokes are these eight joined together, like 横折钩 (across, down, then a hook) in 月 and 门.</p>
-  </section>
+  </details>
+  <div class="note warn" id="novoice" hidden></div>
 </div>
 <script>
+/* Language switch: Vietnamese by default, English on request. Shared key across Harry's Chinese pages. */
+var LANG = 'vi';
+try { LANG = localStorage.getItem('harry-lang') === 'en' ? 'en' : 'vi'; } catch (e) {}
+var onLangChange = [];
+function L(vi, en) { return LANG === 'en' ? en : vi; }
+function applyLang() {
+  document.documentElement.lang = LANG;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en]'), function (el) {
+    if (!el.hasAttribute('data-vi')) el.setAttribute('data-vi', el.innerHTML);
+    el.innerHTML = LANG === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-vi');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en-ph]'), function (el) {
+    if (!el.hasAttribute('data-vi-ph')) el.setAttribute('data-vi-ph', el.getAttribute('placeholder') || '');
+    el.setAttribute('placeholder', LANG === 'en' ? el.getAttribute('data-en-ph') : el.getAttribute('data-vi-ph'));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
+  if (window.PAGE_TITLE) document.title = LANG === 'en' ? PAGE_TITLE[1] : PAGE_TITLE[0];
+  onLangChange.forEach(function (f) { f(); });
+}
+Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) {
+  b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
+});
+
+var PAGE_TITLE = ['214 bộ thủ · 8 nét cơ bản', '214 radicals · 8 basic strokes'];
 var DATA = `一||yī|one|Nhất|三 上
 丨||gǔn|line|Cổn|中 个
 丶||zhǔ|dot|Chủ|主 为
@@ -428,15 +442,228 @@ var DATA = `一||yī|one|Nhất|三 上
 龍|龙|lóng|dragon|Long|聋 笼
 龜|龟|guī|turtle|Quy|
 龠||yuè|flute|Dược|`;
+var VI = `số một
+nét sổ
+điểm, chấm
+nét phẩy
+can Ất, nét móc
+nét móc
+số hai
+nắp đậy
+người
+chân người, trẻ con
+vào
+số tám
+khung bao, vùng xa
+trùm khăn lên
+nước đá
+ghế dựa, bàn nhỏ
+há miệng, hộp mở
+con dao
+sức lực
+bao bọc
+cái thìa
+cái hộp, tủ đựng
+che giấu
+số mười
+bói toán
+đốt tre, con dấu
+sườn núi, vách đá
+riêng tư
+lại nữa, tay phải
+cái miệng
+vây quanh
+đất
+kẻ sĩ
+đến sau
+đi chậm
+buổi tối
+to lớn
+con gái, phụ nữ
+con
+mái nhà
+tấc
+nhỏ bé
+què
+thân người, thây
+mầm non
+núi
+sông ngòi
+công việc
+bản thân mình
+cái khăn
+khô, cái khiên
+sợi nhỏ, nhỏ nhắn
+mái hiên
+bước dài
+chắp hai tay
+bắn, chiếm lấy
+cái cung
+đầu con nhím
+lông tóc dài
+bước chân trái
+tim, tấm lòng
+cây qua (binh khí)
+cửa một cánh
+tay
+cành nhánh
+đánh khẽ
+văn, chữ viết
+cái đấu
+cái rìu
+vuông
+không
+mặt trời, ngày
+nói rằng
+mặt trăng, tháng
+cây, gỗ
+thiếu, ngáp
+dừng lại
+chết, xấu
+binh khí dài
+chớ, đừng
+so sánh
+lông
+họ
+hơi nước, khí
+nước
+lửa
+móng vuốt
+cha
+hào (quẻ Dịch)
+mảnh gỗ, giường
+mảnh, tấm
+răng nanh
+con trâu
+con chó
+màu đen, huyền bí
+ngọc
+quả dưa
+ngói
+ngọt
+sinh ra, sống
+dùng
+ruộng
+tấm vải, chân
+bệnh tật
+bước chân
+màu trắng
+da
+bát đĩa
+mắt
+cây giáo
+mũi tên
+đá
+thần, chỉ bảo
+vết chân thú
+lúa
+hang, lỗ
+đứng
+tre trúc
+gạo
+sợi tơ
+đồ sành
+cái lưới
+con dê
+lông vũ
+già
+mà, râu
+cái cày
+tai
+cây bút
+thịt
+bề tôi
+tự mình, mũi
+đến
+cái cối
+cái lưỡi
+trái ngược
+cái thuyền
+dừng lại
+màu sắc
+cỏ
+vằn con hổ
+sâu bọ
+máu
+đi, làm
+áo
+che đậy
+nhìn thấy
+sừng, góc
+lời nói
+thung lũng
+hạt đậu
+con heo
+loài thú, sâu không chân
+vỏ sò, tiền
+màu đỏ
+đi, chạy
+chân
+thân thể
+xe
+cay
+buổi sáng, giờ thìn
+bước đi
+vùng đất (阝 bên phải)
+rượu, giờ dậu
+phân biệt
+làng, dặm
+kim loại, vàng
+dài
+cửa hai cánh
+gò đất (阝 bên trái)
+bắt kịp
+chim đuôi ngắn
+mưa
+màu xanh
+không phải, sai
+mặt
+da thú
+da đã thuộc
+rau hẹ
+âm thanh
+đầu, trang
+gió
+bay
+ăn
+đầu
+mùi thơm
+con ngựa
+xương
+cao
+tóc dài
+đánh nhau
+rượu nếp
+cái nồi
+con quỷ
+con cá
+con chim
+muối, đất mặn
+con hươu
+lúa mạch
+cây gai
+màu vàng
+lúa nếp
+màu đen
+thêu thùa
+con ếch
+cái đỉnh
+cái trống
+con chuột
+cái mũi
+ngang bằng
+răng
+con rồng
+con rùa
+ống sáo`.trim().split('\n');
 var STROKE_START = [[1,1],[7,2],[30,3],[61,4],[95,5],[118,6],[147,7],[167,8],[176,9],[187,10],[197,11],[201,12],[205,13],[209,14],[211,15],[212,16],[214,17]];
 function strokesOf(n) { var s = 1; STROKE_START.forEach(function (p) { if (n >= p[0]) s = p[1]; }); return s; }
 var R = DATA.trim().split('\n').map(function (line, i) {
   var f = line.split('|');
-  return { n: i + 1, c: f[0], v: f[1] ? f[1].split(' ') : [], py: f[2], en: f[3], hv: f[4], ex: f[5] || '', s: strokesOf(i + 1) };
+  return { n: i + 1, c: f[0], v: f[1] ? f[1].split(' ') : [], py: f[2], en: f[3], hv: f[4], vi: VI[i], ex: f[5] || '', s: strokesOf(i + 1) };
 });
-function bare(py) { return py.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function bare(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase(); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-
 var $ = function (id) { return document.getElementById(id); };
 var store = {
   get: function (k, d) { try { var v = JSON.parse(localStorage.getItem('rad-' + k)); return v === null ? d : v; } catch (e) { return d; } },
@@ -445,21 +672,50 @@ var store = {
 var known = {}; store.get('known', []).forEach(function (n) { known[n] = 1; });
 function saveKnown() { store.set('known', Object.keys(known).map(Number)); }
 
+/* ---------- the 8 basic strokes ---------- */
+/* Descriptions: only text from Harry's class slides goes here. */
+var STROKES = [
+  { vi: 'Nét ngang', en: 'Horizontal stroke', dvi: 'nét thẳng ngang, kéo từ trái sang phải', den: 'a straight horizontal line, drawn from left to right', d: 'M18 52 L82 46', a: 'M72 38 L82 46 L71 54' },
+  { vi: 'Nét sổ', en: 'Vertical stroke', dvi: '', den: '', d: 'M50 14 L50 86', a: 'M42 76 L50 86 L58 76' },
+  { vi: 'Nét phẩy', en: 'Left-falling stroke', dvi: '', den: '', d: 'M66 16 Q62 60 22 84', a: 'M26 73 L22 84 L34 84' },
+  { vi: 'Nét chấm', en: 'Dot', dvi: '', den: '', d: 'M40 34 L60 60', a: 'M50 58 L60 60 L59 49' },
+  { vi: 'Nét mác', en: 'Right-falling stroke', dvi: '', den: '', d: 'M24 18 Q46 64 84 80', a: 'M72 82 L84 80 L76 70' },
+  { vi: 'Nét hất', en: 'Rising stroke', dvi: '', den: '', d: 'M24 76 L80 32', a: 'M69 32 L80 32 L78 43' },
+  { vi: 'Nét gập', en: 'Turning stroke', dvi: '', den: '', d: 'M18 26 L76 26 L76 86', a: 'M68 76 L76 86 L84 76' },
+  { vi: 'Nét móc', en: 'Hook', dvi: '', den: '', d: 'M56 14 L56 80 L36 66', a: 'M38 77 L36 66 L47 66' }
+];
+function drawStrokes() {
+  var box = $('strokeRows'); box.innerHTML = '';
+  STROKES.forEach(function (k) {
+    var start = k.d.match(/M(\d+) (\d+)/), desc = L(k.dvi, k.den);
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="pic"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="s" d="' + k.d + '"/><circle cx="' + start[1] + '" cy="' + start[2] + '" r="7"/><path class="a" d="' + k.a + '"/></svg></td>' +
+      '<td><div class="sname">' + esc(L(k.vi, k.en)) + '</div>' + (desc ? '<div class="sdesc">' + esc(desc) + '</div>' : '') + '</td>';
+    box.appendChild(tr);
+  });
+}
+
 /* ---------- voice ---------- */
 var synth = window.speechSynthesis || null, voices = [], voiceSel = $('voice'), rate = $('rate');
+function noVoice(msg) { $('novoice').hidden = false; $('novoice').textContent = msg; }
+function voiceMsg() {
+  if (!synth) return L('Trình duyệt này không đọc được tiếng. Bảng và thẻ vẫn dùng được.', 'This browser has no text-to-speech. The tables and cards still work.');
+  return L('Chưa có giọng tiếng Trung trong máy. Trên iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung. Thêm xong thì tải lại trang.',
+    'No Chinese voice found. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese. Reload after adding one.');
+}
 function loadVoices() {
-  if (!synth) { $('novoice').hidden = false; $('novoice').textContent = 'This browser has no text-to-speech support. Reading and the table still work without sound.'; return; }
+  if (!synth) { noVoice(voiceMsg()); return; }
   voices = synth.getVoices().filter(function (v) { return /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang); });
   voiceSel.innerHTML = '';
   voices.forEach(function (v) { var o = document.createElement('option'); o.value = v.voiceURI; o.textContent = v.name + ' (' + v.lang + ')'; voiceSel.appendChild(o); });
-  if (!voices.length) { $('novoice').hidden = false; return; }
+  if (!voices.length) { noVoice(voiceMsg()); return; }
   $('novoice').hidden = true;
   var saved = store.get('voice', '');
   var pick = voices.filter(function (v) { return v.voiceURI === saved; })[0]
     || voices.filter(function (v) { return /(zh|cmn)[-_](CN|Hans)/i.test(v.lang); })[0] || voices[0];
   voiceSel.value = pick.voiceURI;
 }
-if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; } else noVoice(voiceMsg());
 voiceSel.addEventListener('change', function () { store.set('voice', voiceSel.value); });
 rate.value = store.get('rate', 0.8);
 function drawRate() { $('rateOut').textContent = (+rate.value).toFixed(2).replace(/0$/, '') + '×'; }
@@ -488,19 +744,24 @@ function onRange() { var r = range(); store.set('min', r[0]); store.set('max', r
 $('min').addEventListener('change', onRange); $('max').addEventListener('change', onRange);
 
 function factsHTML(r) {
-  var h = '<div class="py">' + esc(r.py) + '</div><div class="en">' + esc(r.en) + '</div>';
-  h += '<div class="sub">Hán Việt <b>' + esc(r.hv) + '</b> · ' + r.s + (r.s === 1 ? ' stroke' : ' strokes') + '</div>';
-  if (r.v.length) h += '<div class="sub">Other forms <b class="zh">' + esc(r.v.join('  ')) + '</b></div>';
-  if (r.ex) h += '<div class="sub">Seen in <b class="zh">' + esc(r.ex) + '</b></div>';
+  var h = '<div class="py">' + (LANG === 'en' ? esc(r.py) : esc(r.hv) + ' <small>' + esc(r.py) + '</small>') + '</div>';
+  h += '<div class="en">' + esc(L(r.vi, r.en)) + '</div>';
+  var bits = [r.s + ' ' + L('nét', r.s === 1 ? 'stroke' : 'strokes')];
+  if (r.v.length) bits.push(L('Dạng khác', 'Other forms') + ' <b class="zh">' + esc(r.v.join(' ')) + '</b>');
+  if (r.ex) bits.push(L('Ví dụ', 'Seen in') + ' <b class="zh">' + esc(r.ex) + '</b>');
+  h += '<div class="sub">' + bits.join(' · ') + '</div>';
   return h;
 }
 
 /* ---------- tabs ---------- */
-var TABS = ['listen', 'read', 'ref', 'strokes'];
+var TABS = ['strokes', 'ref', 'listen', 'read'];
+var curTab = 'strokes';
 function showTab(name) {
+  curTab = name;
   TABS.forEach(function (t) { var on = t === name; $('t-' + t).setAttribute('aria-selected', on); $('p-' + t).hidden = !on; });
+  $('rangeRow').hidden = !(name === 'listen' || name === 'read');
   if (synth) synth.cancel();
-  store.set('tab', name);
+  store.set('tab2', name);
   if (name === 'ref') drawTable();
   if (name === 'read') drawCard();
 }
@@ -509,9 +770,18 @@ TABS.forEach(function (t) { $('t-' + t).addEventListener('click', function () { 
 /* ---------- listen ---------- */
 var cur = null, answered = false;
 var stats = store.get('stats', { ok: 0, all: 0, streak: 0, best: 0 });
-function drawStats() { $('sOk').textContent = stats.ok; $('sAll').textContent = stats.all; $('sStreak').textContent = stats.streak; $('sBest').textContent = stats.best; }
+function drawStats() { $('sOk').textContent = stats.ok; $('sAll').textContent = stats.all; $('sStreak').textContent = stats.streak; }
+var verdict = null;
+function drawVerdict() {
+  var el = $('lVerdict');
+  if (!verdict) { el.textContent = ''; el.className = 'verdict'; return; }
+  el.className = 'verdict ' + (verdict.ok ? 'ok' : 'no');
+  if (verdict.skip) el.textContent = L('Bỏ qua', 'Skipped');
+  else if (verdict.ok) el.textContent = L('Đúng rồi!', 'Correct!');
+  else el.textContent = L('Chưa đúng. Bạn chọn ' + verdict.o.c + ' (' + verdict.o.hv + ', ' + verdict.o.vi + ').', 'Not quite. You picked ' + verdict.o.c + ' (' + verdict.o.py + ', ' + verdict.o.en + ').');
+}
 function resetListen() {
-  $('lBig').textContent = '?'; $('lBig').classList.add('dim'); $('lFacts').innerHTML = ''; $('lVerdict').textContent = '';
+  $('lBig').textContent = '?'; $('lBig').classList.add('dim'); $('lFacts').innerHTML = ''; verdict = null; drawVerdict();
   $('lOpts').innerHTML = ''; $('lNext').hidden = true; $('lGive').hidden = false;
 }
 function nextQ() {
@@ -522,7 +792,7 @@ function nextQ() {
   var near = shuffle(p.length >= 8 ? p : R), others = [];
   for (var i = 0; i < near.length && others.length < 3; i++) { var b = bare(near[i].py); if (!used[b]) { used[b] = 1; others.push(near[i]); } }
   shuffle([r].concat(others)).forEach(function (o) {
-    var btn = document.createElement('button'); btn.className = 'opt'; btn.textContent = o.c; btn.setAttribute('aria-label', 'Radical ' + o.c);
+    var btn = document.createElement('button'); btn.className = 'opt'; btn.textContent = o.c; btn.setAttribute('aria-label', o.c);
     btn.addEventListener('click', function () { choose(o, btn); });
     btn._r = o; $('lOpts').appendChild(btn);
   });
@@ -541,8 +811,7 @@ function choose(o, btn) {
   stats.all++;
   if (ok) { stats.ok++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); } else { stats.streak = 0; btn.classList.add('wrong'); }
   store.set('stats', stats); drawStats();
-  $('lVerdict').textContent = ok ? '对了! Correct.' : 'Not quite. You picked ' + o.c + ' (' + o.py + ', ' + o.en + ').';
-  $('lVerdict').className = 'verdict ' + (ok ? 'ok' : 'no');
+  verdict = { ok: ok, o: o }; drawVerdict();
   revealListen();
 }
 $('lPlay').addEventListener('click', function () { if (!cur) nextQ(); else say(cur); });
@@ -551,60 +820,63 @@ $('lNext').addEventListener('click', nextQ);
 $('lGive').addEventListener('click', function () {
   if (!cur || answered) return;
   stats.all++; stats.streak = 0; store.set('stats', stats); drawStats();
-  $('lVerdict').textContent = 'Skipped'; $('lVerdict').className = 'verdict no'; revealListen(); say(cur);
+  verdict = { ok: false, skip: true }; drawVerdict(); revealListen(); say(cur);
 });
 
-/* ---------- read (anki-style) ---------- */
+/* ---------- flashcards ---------- */
 var deck = [], pos = 0, flipped = false;
 function buildDeck() {
   var p = pool(), unk = p.filter(function (x) { return !known[x.n]; });
-  deck = shuffle(unk.length ? unk : p); pos = 0; drawCard();
+  deck = shuffle(unk.length ? unk : p); pos = 0; flipped = false; drawCard();
+}
+function drawProgress() {
+  var p = pool(), k = p.filter(function (x) { return known[x.n]; }).length, r = range();
+  $('rKnown').textContent = L('Đã thuộc ' + k + ' / ' + p.length + ' bộ (số ' + r[0] + ' đến ' + r[1] + ')', k + ' of ' + p.length + ' known (#' + r[0] + ' to #' + r[1] + ')');
+  $('rMeter').style.width = (p.length ? 100 * k / p.length : 0) + '%';
 }
 function drawCard() {
-  var p = pool(), k = p.filter(function (x) { return known[x.n]; }).length;
-  $('rKnown').textContent = k + ' of ' + p.length + ' known in #' + range()[0] + ' to #' + range()[1] + (k === p.length ? '. All known, so this round reviews them.' : '');
-  $('rMeter').style.width = (p.length ? 100 * k / p.length : 0) + '%';
-  if (!deck.length) buildDeck();
+  drawProgress();
+  if (!deck.length) { buildDeck(); return; }
   if (pos >= deck.length) { buildDeck(); return; }
-  var r = deck[pos]; flipped = false;
+  var r = deck[pos];
   $('rBig').textContent = r.c; $('rNum').textContent = '#' + r.n;
-  $('rPos').textContent = 'Card ' + (pos + 1) + ' of ' + deck.length;
-  $('rFacts').innerHTML = '<span class="sub">Say it, then show the answer.</span>';
-  $('rFront').hidden = false; $('rBack').hidden = true;
+  $('rPos').textContent = L('Thẻ ' + (pos + 1) + ' / ' + deck.length, 'Card ' + (pos + 1) + ' of ' + deck.length);
+  $('rFacts').innerHTML = flipped ? factsHTML(r) : '<span class="sub">' + L('Nhớ lại tên và nghĩa, rồi xem đáp án.', 'Recall its name and meaning, then show the answer.') + '</span>';
+  $('rFront').hidden = flipped; $('rBack').hidden = !flipped;
 }
-function flip() { var r = deck[pos]; if (!r) return; flipped = true; $('rFacts').innerHTML = factsHTML(r); $('rFront').hidden = true; $('rBack').hidden = false; say(r); $('rGot').focus(); }
+function flip() { var r = deck[pos]; if (!r) return; flipped = true; drawCard(); say(r); $('rGot').focus(); }
 $('rShow').addEventListener('click', flip);
 $('rHear').addEventListener('click', function () { say(deck[pos]); });
 $('rHear2').addEventListener('click', function () { say(deck[pos]); });
-$('rGot').addEventListener('click', function () { var r = deck[pos]; if (r) { known[r.n] = 1; saveKnown(); } pos++; drawCard(); });
+$('rGot').addEventListener('click', function () { var r = deck[pos]; if (r) { known[r.n] = 1; saveKnown(); } pos++; flipped = false; drawCard(); });
 $('rAgain').addEventListener('click', function () {
   var r = deck[pos]; if (!r) return;
   delete known[r.n]; saveKnown();
-  deck.splice(pos, 1); deck.splice(Math.min(deck.length, pos + 3), 0, r); drawCard();
+  deck.splice(pos, 1); deck.splice(Math.min(deck.length, pos + 3), 0, r); flipped = false; drawCard();
 });
 $('rShuffle').addEventListener('click', buildDeck);
 $('rReset').addEventListener('click', function () { pool().forEach(function (x) { delete known[x.n]; }); saveKnown(); buildDeck(); });
 document.addEventListener('keydown', function (e) {
   if ($('p-read').hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === ' ' && !flipped) { e.preventDefault(); flip(); }
-  else if (flipped && (e.key === '1')) $('rAgain').click();
+  else if (flipped && e.key === '1') $('rAgain').click();
   else if (flipped && (e.key === '2' || e.key === 'Enter')) { e.preventDefault(); $('rGot').click(); }
 });
 
-/* ---------- table ---------- */
+/* ---------- radicals table ---------- */
 var sel = R[84];
 function drawDetail() {
   $('dBig').textContent = sel.c; $('dNum').textContent = '#' + sel.n; $('dFacts').innerHTML = factsHTML(sel);
-  $('dKnow').textContent = known[sel.n] ? '✓ Known' : 'Mark as known';
+  $('dKnow').textContent = known[sel.n] ? L('✓ Đã thuộc', '✓ Known') : L('Đánh dấu đã thuộc', 'Mark as known');
 }
 $('dHear').addEventListener('click', function () { say(sel); });
 $('dKnow').addEventListener('click', function () { if (known[sel.n]) delete known[sel.n]; else known[sel.n] = 1; saveKnown(); drawDetail(); drawTable(); });
 function matches(r, q) {
   if (!q) return true;
   if (/^\d+$/.test(q)) return r.n === +q;
-  var b = bare(q), hv = r.hv.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
-  return r.c === q || r.v.indexOf(q) > -1 || r.ex.indexOf(q) > -1 || bare(r.py) === b.replace(/\s/g, '') || r.en.toLowerCase().indexOf(q.toLowerCase()) > -1
-    || hv.indexOf(b.replace(/đ/g, 'd')) > -1;
+  var b = bare(q);
+  return r.c === q || r.v.indexOf(q) > -1 || r.ex.indexOf(q) > -1 || bare(r.py) === b.replace(/\s/g, '')
+    || bare(r.en).indexOf(b) > -1 || bare(r.hv).indexOf(b) > -1 || bare(r.vi).indexOf(b) > -1;
 }
 function drawTable() {
   var q = $('find').value.trim(), host = $('groups'); host.innerHTML = '';
@@ -614,43 +886,31 @@ function drawTable() {
   Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).forEach(function (s) {
     any = true;
     var g = document.createElement('div'); g.className = 'group';
-    g.innerHTML = '<h3>' + s + (s === 1 ? ' stroke' : ' strokes') + ' · #' + by[s][0].n + (by[s].length > 1 ? '–' + by[s][by[s].length - 1].n : '') + '</h3><div class="chips"></div>';
+    g.innerHTML = '<h3>' + s + ' ' + L('nét', s === 1 ? 'stroke' : 'strokes') + '</h3><div class="chips"></div>';
     var box = g.querySelector('.chips');
     by[s].forEach(function (r) {
       var b = document.createElement('button'); b.className = 'chip' + (known[r.n] ? ' known' : '');
-      b.innerHTML = '<span class="d">' + esc(r.c) + '</span><span class="p">' + esc(r.py) + ' <small>#' + r.n + '</small></span><span class="e">' + esc(r.en) + '</span>';
+      b.innerHTML = '<span class="d">' + esc(r.c) + '</span><span class="p">' + esc(L(r.hv, r.py)) + '</span><span class="e">' + esc(L(r.vi, r.en)) + '</span>';
       b.addEventListener('click', function () { sel = r; drawDetail(); say(r); window.scrollTo({ top: $('p-ref').offsetTop - 12, behavior: 'smooth' }); });
       box.appendChild(b);
     });
     host.appendChild(g);
   });
-  if (!any) host.innerHTML = '<p class="note" style="margin:0">Nothing matches that. Try an English word, pinyin without tones, a Hán Việt name, or a number from 1 to 214.</p>';
+  if (!any) host.innerHTML = '<p class="note" style="margin:0">' + L('Không tìm thấy. Thử nghĩa tiếng Việt, tên Hán Việt, pinyin hoặc số từ 1 đến 214.', 'Nothing matches. Try an English word, pinyin, a Hán Việt name, or a number from 1 to 214.') + '</p>';
 }
 $('find').addEventListener('input', drawTable);
 
-
-/* ---------- the 8 basic strokes ---------- */
-var STROKES = [
-  { zh: '横', py: 'héng', en: 'horizontal', vi: 'Ngang', how: 'Left to right, rising very slightly.', ex: '一 三 十', d: 'M18 52 L82 46', a: 'M72 38 L82 46 L71 54' },
-  { zh: '竖', py: 'shù', en: 'vertical', vi: 'Sổ', how: 'Straight down, top to bottom.', ex: '十 中 丰', d: 'M50 14 L50 86', a: 'M42 76 L50 86 L58 76' },
-  { zh: '撇', py: 'piě', en: 'left-falling', vi: 'Phẩy', how: 'From top right, sweep down to the left and taper.', ex: '人 八 九', d: 'M66 16 Q62 60 22 84', a: 'M26 73 L22 84 L34 84' },
-  { zh: '点', py: 'diǎn', en: 'dot', vi: 'Chấm', how: 'A short press from top left down to the right.', ex: '六 主 小', d: 'M40 34 L60 60', a: 'M50 58 L60 60 L59 49' },
-  { zh: '捺', py: 'nà', en: 'right-falling', vi: 'Mác', how: 'From top left, sweep down to the right, pressing harder at the end.', ex: '人 大 八', d: 'M24 18 Q46 64 84 80', a: 'M72 82 L84 80 L76 70' },
-  { zh: '提', py: 'tí', en: 'rising', vi: 'Hất', how: 'A quick flick from bottom left up to the right.', ex: '打 我 地', d: 'M24 76 L80 32', a: 'M69 32 L80 32 L78 43' },
-  { zh: '折', py: 'zhé', en: 'turning', vi: 'Gập', how: 'Across to the right, then turn sharply and go down, in one stroke.', ex: '口 日 五', d: 'M18 26 L76 26 L76 86', a: 'M68 76 L76 86 L84 76' },
-  { zh: '钩', py: 'gōu', en: 'hook', vi: 'Móc', how: 'Go down, then flick up and to the left at the end.', ex: '小 水 了', d: 'M56 14 L56 80 L36 66', a: 'M38 77 L36 66 L47 66' }
-];
-STROKES.forEach(function (k) {
-  var tr = document.createElement('tr');
-  var start = k.d.match(/M(\d+) (\d+)/);
-  tr.innerHTML = '<td class="pic"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="s" d="' + k.d + '"/><circle cx="' + start[1] + '" cy="' + start[2] + '" r="7"/><path class="a" d="' + k.a + '"/></svg></td>' +
-    '<td><div class="nm">' + k.zh + '<span>' + k.py + '</span></div><div class="en">' + k.en + ' <span class="sub">(' + k.vi + ')</span></div></td>' +
-    '<td class="how">' + k.how + '<div class="exm">Seen in <span class="ex">' + k.ex + '</span></div></td><td class="ex exc">' + k.ex + '</td>';
-  tr.addEventListener('click', function () { say({ c: k.zh }); });
-  $('strokeRows').appendChild(tr);
+onLangChange.push(function () {
+  drawStrokes(); drawDetail(); drawProgress(); drawVerdict();
+  if (curTab === 'ref') drawTable();
+  if (curTab === 'read') drawCard();
+  if (answered && cur) $('lFacts').innerHTML = factsHTML(cur);
+  if (!$('novoice').hidden) $('novoice').textContent = voiceMsg();
 });
-drawStats(); drawDetail(); buildDeck();
-var t0 = store.get('tab', 'listen'); if (TABS.indexOf(t0) > -1 && t0 !== 'listen') showTab(t0);
+drawStats(); buildDeck();
+var t0 = store.get('tab2', 'strokes');
+showTab(TABS.indexOf(t0) > -1 ? t0 : 'strokes');
+applyLang();
 </script>
 </body>
 </html>

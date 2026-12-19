@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>中文数字 · Chinese numbers</title>
-<meta name="claude:search" content="A Chinese numbers trainer from 0 to 10000. Listen to a spoken number and type the digits, say ten numbers aloud and check yourself, or look up any number in a tappable reference table with characters and pinyin. Dark, quiet drill page like the Spanish numbers trainer.">
+<title>Số đếm tiếng Trung · 0 đến 10000</title>
+<meta name="description" content="Luyện nghe và đọc số tiếng Trung từ 0 đến 10000, có chữ Hán và pinyin.">
+<meta property="og:title" content="Số đếm tiếng Trung · 0 đến 10000">
+<meta property="og:description" content="Luyện nghe và đọc số tiếng Trung từ 0 đến 10000, có chữ Hán và pinyin.">
+<meta property="og:locale" content="vi_VN">
+<meta name="claude:search" content="Harry's Vietnamese-first Chinese numbers trainer from 0 to 10000: listen and type the digits, say ten numbers aloud, or look up any number with characters and pinyin. VI/EN switch at the top right.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&family=Noto+Sans+SC:wght@400;700&display=swap">
@@ -115,84 +119,99 @@ button { cursor: pointer; }
 .nchip .d { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
 .nchip .z { font-family: var(--font-zh); font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; text-align: right; }
 .nchip .q { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.langsw { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel, var(--tile)); z-index: 5; }
+.langsw button { font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; cursor: pointer; }
+.langsw button[aria-pressed="true"] { background: var(--accent, var(--red)); color: #fff; }
+.langsw button:focus-visible { outline: 2px solid var(--accent, var(--red)); outline-offset: -2px; }
+header { padding-right: 96px; }
 [hidden] { display: none !important; }
 @media (max-width: 420px) { .opt { font-size: 2rem; } }
 @media (prefers-reduced-motion: no-preference) { .btn, .chip, .tab, .opt { transition: border-color .15s, color .15s, filter .15s; } }
 </style>
 </head>
 <body>
+<div class="langsw" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="vi" aria-pressed="true">VI</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
 <div class="wrap">
   <header>
-    <a class="back" href="../">← Harry's creations</a>
-    <div class="label" style="margin-top:14px">中文 · 数字</div>
-    <h1>中文数字 · Chinese numbers</h1>
-    <p class="lede">Every number from 0 to 10000. Hear a number and write the digits, or see the digits and say them aloud. Hearing is harder than saying, so start with Listen.</p>
+    <a class="back" href="../" data-en="← Harry's creations">← Các sản phẩm của Harry</a>
+    <div class="label" style="margin-top:14px" data-en="Chinese">Tiếng Trung</div>
+    <h1 data-en="Chinese numbers">Số đếm tiếng Trung</h1>
+    <p class="lede" data-en="Every number from 0 to 10000. Hear a number and type the digits, or see the digits and say them aloud.">Mọi số từ 0 đến 10000. Nghe rồi gõ số, hoặc nhìn số rồi đọc to.</p>
   </header>
 
   <div class="voicebar">
-    <div class="field"><label class="label" for="voice">Voice</label><select id="voice"></select></div>
-    <div class="field"><label class="label" for="rate">Speed <span id="rateOut">0.8×</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.05" value="0.8"></div>
-    <div class="field"><label class="label" for="unit">Say after number</label>
-      <select id="unit"><option value="">nothing</option><option value="块">块 kuài (money, spoken)</option><option value="元">元 yuán (money, written)</option><option value="个">个 gè (things)</option></select></div>
+    <div class="field"><label class="label" for="voice" data-en="Voice">Giọng</label><select id="voice"></select></div>
+    <div class="field"><label class="label" for="rate"><span data-en="Speed">Tốc độ</span> <span id="rateOut">0.8×</span></label><input id="rate" type="range" min="0.5" max="1.2" step="0.05" value="0.8"></div>
+    <div class="field"><label class="label" for="unit" data-en="Say after number">Đọc kèm sau số</label>
+      <select id="unit"><option value="" data-en="nothing">không có</option><option value="块" data-en="块 kuài (money, spoken)">块 kuài (tiền, văn nói)</option><option value="元" data-en="元 yuán (money, written)">元 yuán (tiền, văn viết)</option><option value="个" data-en="个 gè (things)">个 gè (cái, chiếc)</option></select></div>
   </div>
-  <div class="note warn" id="novoice" hidden>No Chinese voice was found in this browser. Add a Chinese (China mainland) voice in your system settings, then reload. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese. On Mac: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. The written drills still work without sound.</div>
+  <div class="note warn" id="novoice" hidden></div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-listen" aria-selected="true" aria-controls="p-listen">听 Listen</button>
-    <button class="tab" role="tab" id="t-speak" aria-selected="false" aria-controls="p-speak">说 Say</button>
-    <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref">表 Table</button>
+    <button class="tab" role="tab" id="t-listen" aria-selected="true" aria-controls="p-listen" data-en="Listen">Nghe</button>
+    <button class="tab" role="tab" id="t-speak" aria-selected="false" aria-controls="p-speak" data-en="Say">Nói</button>
+    <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref" data-en="Table">Bảng</button>
   </div>
 
   <section id="p-listen" role="tabpanel" aria-labelledby="t-listen" class="wrap" style="gap:18px">
     <div class="row">
-      <div class="field"><label class="label" for="min">From</label><input id="min" type="number" value="11" min="0" max="10000" style="width:100px"></div>
-      <div class="field"><label class="label" for="max">To</label><input id="max" type="number" value="999" min="0" max="10000" style="width:100px"></div>
+      <div class="field"><label class="label" for="min" data-en="From">Từ</label><input id="min" type="number" value="11" min="0" max="10000" style="width:100px"></div>
+      <div class="field"><label class="label" for="max" data-en="To">Đến</label><input id="max" type="number" value="999" min="0" max="10000" style="width:100px"></div>
     </div>
     <div class="stage">
-      <div class="label">Listen, then type the digits</div>
+      <div class="label" data-en="Listen, then type the digits">Nghe rồi gõ số</div>
       <div class="big num dim" id="lBig">?</div>
       <div class="row">
-        <button class="btn primary" id="lPlay">▶ Play</button>
-        <button class="btn" id="lSlow">Slower</button>
+        <button class="btn primary" id="lPlay" data-en="▶ Play">▶ Nghe</button>
+        <button class="btn" id="lSlow" data-en="Slower">Chậm hơn</button>
       </div>
       <form class="answer" id="lForm" autocomplete="off">
-        <input id="lIn" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Digits" aria-label="Digits you heard">
-        <button class="btn primary" id="lCheck" type="submit">Check</button>
+        <input id="lIn" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Số" data-en-ph="Digits" aria-label="Số bạn nghe được">
+        <button class="btn primary" id="lCheck" type="submit" data-en="Check">Kiểm tra</button>
       </form>
       <div class="verdict" id="lVerdict" aria-live="polite"></div>
       <div class="words" id="lWords"></div>
-      <div class="row"><button class="btn" id="lNext" hidden>Next number →</button><button class="btn" id="lGive">Show answer</button></div>
+      <div class="row"><button class="btn" id="lNext" hidden data-en="Next →">Tiếp →</button><button class="btn" id="lGive" data-en="Show answer">Xem đáp án</button></div>
     </div>
     <div class="score">
-      <div><span class="label">Correct</span><b id="sOk">0</b></div>
-      <div><span class="label">Tried</span><b id="sAll">0</b></div>
-      <div><span class="label">Streak</span><b id="sStreak">0</b></div>
-      <div><span class="label">Best streak</span><b id="sBest">0</b></div>
+      <div><span class="label" data-en="Correct">Đúng</span><b id="sOk">0</b></div>
+      <div><span class="label" data-en="Tried">Đã làm</span><b id="sAll">0</b></div>
+      <div><span class="label" data-en="Streak">Liên tiếp</span><b id="sStreak">0</b></div>
+      <div><span class="label" data-en="Best streak">Kỷ lục</span><b id="sBest">0</b></div>
     </div>
   </section>
 
   <section id="p-speak" role="tabpanel" aria-labelledby="t-speak" class="wrap" hidden style="gap:18px">
-    <p class="note" style="margin:0">Ten numbers from your From and To range. Say each one aloud without peeking, then reveal the characters and play the voice to check yourself.</p>
-    <div class="row"><button class="btn primary" id="sNew">New ten numbers</button><button class="btn" id="sRevealAll">Reveal all</button></div>
+    <p class="note" style="margin:0" data-en="Ten numbers from your range. Say each one aloud, then reveal it and play the voice to check yourself.">Mười số trong khoảng bạn chọn. Đọc to từng số, rồi mở đáp án và bấm nghe để tự kiểm tra.</p>
+    <div class="row"><button class="btn primary" id="sNew" data-en="New ten numbers">Mười số mới</button><button class="btn" id="sRevealAll" data-en="Reveal all">Mở hết</button></div>
     <div class="cards" id="cards"></div>
   </section>
 
   <section id="p-ref" role="tabpanel" aria-labelledby="t-ref" class="wrap" hidden style="gap:22px">
     <div class="stage">
-      <div class="label">Try any number, 0 to 10000</div>
+      <div class="label" data-en="Try any number, 0 to 10000">Thử một số bất kỳ, 0 đến 10000</div>
       <form class="answer" id="rForm" autocomplete="off">
-        <input id="rIn" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 2025" value="2025" aria-label="Number to convert">
-        <button class="btn primary" type="submit">Say it</button>
+        <input id="rIn" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="ví dụ 2025" data-en-ph="e.g. 2025" value="2025" aria-label="Số cần đọc">
+        <button class="btn primary" type="submit" data-en="Say it">Đọc</button>
       </form>
       <div class="words" id="rWords"></div>
     </div>
-    <div class="group"><h3>0 – 20 (tap to hear)</h3><div class="chips" id="g1"></div></div>
-    <div class="group"><h3>Tens</h3><div class="chips" id="g2"></div></div>
-    <div class="group"><h3>Hundreds</h3><div class="chips" id="g3"></div></div>
-    <div class="group"><h3>Thousands and 一万</h3><div class="chips" id="g4"></div></div>
-    <div class="group"><h3>Zeros in the middle</h3><div class="chips" id="g5"></div></div>
-    <div class="group"><h3>Patterns worth knowing</h3>
-      <ul class="rules">
+    <div class="group"><h3 data-en="0 – 20 (tap to hear)">0 – 20 (bấm để nghe)</h3><div class="chips" id="g1"></div></div>
+    <div class="group"><h3 data-en="Tens">Hàng chục</h3><div class="chips" id="g2"></div></div>
+    <div class="group"><h3 data-en="Hundreds">Hàng trăm</h3><div class="chips" id="g3"></div></div>
+    <div class="group"><h3 data-en="Thousands and 一万">Hàng nghìn và 一万</h3><div class="chips" id="g4"></div></div>
+    <div class="group"><h3 data-en="Zeros in the middle">Số 0 ở giữa</h3><div class="chips" id="g5"></div></div>
+    <div class="group"><h3 data-en="Patterns worth knowing">Quy tắc cần nhớ</h3>
+      <ul class="rules" id="rulesVi">
+        <li><b>11 đến 19</b> bắt đầu bằng <span class="zh">十</span>: <span class="zh">十一</span> shí yī, <span class="zh">十九</span> shí jiǔ. Trong số lớn hơn thì có thêm 一: 110 là <span class="zh">一百一十</span>.</li>
+        <li><b>Hàng chục</b> là số + <span class="zh">十</span>: <span class="zh">二十</span>, <span class="zh">九十九</span>.</li>
+        <li><b>Số 0 chỉ đọc một lần.</b> Số 0 ở giữa, dù một hay nhiều, đều đọc là <span class="zh">零</span>: 105 <span class="zh">一百零五</span>, 1005 <span class="zh">一千零五</span>. Số 0 ở cuối thì không đọc: 1100 <span class="zh">一千一百</span>.</li>
+        <li><b>Số 2 thành 两 liǎng</b> trước <span class="zh">千</span> và <span class="zh">万</span>, và thường ở đầu trước <span class="zh">百</span>: <span class="zh">两千</span>, <span class="zh">两百</span>. <span class="zh">二百</span> cũng đúng. Trước lượng từ thì luôn là <span class="zh">两</span>: <span class="zh">两块</span>, <span class="zh">两个</span>.</li>
+        <li><b>10000 là 一万 yí wàn</b>, một đơn vị riêng. Tiếng Trung đếm số lớn theo 万, nên 20000 là <span class="zh">两万</span>.</li>
+        <li><b>Khi nói nhanh</b>, chữ 十 hoặc 百 ở cuối thường bị lược: 150 <span class="zh">一百五</span>, 2500 <span class="zh">两千五</span>.</li>
+        <li><b>Thanh điệu đổi khi nói.</b> <span class="zh">一</span> đứng một mình là yī, trước thanh 1 đến 3 là yì, trước thanh 4 là yí: <span class="zh">一百</span> yìbǎi, <span class="zh">一万</span> yíwàn. Pinyin ở đây ghi thanh gốc.</li>
+      </ul>
+      <ul class="rules" id="rulesEn" hidden>
         <li><b>11 to 19</b> start with <span class="zh">十</span>: <span class="zh">十一</span> shí yī, <span class="zh">十九</span> shí jiǔ. Inside a bigger number the 一 comes back: 110 is <span class="zh">一百一十</span>.</li>
         <li><b>Tens</b> are digit + <span class="zh">十</span>: <span class="zh">二十</span>, <span class="zh">九十九</span>.</li>
         <li><b>One zero is enough.</b> Any gap of zeros in the middle is said once as <span class="zh">零</span>: 105 <span class="zh">一百零五</span>, 1005 <span class="zh">一千零五</span>. Zeros at the end are silent: 1100 <span class="zh">一千一百</span>.</li>
@@ -206,6 +225,29 @@ button { cursor: pointer; }
 </div>
 
 <script>
+/* Language switch: Vietnamese by default, English on request. Shared key across Harry's Chinese pages. */
+var LANG = 'vi';
+try { LANG = localStorage.getItem('harry-lang') === 'en' ? 'en' : 'vi'; } catch (e) {}
+var onLangChange = [];
+function L(vi, en) { return LANG === 'en' ? en : vi; }
+function applyLang() {
+  document.documentElement.lang = LANG;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en]'), function (el) {
+    if (!el.hasAttribute('data-vi')) el.setAttribute('data-vi', el.innerHTML);
+    el.innerHTML = LANG === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-vi');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en-ph]'), function (el) {
+    if (!el.hasAttribute('data-vi-ph')) el.setAttribute('data-vi-ph', el.getAttribute('placeholder') || '');
+    el.setAttribute('placeholder', LANG === 'en' ? el.getAttribute('data-en-ph') : el.getAttribute('data-vi-ph'));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
+  if (window.PAGE_TITLE) document.title = LANG === 'en' ? PAGE_TITLE[1] : PAGE_TITLE[0];
+  onLangChange.forEach(function (f) { f(); });
+}
+Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) {
+  b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
+});
+var PAGE_TITLE = ['Số đếm tiếng Trung · 0 đến 10000', 'Chinese numbers · 0 to 10000'];
 var DIG = '零一二三四五六七八九';
 var PY = { '零': 'líng', '一': 'yī', '二': 'èr', '两': 'liǎng', '三': 'sān', '四': 'sì', '五': 'wǔ', '六': 'liù', '七': 'qī', '八': 'bā', '九': 'jiǔ', '十': 'shí', '百': 'bǎi', '千': 'qiān', '万': 'wàn', '块': 'kuài', '元': 'yuán', '个': 'gè' };
 function zh(n) {
@@ -241,12 +283,16 @@ var store = {
   set: function (k, v) { try { localStorage.setItem('zhnum-' + k, JSON.stringify(v)); } catch (e) {} }
 };
 var synth = window.speechSynthesis || null, voices = [], voiceSel = $('voice'), rate = $('rate'), unit = $('unit');
+function voiceMsg() {
+  if (!synth) return L('Trình duyệt này không đọc được tiếng. Phần chữ vẫn dùng được.', 'This browser has no text-to-speech support. The written drills still work.');
+  return L('Chưa có giọng tiếng Trung trong máy. Trên iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung. Thêm xong thì tải lại trang.', 'No Chinese voice found. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese. Reload after adding one.');
+}
 function loadVoices() {
-  if (!synth) { $('novoice').hidden = false; $('novoice').textContent = 'This browser has no text-to-speech support. The written drills still work.'; return; }
+  if (!synth) { $('novoice').hidden = false; $('novoice').textContent = voiceMsg(); return; }
   voices = synth.getVoices().filter(function (v) { return /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang); });
   voiceSel.innerHTML = '';
   voices.forEach(function (v) { var o = document.createElement('option'); o.value = v.voiceURI; o.textContent = v.name + ' (' + v.lang + ')'; voiceSel.appendChild(o); });
-  if (!voices.length) { $('novoice').hidden = false; return; }
+  if (!voices.length) { $('novoice').hidden = false; $('novoice').textContent = voiceMsg(); return; }
   $('novoice').hidden = true;
   var saved = store.get('voice', '');
   var pick = voices.filter(function (v) { return v.voiceURI === saved; })[0]
@@ -280,7 +326,13 @@ function showTab(name) {
 }
 TABS.forEach(function (t) { $('t-' + t).addEventListener('click', function () { showTab(t); }); });
 
-var cur = null, answered = false;
+var cur = null, answered = false, verdict = null;
+function drawVerdict() {
+  var el = $('lVerdict');
+  if (!verdict) { el.textContent = ''; el.className = 'verdict'; return; }
+  el.className = 'verdict ' + (verdict.ok ? 'ok' : 'no');
+  el.textContent = verdict.skip ? L('Bỏ qua', 'Skipped') : verdict.ok ? L('Đúng rồi!', 'Correct!') : L('Chưa đúng. Bạn gõ ' + verdict.v + '.', 'Not quite. You typed ' + verdict.v + '.');
+}
 var stats = store.get('stats', { ok: 0, all: 0, streak: 0, best: 0 });
 function drawStats() { $('sOk').textContent = stats.ok; $('sAll').textContent = stats.all; $('sStreak').textContent = stats.streak; $('sBest').textContent = stats.best; }
 $('min').value = store.get('min', 11); $('max').value = store.get('max', 999);
@@ -298,7 +350,7 @@ function nextNumber() {
   do { n = rnd(r[0], r[1]); } while (n === cur && r[1] > r[0]);
   cur = n; answered = false;
   $('lBig').textContent = '?'; $('lBig').classList.add('dim');
-  $('lWords').innerHTML = ''; $('lVerdict').textContent = ''; $('lVerdict').className = 'verdict';
+  $('lWords').innerHTML = ''; verdict = null; drawVerdict();
   $('lIn').value = ''; $('lIn').disabled = false; $('lCheck').disabled = false; $('lNext').hidden = true; $('lGive').hidden = false;
   say(cur); $('lIn').focus();
 }
@@ -314,7 +366,7 @@ $('lNext').addEventListener('click', nextNumber);
 $('lGive').addEventListener('click', function () {
   if (cur === null || answered) return;
   stats.all++; stats.streak = 0; store.set('stats', stats); drawStats();
-  $('lVerdict').textContent = 'Skipped'; $('lVerdict').className = 'verdict no'; reveal();
+  verdict = { skip: true }; drawVerdict(); reveal();
 });
 $('lForm').addEventListener('submit', function (e) {
   e.preventDefault();
@@ -326,8 +378,7 @@ $('lForm').addEventListener('submit', function (e) {
   stats.all++;
   if (ok) { stats.ok++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); } else stats.streak = 0;
   store.set('stats', stats); drawStats();
-  $('lVerdict').textContent = ok ? '对了! Correct.' : 'Not quite. You typed ' + parseInt(v, 10) + '.';
-  $('lVerdict').className = 'verdict ' + (ok ? 'ok' : 'no');
+  verdict = { ok: ok, v: parseInt(v, 10) }; drawVerdict();
   reveal();
 });
 
@@ -338,8 +389,8 @@ function newTen() {
   while (Object.keys(used).length < count) used[rnd(r[0], r[1])] = 1;
   Object.keys(used).map(Number).forEach(function (n) {
     var c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<div class="n"></div><div class="w hidden">Say it aloud, then reveal.</div>' +
-      '<div class="row"><button class="btn rv">Reveal</button><button class="btn pl">▶ Hear</button></div>';
+    c.innerHTML = '<div class="n"></div><div class="w hidden">' + L('Đọc to, rồi mở đáp án.', 'Say it aloud, then reveal.') + '</div>' +
+      '<div class="row"><button class="btn rv">' + L('Mở', 'Reveal') + '</button><button class="btn pl">' + L('▶ Nghe', '▶ Hear') + '</button></div>';
     c.querySelector('.n').textContent = n;
     var w = c.querySelector('.w');
     function show() { w.innerHTML = wordsHTML(n).replace('class="pyl"', 'class="note"'); w.classList.remove('hidden'); w.style.display = 'flex'; w.style.flexDirection = 'column'; }
@@ -370,14 +421,21 @@ chips($('g5'), [101, 105, 1001, 1010, 1100, 2005, 3050, 9909]);
 
 function tryIt() {
   var raw = $('rIn').value.replace(/[^0-9]/g, ''), v = parseInt(raw, 10);
-  if (raw === '' || isNaN(v) || v > 10000) { $('rWords').textContent = 'Enter a whole number from 0 to 10000.'; return; }
+  if (raw === '' || isNaN(v) || v > 10000) { $('rWords').textContent = L('Nhập một số nguyên từ 0 đến 10000.', 'Enter a whole number from 0 to 10000.'); return; }
   $('rWords').innerHTML = wordsHTML(v); say(v);
 }
 $('rForm').addEventListener('submit', function (e) { e.preventDefault(); tryIt(); });
 $('rWords').innerHTML = wordsHTML(2025);
 
+onLangChange.push(function () {
+  drawVerdict();
+  $('rulesVi').hidden = LANG === 'en'; $('rulesEn').hidden = LANG !== 'en';
+  if (!$('novoice').hidden) $('novoice').textContent = voiceMsg();
+  if ($('cards').children.length) newTen();
+});
 drawStats();
 var t0 = store.get('tab', 'listen'); if (TABS.indexOf(t0) > -1 && t0 !== 'listen') showTab(t0);
+applyLang();
 </script>
 </body>
 </html>
