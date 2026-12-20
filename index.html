@@ -100,6 +100,19 @@ h1 .dot { color: var(--red); }
 @media (prefers-reduced-motion: no-preference) { .go span, .tile { transition: transform .15s, border-color .15s; } }
 
 footer { color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); padding-top: 18px; }
+.fine { margin-top: 28px; font-size: .72rem; opacity: .7; }
+.fine button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.fine button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+#gate { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: var(--tile); color: var(--ink); width: min(300px, calc(100vw - 48px)); }
+#gate::backdrop { background: rgba(0,0,0,.35); }
+#gate form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+#gate label { font-weight: 500; }
+#gate input { font: inherit; font-size: 1.1rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); letter-spacing: .2em; }
+#gate .row { display: flex; gap: 8px; justify-content: flex-end; }
+#gate .row button { font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+#gate .row button[type=submit] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+@keyframes nope { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#gate.nope input { animation: nope .25s; border-color: var(--red); }
 </style>
 </head>
 <body>
@@ -249,7 +262,33 @@ footer { color: var(--muted); font-size: .875rem; border-top: 1px solid var(--li
     </div>
   </section>
 
-  <footer>More coming soon.</footer>
+  <footer>More coming soon.
+    <div class="fine"><button type="button" id="terms">Terms &amp; conditions</button></div>
+  </footer>
 </main>
+<dialog id="gate">
+  <form id="gateForm" method="dialog">
+    <label for="pw">Type your password</label>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" required>
+    <div class="row"><button type="button" id="gateCancel">Cancel</button><button type="submit">OK</button></div>
+  </form>
+</dialog>
+<script>
+(() => {
+  const gate = document.getElementById('gate'), pw = document.getElementById('pw');
+  const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  document.getElementById('terms').onclick = () => { pw.value = ''; gate.showModal(); pw.focus(); };
+  document.getElementById('gateCancel').onclick = () => gate.close();
+  document.getElementById('gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = pw.value.trim();
+    if (await sha('hk-chk:' + v) === 'bb5c0318750fb9b9cf4eb0a84eda16fc0e4ff2e2eb29142dac74725d24f349bb') {
+      location.href = '/' + (await sha('hk-dir:' + v)).slice(0, 12) + '/';
+    } else {
+      pw.value = ''; gate.classList.remove('nope'); void gate.offsetWidth; gate.classList.add('nope');
+    }
+  });
+})();
+</script>
 </body>
 </html>
