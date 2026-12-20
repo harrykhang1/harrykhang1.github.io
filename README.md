@@ -5,7 +5,7 @@ Small tools I make for learning languages.
 - `/` home page
 - `/radicals/` 214 bộ thủ, the Chinese radicals trainer
 - `/chinese-numbers/` 中文数字, Chinese numbers 0 to 10000
-- `/vanmau/` Vận mẫu, two slides of Chinese finals
+- `/vanmau/` Vận mẫu, 15 slides: the Chinese finals and the syllable charts (bảng ghép âm)
 - `/tinh-da-tu/` 静夜思 Tĩnh dạ tứ, Lý Bạch's poem with pinyin, Hán Việt and Vietnamese
 - `/spanish/` Números en español
 - `/travel/` Español para viajar, a 13-lesson travel Spanish course

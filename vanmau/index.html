@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vận mẫu · bảng vận mẫu tiếng Trung</title>
-<meta name="description" content="Vận mẫu đơn và bảng tổng hợp vận mẫu tiếng Trung, trong hai slide.">
+<meta name="description" content="Vận mẫu đơn, bảng tổng hợp vận mẫu và bảng ghép âm tiếng Trung, trong 15 slide.">
 <meta property="og:title" content="Vận mẫu · bảng vận mẫu tiếng Trung">
-<meta property="og:description" content="Vận mẫu đơn và bảng tổng hợp vận mẫu tiếng Trung, trong hai slide.">
+<meta property="og:description" content="Vận mẫu đơn, bảng tổng hợp vận mẫu và bảng ghép âm tiếng Trung, trong 15 slide.">
 <meta property="og:locale" content="vi_VN">
-<meta name="claude:search" content="A two-slide deck of the Chinese finals (vận mẫu) in Vietnamese: the simple finals a o e i u ü and er, then the full summary table of every final grouped under a, o, e, i, u and ü. Warm paper slides you step through with arrows, a tap or the keyboard.">
+<meta name="claude:search" content="A 15-slide deck of Chinese pinyin in Vietnamese: the simple finals a o e i u ü and er, the full summary table of every final grouped under a, o, e, i, u and ü, then 13 syllable charts (bảng ghép âm) that pair each initial with the finals. Warm paper slides you step through with arrows, a swipe, a tap or the keyboard, made to fit a phone too.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Outfit:wght@400;500;700&display=swap">
 <style>
-/* Two slides from Harry's pinyin material, kept as they were. Same warm paper palette as the rest of the site. */
+/* Slides from Harry's pinyin material, kept as they were. Same warm paper palette as the rest of the site. */
 :root {
   --bg: #fbf4e9;
   --ink: #1d1a16;
@@ -69,7 +69,7 @@ body {
 
 /* Slide 2: the full summary table */
 .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-table { border-collapse: collapse; width: 100%; min-width: 520px; table-layout: fixed; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 td, th {
   border: 1px solid var(--line); text-align: center; font-weight: 400;
   padding: clamp(6px, 1.4vw, 14px) 4px; font-size: clamp(.9rem, 2.3vw, 1.5rem); height: clamp(34px, 5vw, 54px);
@@ -77,6 +77,44 @@ td, th {
 th { font-weight: 400; }
 td.er { color: var(--red); }
 .hint { color: var(--muted); font-size: .8125rem; margin: 0; }
+/* Slides 3 to 15: BẢNG GHÉP ÂM, the syllable charts, tile colors as on Harry's slides */
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; margin: 0 auto; max-width: 100%; }
+.ghep {
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(var(--tw), 1fr));
+  gap: var(--tg); --tw: 64px; --tg: clamp(8px, 1.1vw, 14px);
+  width: max-content; min-width: 100%;
+}
+.t {
+  display: grid; place-items: center; text-align: center; border-radius: 10px;
+  height: clamp(44px, 6.2vw, 66px); padding: 2px 4px; line-height: 1.15;
+  font-size: clamp(.95rem, 1.7vw, 1.35rem); color: #595959; font-weight: 500;
+}
+.t.h { background: #f4b183; }
+.t.y { background: #ffd966; }
+.t.g { background: #e0e7bb; }
+.t.lead { position: sticky; left: 0; z-index: 1; box-shadow: calc(var(--tg) * -1) 0 0 0 var(--tile), var(--tg) 0 0 0 var(--tile); }
+.swipehint { display: none; color: var(--muted); font-size: .8125rem; margin: -6px 0 0; }
+.slide.overflows .swipehint { display: block; }
+
+/* Phones */
+@media (max-width: 640px) {
+  body { padding-block: 12px max(12px, env(safe-area-inset-bottom, 0px)); padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .top { margin-bottom: 10px; gap: 10px; align-items: center; }
+  .topr { gap: 10px; }
+  .slide { border-radius: 16px; padding: 18px 12px; gap: 16px; }
+  .slide h2 { font-size: 1.3rem; }
+  td, th { font-size: .95rem; padding: 8px 2px; height: 36px; overflow-wrap: anywhere; }
+  .ghep { --tw: 46px; --tg: 5px; }
+  .t { height: 42px; border-radius: 8px; font-size: .875rem; padding: 2px; }
+  .nav { flex-wrap: wrap; margin-top: 10px; row-gap: 6px; }
+  .dots { order: -1; width: 100%; justify-content: center; gap: 0; flex-wrap: wrap; }
+  .dot { width: 22px; height: 26px; background: none; position: relative; }
+  .dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 999px; background: var(--line); }
+  .dot[aria-current="true"] { background: none; }
+  .dot[aria-current="true"]::after { background: var(--ink); }
+  .btn { padding: 11px 18px; }
+}
+
 
 .nav { max-width: 1180px; width: 100%; margin: 14px auto 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .btn {
@@ -101,7 +139,7 @@ td.er { color: var(--red); }
 
 <header class="top">
   <a class="back" href="../" data-en="← Harry's creations">← Các sản phẩm của Harry</a>
-  <div class="topr"><div class="count"><span id="now">1</span> / 2</div>
+  <div class="topr"><div class="count"><span id="now">1</span> / <span id="total">15</span></div>
 <div class="langsw" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="vi" aria-pressed="true">VI</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
 </header>
 
@@ -146,14 +184,658 @@ td.er { color: var(--red); }
     </div>
   </section>
 
+  <section class="slide center" id="s3" aria-label="Slide 3">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ai</div>
+      <div class="t h">ei</div>
+      <div class="t h">ao</div>
+      <div class="t h">ou</div>
+      <div class="t h">an</div>
+      <div class="t h">en</div>
+      <div class="t h">ang</div>
+      <div class="t h">eng</div>
+      <div class="t h">ong</div>
+      <div class="t h lead">b</div>
+      <div class="t y">bai</div>
+      <div class="t y">bei</div>
+      <div class="t y">bao</div>
+      <div class="t g"></div>
+      <div class="t y">ban</div>
+      <div class="t y">ben</div>
+      <div class="t y">bang</div>
+      <div class="t y">beng</div>
+      <div class="t g"></div>
+      <div class="t h lead">p</div>
+      <div class="t y">pai</div>
+      <div class="t y">pei</div>
+      <div class="t y">pao</div>
+      <div class="t y">pou</div>
+      <div class="t y">pan</div>
+      <div class="t y">pen</div>
+      <div class="t y">pang</div>
+      <div class="t y">peng</div>
+      <div class="t g"></div>
+      <div class="t h lead">m</div>
+      <div class="t y">mai</div>
+      <div class="t y">mei</div>
+      <div class="t y">mao</div>
+      <div class="t y">mou</div>
+      <div class="t y">man</div>
+      <div class="t y">men</div>
+      <div class="t y">mang</div>
+      <div class="t y">meng</div>
+      <div class="t g"></div>
+      <div class="t h lead">f</div>
+      <div class="t g"></div>
+      <div class="t y">fei</div>
+      <div class="t g"></div>
+      <div class="t y">fou</div>
+      <div class="t y">fan</div>
+      <div class="t y">fen</div>
+      <div class="t y">fang</div>
+      <div class="t y">feng</div>
+      <div class="t g"></div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s4" aria-label="Slide 4">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ia</div>
+      <div class="t h">ie</div>
+      <div class="t h">ian</div>
+      <div class="t h">iang</div>
+      <div class="t h">iao</div>
+      <div class="t h">iu</div>
+      <div class="t h">in</div>
+      <div class="t h">ing</div>
+      <div class="t h">iong</div>
+      <div class="t h lead">b</div>
+      <div class="t g"></div>
+      <div class="t y">bie</div>
+      <div class="t y">bian</div>
+      <div class="t g"></div>
+      <div class="t y">biao</div>
+      <div class="t g"></div>
+      <div class="t y">bin</div>
+      <div class="t y">bing</div>
+      <div class="t g"></div>
+      <div class="t h lead">p</div>
+      <div class="t g"></div>
+      <div class="t y">pie</div>
+      <div class="t y">pian</div>
+      <div class="t g"></div>
+      <div class="t y">piao</div>
+      <div class="t g"></div>
+      <div class="t y">pin</div>
+      <div class="t y">ping</div>
+      <div class="t g"></div>
+      <div class="t h lead">m</div>
+      <div class="t g"></div>
+      <div class="t y">mie</div>
+      <div class="t y">mian</div>
+      <div class="t g"></div>
+      <div class="t y">miao</div>
+      <div class="t y">miu</div>
+      <div class="t y">min</div>
+      <div class="t y">ming</div>
+      <div class="t g"></div>
+      <div class="t h lead">f</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s5" aria-label="Slide 5">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ai</div>
+      <div class="t h">ei</div>
+      <div class="t h">ao</div>
+      <div class="t h">ou</div>
+      <div class="t h">an</div>
+      <div class="t h">en</div>
+      <div class="t h">ang</div>
+      <div class="t h">eng</div>
+      <div class="t h">ong</div>
+      <div class="t h lead">d</div>
+      <div class="t y">dai</div>
+      <div class="t y">dei</div>
+      <div class="t y">dao</div>
+      <div class="t y">dou</div>
+      <div class="t y">dan</div>
+      <div class="t g"></div>
+      <div class="t y">dang</div>
+      <div class="t y">deng</div>
+      <div class="t y">dong</div>
+      <div class="t h lead">t</div>
+      <div class="t y">tai</div>
+      <div class="t g"></div>
+      <div class="t y">tao</div>
+      <div class="t y">tou</div>
+      <div class="t y">tan</div>
+      <div class="t g"></div>
+      <div class="t y">tang</div>
+      <div class="t y">teng</div>
+      <div class="t y">tong</div>
+      <div class="t h lead">n</div>
+      <div class="t y">nai</div>
+      <div class="t y">nei</div>
+      <div class="t y">nao</div>
+      <div class="t y">nou</div>
+      <div class="t y">nan</div>
+      <div class="t y">nen</div>
+      <div class="t y">nang</div>
+      <div class="t y">neng</div>
+      <div class="t y">nong</div>
+      <div class="t h lead">l</div>
+      <div class="t y">lai</div>
+      <div class="t y">lei</div>
+      <div class="t y">lao</div>
+      <div class="t y">lou</div>
+      <div class="t y">lan</div>
+      <div class="t g"></div>
+      <div class="t y">lang</div>
+      <div class="t y">leng</div>
+      <div class="t y">long</div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s6" aria-label="Slide 6">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ia</div>
+      <div class="t h">ie</div>
+      <div class="t h">ian</div>
+      <div class="t h">iang</div>
+      <div class="t h">iao</div>
+      <div class="t h">iu</div>
+      <div class="t h">in</div>
+      <div class="t h">ing</div>
+      <div class="t h">iong</div>
+      <div class="t h lead">d</div>
+      <div class="t g"></div>
+      <div class="t y">die</div>
+      <div class="t y">dian</div>
+      <div class="t g"></div>
+      <div class="t y">diao</div>
+      <div class="t y">diu</div>
+      <div class="t g"></div>
+      <div class="t y">ding</div>
+      <div class="t g"></div>
+      <div class="t h lead">t</div>
+      <div class="t g"></div>
+      <div class="t y">tie</div>
+      <div class="t y">tian</div>
+      <div class="t g"></div>
+      <div class="t y">tiao</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t y">ting</div>
+      <div class="t g"></div>
+      <div class="t h lead">n</div>
+      <div class="t g"></div>
+      <div class="t y">nie</div>
+      <div class="t y">nian</div>
+      <div class="t y">niang</div>
+      <div class="t y">niao</div>
+      <div class="t y">niu</div>
+      <div class="t y">nin</div>
+      <div class="t y">ning</div>
+      <div class="t g"></div>
+      <div class="t h lead">l</div>
+      <div class="t y">lia</div>
+      <div class="t y">lie</div>
+      <div class="t y">lian</div>
+      <div class="t y">liang</div>
+      <div class="t y">liao</div>
+      <div class="t y">liu</div>
+      <div class="t y">lin</div>
+      <div class="t y">ling</div>
+      <div class="t g"></div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s7" aria-label="Slide 7">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:9">
+      <div class="t g lead"></div>
+      <div class="t h">ua</div>
+      <div class="t h">uo</div>
+      <div class="t h">uai</div>
+      <div class="t h">ui</div>
+      <div class="t h">uan</div>
+      <div class="t h">un</div>
+      <div class="t h">uang</div>
+      <div class="t h">ueng</div>
+      <div class="t h lead">d</div>
+      <div class="t g"></div>
+      <div class="t y">duo</div>
+      <div class="t g"></div>
+      <div class="t y">dui</div>
+      <div class="t y">duan</div>
+      <div class="t y">dun</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t h lead">t</div>
+      <div class="t g"></div>
+      <div class="t y">tuo</div>
+      <div class="t g"></div>
+      <div class="t y">tui</div>
+      <div class="t y">tuan</div>
+      <div class="t y">tun</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t h lead">n</div>
+      <div class="t g"></div>
+      <div class="t y">nuo</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t y">nuan</div>
+      <div class="t y">nun</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t h lead">l</div>
+      <div class="t g"></div>
+      <div class="t y">luo</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t y">luan</div>
+      <div class="t y">lun</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s8" aria-label="Slide 8">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ai</div>
+      <div class="t h">ei</div>
+      <div class="t h">ao</div>
+      <div class="t h">ou</div>
+      <div class="t h">an</div>
+      <div class="t h">en</div>
+      <div class="t h">ang</div>
+      <div class="t h">eng</div>
+      <div class="t h">ong</div>
+      <div class="t h lead">g</div>
+      <div class="t y">gai</div>
+      <div class="t y">gei</div>
+      <div class="t y">gao</div>
+      <div class="t y">gou</div>
+      <div class="t y">gan</div>
+      <div class="t y">gen</div>
+      <div class="t y">gang</div>
+      <div class="t y">geng</div>
+      <div class="t y">gong</div>
+      <div class="t h lead">k</div>
+      <div class="t y">kai</div>
+      <div class="t g"></div>
+      <div class="t y">kao</div>
+      <div class="t y">kou</div>
+      <div class="t y">kan</div>
+      <div class="t y">ken</div>
+      <div class="t y">kang</div>
+      <div class="t y">keng</div>
+      <div class="t y">kong</div>
+      <div class="t h lead">h</div>
+      <div class="t y">hai</div>
+      <div class="t y">hei</div>
+      <div class="t y">hao</div>
+      <div class="t y">hou</div>
+      <div class="t y">han</div>
+      <div class="t y">hen</div>
+      <div class="t y">hang</div>
+      <div class="t y">heng</div>
+      <div class="t y">hong</div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s9" aria-label="Slide 9">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:9">
+      <div class="t g lead"></div>
+      <div class="t h">ua</div>
+      <div class="t h">uo</div>
+      <div class="t h">uai</div>
+      <div class="t h">ui</div>
+      <div class="t h">uan</div>
+      <div class="t h">un</div>
+      <div class="t h">uang</div>
+      <div class="t h">ueng</div>
+      <div class="t h lead">g</div>
+      <div class="t y">gua</div>
+      <div class="t y">guo</div>
+      <div class="t y">guai</div>
+      <div class="t y">gui</div>
+      <div class="t y">guan</div>
+      <div class="t y">gun</div>
+      <div class="t y">guang</div>
+      <div class="t g"></div>
+      <div class="t h lead">k</div>
+      <div class="t y">kua</div>
+      <div class="t y">kuo</div>
+      <div class="t y">kuai</div>
+      <div class="t y">kui</div>
+      <div class="t y">kuan</div>
+      <div class="t y">kun</div>
+      <div class="t y">kuang</div>
+      <div class="t g"></div>
+      <div class="t h lead">h</div>
+      <div class="t y">hua</div>
+      <div class="t y">huo</div>
+      <div class="t y">huai</div>
+      <div class="t y">hui</div>
+      <div class="t y">huan</div>
+      <div class="t y">hun</div>
+      <div class="t y">huang</div>
+      <div class="t g"></div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s10" aria-label="Slide 10">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ia</div>
+      <div class="t h">ie</div>
+      <div class="t h">ian</div>
+      <div class="t h">iang</div>
+      <div class="t h">iao</div>
+      <div class="t h">iu</div>
+      <div class="t h">in</div>
+      <div class="t h">ing</div>
+      <div class="t h">iong</div>
+      <div class="t h lead">j</div>
+      <div class="t y">jia</div>
+      <div class="t y">jie</div>
+      <div class="t y">jian</div>
+      <div class="t y">jiang</div>
+      <div class="t y">jiao</div>
+      <div class="t y">jiu</div>
+      <div class="t y">jin</div>
+      <div class="t y">jing</div>
+      <div class="t y">jiong</div>
+      <div class="t h lead">q</div>
+      <div class="t y">qia</div>
+      <div class="t y">qie</div>
+      <div class="t y">qian</div>
+      <div class="t y">qiang</div>
+      <div class="t y">qiao</div>
+      <div class="t y">qiu</div>
+      <div class="t y">qin</div>
+      <div class="t y">qing</div>
+      <div class="t y">qiong</div>
+      <div class="t h lead">x</div>
+      <div class="t y">xia</div>
+      <div class="t y">xie</div>
+      <div class="t y">xian</div>
+      <div class="t y">xiang</div>
+      <div class="t y">xiao</div>
+      <div class="t y">xiu</div>
+      <div class="t y">xin</div>
+      <div class="t y">xing</div>
+      <div class="t y">xiong</div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s11" aria-label="Slide 11">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:6">
+      <div class="t g lead"></div>
+      <div class="t h">i</div>
+      <div class="t h">ü</div>
+      <div class="t h">üe</div>
+      <div class="t h">üan</div>
+      <div class="t h">ün<br>(-un)</div>
+      <div class="t h lead">j</div>
+      <div class="t y">ji</div>
+      <div class="t y">ju</div>
+      <div class="t y">jue</div>
+      <div class="t y">juan</div>
+      <div class="t y">jun</div>
+      <div class="t h lead">q</div>
+      <div class="t y">qi</div>
+      <div class="t y">qu</div>
+      <div class="t y">que</div>
+      <div class="t y">quan</div>
+      <div class="t y">qun</div>
+      <div class="t h lead">x</div>
+      <div class="t y">xi</div>
+      <div class="t y">xu</div>
+      <div class="t y">xue</div>
+      <div class="t y">xuan</div>
+      <div class="t y">xun</div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s12" aria-label="Slide 12">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ai</div>
+      <div class="t h">ei</div>
+      <div class="t h">ao</div>
+      <div class="t h">ou</div>
+      <div class="t h">an</div>
+      <div class="t h">en</div>
+      <div class="t h">ang</div>
+      <div class="t h">eng</div>
+      <div class="t h">ong</div>
+      <div class="t h lead">zh</div>
+      <div class="t y">zhai</div>
+      <div class="t y">zhei</div>
+      <div class="t y">zhao</div>
+      <div class="t y">zhou</div>
+      <div class="t y">zhan</div>
+      <div class="t y">zhen</div>
+      <div class="t y">zhang</div>
+      <div class="t y">zheng</div>
+      <div class="t y">zhong</div>
+      <div class="t h lead">ch</div>
+      <div class="t y">chai</div>
+      <div class="t g"></div>
+      <div class="t y">chao</div>
+      <div class="t y">chou</div>
+      <div class="t y">chan</div>
+      <div class="t y">chen</div>
+      <div class="t y">chang</div>
+      <div class="t y">cheng</div>
+      <div class="t y">chong</div>
+      <div class="t h lead">sh</div>
+      <div class="t y">shai</div>
+      <div class="t y">shei</div>
+      <div class="t y">shao</div>
+      <div class="t y">shou</div>
+      <div class="t y">shan</div>
+      <div class="t y">shen</div>
+      <div class="t y">shang</div>
+      <div class="t y">sheng</div>
+      <div class="t g"></div>
+      <div class="t h lead">r</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t y">rao</div>
+      <div class="t y">rou</div>
+      <div class="t y">ran</div>
+      <div class="t y">ren</div>
+      <div class="t y">rang</div>
+      <div class="t y">reng</div>
+      <div class="t y">rong</div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s13" aria-label="Slide 13">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:9">
+      <div class="t g lead"></div>
+      <div class="t h">ua</div>
+      <div class="t h">uo</div>
+      <div class="t h">uai</div>
+      <div class="t h">ui</div>
+      <div class="t h">uan</div>
+      <div class="t h">un</div>
+      <div class="t h">uang</div>
+      <div class="t h">ueng</div>
+      <div class="t h lead">zh</div>
+      <div class="t y">zhua</div>
+      <div class="t y">zhuo</div>
+      <div class="t y">zhuai</div>
+      <div class="t y">zhui</div>
+      <div class="t y">zhuan</div>
+      <div class="t y">zhun</div>
+      <div class="t y">zhuang</div>
+      <div class="t g"></div>
+      <div class="t h lead">ch</div>
+      <div class="t y">chua</div>
+      <div class="t y">chuo</div>
+      <div class="t y">chuai</div>
+      <div class="t y">chui</div>
+      <div class="t y">chuan</div>
+      <div class="t y">chun</div>
+      <div class="t y">chuang</div>
+      <div class="t g"></div>
+      <div class="t h lead">sh</div>
+      <div class="t y">shua</div>
+      <div class="t y">shuo</div>
+      <div class="t y">shuai</div>
+      <div class="t y">shui</div>
+      <div class="t y">shuan</div>
+      <div class="t y">shun</div>
+      <div class="t y">shuang</div>
+      <div class="t g"></div>
+      <div class="t h lead">r</div>
+      <div class="t g"></div>
+      <div class="t y">ruo</div>
+      <div class="t g"></div>
+      <div class="t y">rui</div>
+      <div class="t y">ruan</div>
+      <div class="t y">run</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s14" aria-label="Slide 14">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:10">
+      <div class="t g lead"></div>
+      <div class="t h">ai</div>
+      <div class="t h">ei</div>
+      <div class="t h">ao</div>
+      <div class="t h">ou</div>
+      <div class="t h">an</div>
+      <div class="t h">en</div>
+      <div class="t h">ang</div>
+      <div class="t h">eng</div>
+      <div class="t h">ong</div>
+      <div class="t h lead">z</div>
+      <div class="t y">zai</div>
+      <div class="t y">zei</div>
+      <div class="t y">zao</div>
+      <div class="t y">zou</div>
+      <div class="t y">zan</div>
+      <div class="t y">zen</div>
+      <div class="t y">zang</div>
+      <div class="t y">zeng</div>
+      <div class="t y">zong</div>
+      <div class="t h lead">c</div>
+      <div class="t y">cai</div>
+      <div class="t g"></div>
+      <div class="t y">cao</div>
+      <div class="t y">cou</div>
+      <div class="t y">can</div>
+      <div class="t y">cen</div>
+      <div class="t y">cang</div>
+      <div class="t y">ceng</div>
+      <div class="t y">cong</div>
+      <div class="t h lead">s</div>
+      <div class="t y">sai</div>
+      <div class="t g"></div>
+      <div class="t y">sao</div>
+      <div class="t y">sou</div>
+      <div class="t y">san</div>
+      <div class="t y">sen</div>
+      <div class="t y">sang</div>
+      <div class="t y">seng</div>
+      <div class="t y">song</div>
+    </div></div>
+  </section>
+
+  <section class="slide center" id="s15" aria-label="Slide 15">
+    <h2 data-en="SYLLABLE CHART">BẢNG GHÉP ÂM</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="ghep" style="--cols:9">
+      <div class="t g lead"></div>
+      <div class="t h">ua</div>
+      <div class="t h">uo</div>
+      <div class="t h">uai</div>
+      <div class="t h">ui</div>
+      <div class="t h">uan</div>
+      <div class="t h">un</div>
+      <div class="t h">uang</div>
+      <div class="t h">ueng</div>
+      <div class="t h lead">z</div>
+      <div class="t g"></div>
+      <div class="t y">zuo</div>
+      <div class="t g"></div>
+      <div class="t y">zui</div>
+      <div class="t y">zuan</div>
+      <div class="t y">zun</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t h lead">c</div>
+      <div class="t g"></div>
+      <div class="t y">cuo</div>
+      <div class="t g"></div>
+      <div class="t y">cui</div>
+      <div class="t y">cuan</div>
+      <div class="t y">cun</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+      <div class="t h lead">s</div>
+      <div class="t g"></div>
+      <div class="t y">suo</div>
+      <div class="t g"></div>
+      <div class="t y">sui</div>
+      <div class="t y">suan</div>
+      <div class="t y">sun</div>
+      <div class="t g"></div>
+      <div class="t g"></div>
+    </div></div>
+  </section>
+
 </main>
 
 <nav class="nav" aria-label="Slides">
   <button class="btn" id="prev" disabled data-en="← Back">← Trước</button>
-  <div class="dots">
-    <button class="dot" data-go="1" aria-current="true" aria-label="Slide 1"></button>
-    <button class="dot" data-go="2" aria-label="Slide 2"></button>
-  </div>
+  <div class="dots" id="dots"></div>
   <button class="btn" id="next" data-en="Next →">Sau →</button>
 </nav>
 
@@ -181,7 +863,24 @@ Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), functi
   b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
 });
 var PAGE_TITLE = ['Vận mẫu · bảng vận mẫu tiếng Trung', 'Vận mẫu · Chinese finals'];
-var at = 1, total = 2;
+var at = 1, total = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = total;
+(function () {
+  var box = document.getElementById('dots');
+  for (var i = 1; i <= total; i++) {
+    var b = document.createElement('button');
+    b.className = 'dot'; b.type = 'button'; b.setAttribute('data-go', i); b.setAttribute('aria-label', 'Slide ' + i);
+    box.appendChild(b);
+  }
+})();
+/* Show a small swipe hint under a chart that is wider than the screen. */
+function markOverflow() {
+  Array.prototype.forEach.call(document.querySelectorAll('.slide'), function (sl) {
+    var w = sl.querySelector('.scrollx');
+    if (!w) return;
+    if (w.scrollWidth > w.clientWidth + 2) sl.classList.add('overflows'); else sl.classList.remove('overflows');
+  });
+}
 function show(n) {
   at = Math.min(total, Math.max(1, n));
   for (var i = 1; i <= total; i++) {
@@ -189,6 +888,7 @@ function show(n) {
     if (i === at) el.setAttribute('data-on', ''); else el.removeAttribute('data-on');
   }
   document.getElementById('now').textContent = at;
+  markOverflow();
   document.getElementById('prev').disabled = at === 1;
   document.getElementById('next').disabled = at === total;
   var dots = document.querySelectorAll('.dot');
@@ -206,14 +906,19 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { show(at + 1); e.preventDefault(); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(at - 1); e.preventDefault(); }
 });
-var x0 = null;
-document.querySelector('.stage').addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; }, { passive: true });
+var x0 = null, y0 = null;
+document.querySelector('.stage').addEventListener('touchstart', function (e) {
+  var w = e.target.closest ? e.target.closest('.scrollx') : null;
+  if (w && w.scrollWidth > w.clientWidth + 2) { x0 = null; return; }
+  x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+}, { passive: true });
 document.querySelector('.stage').addEventListener('touchend', function (e) {
   if (x0 === null) return;
-  var dx = e.changedTouches[0].clientX - x0;
-  if (Math.abs(dx) > 50) show(dx < 0 ? at + 1 : at - 1);
+  var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(dx < 0 ? at + 1 : at - 1);
   x0 = null;
 }, { passive: true });
+window.addEventListener('resize', markOverflow);
 show(1);
 applyLang();
 </script>
