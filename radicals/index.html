@@ -110,6 +110,14 @@ button { cursor: pointer; }
 .strokes .pic path.a { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .strokes .sname { font-weight: 700; font-size: 1.15rem; }
 .strokes .sdesc { color: var(--muted); }
+.rh { font-family: var(--font-display); font-size: 1.3rem; margin: 10px 0 0; }
+.rules8 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rules8 li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 1.8em 1fr; gap: 2px 8px; }
+.rules8 .no { grid-row: span 3; font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.15rem; }
+.rules8 .rn { font-weight: 700; font-size: 1.05rem; }
+.rules8 .rd { color: var(--muted); }
+.rules8 .rx { font-family: var(--font-zh); font-size: 1.5rem; line-height: 1.3; }
+
 .py small { font-weight: 500; color: var(--muted); font-size: 1rem; margin-left: 6px; }
 details.voice { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); }
 details.voice summary { cursor: pointer; font-weight: 700; font-size: .9rem; }
@@ -145,6 +153,8 @@ header { padding-right: 96px; }
   <section id="p-strokes" role="tabpanel" aria-labelledby="t-strokes" class="wrap" style="gap:16px">
     <p class="note" style="margin:0" data-en="Red dot: where the stroke starts. Arrow: which way it goes.">Chấm đỏ: chỗ bắt đầu. Mũi tên: hướng viết.</p>
     <table class="strokes"><tbody id="strokeRows"></tbody></table>
+    <h2 class="rh" data-en="Basic stroke-order rules">Quy tắc viết chữ Hán cơ bản</h2>
+    <ol class="rules8" id="ruleList"></ol>
   </section>
 
   <section id="p-ref" role="tabpanel" aria-labelledby="t-ref" class="wrap" hidden style="gap:20px">
@@ -677,13 +687,13 @@ function saveKnown() { store.set('known', Object.keys(known).map(Number)); }
 /* Descriptions: only text from Harry's class slides goes here. */
 var STROKES = [
   { vi: 'Nét ngang', en: 'Horizontal stroke', dvi: 'nét thẳng ngang, kéo từ trái sang phải', den: 'a straight horizontal line, drawn from left to right', d: 'M18 52 L82 46', a: 'M72 38 L82 46 L71 54' },
-  { vi: 'Nét sổ', en: 'Vertical stroke', dvi: '', den: '', d: 'M50 14 L50 86', a: 'M42 76 L50 86 L58 76' },
-  { vi: 'Nét chấm', en: 'Dot', dvi: '', den: '', d: 'M40 34 L60 60', a: 'M50 58 L60 60 L59 49' },
-  { vi: 'Nét hất', en: 'Rising stroke', dvi: '', den: '', d: 'M24 76 L80 32', a: 'M69 32 L80 32 L78 43' },
-  { vi: 'Nét phẩy', en: 'Left-falling stroke', dvi: '', den: '', d: 'M66 16 Q62 60 22 84', a: 'M26 73 L22 84 L34 84' },
-  { vi: 'Nét mác', en: 'Right-falling stroke', dvi: '', den: '', d: 'M24 18 Q46 64 84 80', a: 'M72 82 L84 80 L76 70' },
-  { vi: 'Nét gập', en: 'Turning stroke', dvi: '', den: '', d: 'M18 26 L76 26 L76 86', a: 'M68 76 L76 86 L84 76' },
-  { vi: 'Nét móc', en: 'Hook', dvi: '', den: '', d: 'M56 14 L56 80 L36 66', a: 'M38 77 L36 66 L47 66' }
+  { vi: 'Nét sổ', en: 'Vertical stroke', dvi: 'nét thẳng đứng, kéo từ trên xuống dưới', den: 'a straight vertical line, drawn from top to bottom', d: 'M50 14 L50 86', a: 'M42 76 L50 86 L58 76' },
+  { vi: 'Nét chấm', en: 'Dot', dvi: 'một dấu chấm từ trên xuống dưới', den: 'a dot, from top to bottom', d: 'M40 34 L60 60', a: 'M50 58 L60 60 L59 49' },
+  { vi: 'Nét hất', en: 'Rising stroke', dvi: 'hơi cong, đi lên từ trái sang phải', den: 'slightly curved, going up from left to right', d: 'M24 76 L80 32', a: 'M69 32 L80 32 L78 43' },
+  { vi: 'Nét phẩy', en: 'Left-falling stroke', dvi: 'nét cong, kéo xuống từ phải qua trái', den: 'a curved stroke, drawn down from right to left', d: 'M66 16 Q62 60 22 84', a: 'M26 73 L22 84 L34 84' },
+  { vi: 'Nét mác', en: 'Right-falling stroke', dvi: 'nét thẳng, kéo xuống từ trái qua phải', den: 'a straight stroke, drawn down from left to right', d: 'M24 18 Q46 64 84 80', a: 'M72 82 L84 80 L76 70' },
+  { vi: 'Nét gập', en: 'Turning stroke', dvi: 'có một nét gập giữa nét', den: 'has a turn in the middle of the stroke', d: 'M18 26 L76 26 L76 86', a: 'M68 76 L76 86 L84 76' },
+  { vi: 'Nét móc', en: 'Hook', dvi: 'nét móc lên ở cuối các nét khác', den: 'a hook upward at the end of other strokes', d: 'M56 14 L56 80 L36 66', a: 'M38 77 L36 66 L47 66' }
 ];
 function drawStrokes() {
   var box = $('strokeRows'); box.innerHTML = '';
@@ -693,6 +703,27 @@ function drawStrokes() {
     tr.innerHTML = '<td class="pic"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="s" d="' + k.d + '"/><circle cx="' + start[1] + '" cy="' + start[2] + '" r="7"/><path class="a" d="' + k.a + '"/></svg></td>' +
       '<td><div class="sname">' + esc(L(k.vi, k.en)) + '</div>' + (desc ? '<div class="sdesc">' + esc(desc) + '</div>' : '') + '</td>';
     box.appendChild(tr);
+  });
+}
+
+/* The 8 basic stroke-order rules, copied from Harry's class slides. */
+var RULES = [
+  { vi: 'Ngang trước sổ sau', en: 'Horizontal before vertical', dvi: '', den: '', x: '十 → 一 十' },
+  { vi: 'Trên trước dưới sau', en: 'Top before bottom', dvi: 'Các nét bên trên được viết trước các nét bên dưới', den: 'Strokes on top are written before strokes below', x: '二 → 一 二' },
+  { vi: 'Phẩy trước mác sau', en: 'Left-falling before right-falling', dvi: 'Các nét xiên trái (丿) được viết trước, các nét xiên phải (乀) viết sau', den: 'Strokes slanting left (丿) are written first, strokes slanting right (乀) after', x: '八 → 丿 八' },
+  { vi: 'Trái trước phải sau', en: 'Left before right', dvi: 'Các nét bên trái được viết trước, nét bên phải viết sau', den: 'Strokes on the left are written first, strokes on the right after', x: '人 → 丿 人' },
+  { vi: 'Ngoài trước trong sau', en: 'Outside before inside', dvi: 'Khung ngoài được viết trước sau đó viết các nét trong sau', den: 'The outer frame is written first, then the strokes inside', x: '月 → 冂 (二) 月' },
+  { vi: 'Vào trước đóng sau', en: 'Go in before closing', dvi: 'Quy tắc này được ví dụ là vào nhà trước đóng cửa sau.', den: 'Like walking into the house before shutting the door.', x: '国 → 冂 (玉) 国' },
+  { vi: 'Giữa trước hai bên sau', en: 'Middle before the two sides', dvi: 'Quy tắc này được áp dụng khi 2 bên đối xứng nhau', den: 'Used when the two sides mirror each other', x: '小' },
+  { vi: 'Bộ 辶 (Sước) và 廴 (Dẫn) viết sau cùng', en: 'The radicals 辶 (Sước) and 廴 (Dẫn) are written last', dvi: '', den: '', x: '' }
+];
+function drawRules() {
+  var box = $('ruleList'); box.innerHTML = '';
+  RULES.forEach(function (r, i) {
+    var li = document.createElement('li'), d = L(r.dvi, r.den);
+    li.innerHTML = '<span class="no">' + (i + 1) + '.</span><span class="rn">' + esc(L(r.vi, r.en)) + '</span>' +
+      (d ? '<span class="rd">' + esc(d) + '</span>' : '') + (r.x ? '<span class="rx">' + esc(r.x) + '</span>' : '');
+    box.appendChild(li);
   });
 }
 
@@ -902,7 +933,7 @@ function drawTable() {
 $('find').addEventListener('input', drawTable);
 
 onLangChange.push(function () {
-  drawStrokes(); drawDetail(); drawProgress(); drawVerdict();
+  drawStrokes(); drawRules(); drawDetail(); drawProgress(); drawVerdict();
   if (curTab === 'ref') drawTable();
   if (curTab === 'read') drawCard();
   if (answered && cur) $('lFacts').innerHTML = factsHTML(cur);
