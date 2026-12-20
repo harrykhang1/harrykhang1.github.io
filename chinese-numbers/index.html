@@ -124,6 +124,8 @@ button { cursor: pointer; }
 .langsw button[aria-pressed="true"] { background: var(--accent, var(--red)); color: #fff; }
 .langsw button:focus-visible { outline: 2px solid var(--accent, var(--red)); outline-offset: -2px; }
 header { padding-right: 96px; }
+.credit { margin: 0; font-size: .8125rem; }
+.credit a { color: inherit; }
 [hidden] { display: none !important; }
 @media (max-width: 420px) { .opt { font-size: 2rem; } }
 @media (prefers-reduced-motion: no-preference) { .btn, .chip, .tab, .opt { transition: border-color .15s, color .15s, filter .15s; } }
@@ -222,6 +224,8 @@ header { padding-right: 96px; }
       </ul>
     </div>
   </section>
+  <span id="audioState" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">audio idle</span>
+  <p class="note credit" data-en="Real voice: recordings by Wei Gao (Shtooka project, recorded with Vion Nicolas), from &lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Zh-y%C4%AB.ogg&quot;&gt;Wikimedia Commons&lt;/a&gt;, licence &lt;a href=&quot;https://creativecommons.org/licenses/by/2.0/fr/deed.en&quot;&gt;CC BY 2.0 FR&lt;/a&gt;. Each syllable was recorded on its own and the page joins them, so 一 always sounds as yī.">Giọng thật: ghi âm của Wei Gao (dự án Shtooka, thu cùng Vion Nicolas), lấy từ <a href="https://commons.wikimedia.org/wiki/File:Zh-y%C4%AB.ogg">Wikimedia Commons</a>, giấy phép <a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>. Mỗi chữ được ghi âm riêng rồi ghép lại, nên 一 luôn đọc là yī.</p>
 </div>
 
 <script>
@@ -288,18 +292,15 @@ function voiceMsg() {
   return L('Chưa có giọng tiếng Trung trong máy. Trên iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung. Thêm xong thì tải lại trang.', 'No Chinese voice found. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese. Reload after adding one.');
 }
 function loadVoices() {
-  if (!synth) { $('novoice').hidden = false; $('novoice').textContent = voiceMsg(); return; }
-  voices = synth.getVoices().filter(function (v) { return /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang); });
+  voices = synth ? synth.getVoices().filter(function (v) { return /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang); }) : [];
   voiceSel.innerHTML = '';
-  voices.forEach(function (v) { var o = document.createElement('option'); o.value = v.voiceURI; o.textContent = v.name + ' (' + v.lang + ')'; voiceSel.appendChild(o); });
-  if (!voices.length) { $('novoice').hidden = false; $('novoice').textContent = voiceMsg(); return; }
+  var o = document.createElement('option'); o.value = '__rec__'; o.textContent = L('Người thật (ghi âm)', 'Real voice (recorded)'); voiceSel.appendChild(o);
+  voices.forEach(function (v) { var o = document.createElement('option'); o.value = v.voiceURI; o.textContent = L('Máy đọc: ', 'Computer: ') + v.name + ' (' + v.lang + ')'; voiceSel.appendChild(o); });
   $('novoice').hidden = true;
-  var saved = store.get('voice', '');
-  var pick = voices.filter(function (v) { return v.voiceURI === saved; })[0]
-    || voices.filter(function (v) { return /(zh|cmn)[-_](CN|Hans)/i.test(v.lang); })[0] || voices[0];
-  voiceSel.value = pick.voiceURI;
+  var saved = store.get('voice', '__rec__');
+  voiceSel.value = (saved === '__rec__' || voices.some(function (v) { return v.voiceURI === saved; })) ? saved : '__rec__';
 }
-if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+loadVoices(); if (synth) synth.onvoiceschanged = loadVoices;
 voiceSel.addEventListener('change', function () { store.set('voice', voiceSel.value); });
 rate.value = store.get('rate', 0.8); unit.value = store.get('unit', '');
 function drawRate() { $('rateOut').textContent = (+rate.value).toFixed(2).replace(/0$/, '') + '×'; }
@@ -307,20 +308,95 @@ drawRate();
 rate.addEventListener('input', function () { drawRate(); store.set('rate', +rate.value); });
 unit.addEventListener('change', function () { store.set('unit', unit.value); });
 
-function say(n, slow) {
-  if (!synth) return;
-  synth.cancel();
-  var u = new SpeechSynthesisUtterance(withUnit(n));
-  var v = voices.filter(function (x) { return x.voiceURI === voiceSel.value; })[0];
+/* Recorded voice: one native speaker (Wei Gao, Shtooka project, Wikimedia Commons, CC BY 2.0 FR).
+   Each syllable is its own recording; numbers are played by joining them. */
+var REC = { '零': 'e/ea/Zh-l%C3%ADng', '一': 'b/b0/Zh-y%C4%AB', '二': '5/51/Zh-%C3%A8r', '两': 'e/e4/Zh-li%C7%8Eng',
+  '三': '9/96/Zh-s%C4%81n', '四': '6/60/Zh-s%C3%AC', '五': '1/13/Zh-w%C7%94', '六': 'b/b9/Zh-li%C3%B9', '七': 'e/e2/Zh-q%C4%AB',
+  '八': '0/0b/Zh-b%C4%81', '九': '3/38/Zh-ji%C7%94', '十': 'e/e3/Zh-sh%C3%AD', '百': 'b/be/Zh-b%C7%8Ei', '千': '0/0a/Zh-qi%C4%81n',
+  '万': '1/14/Zh-w%C3%A0n', '块': '8/8e/Zh-ku%C3%A0i', '元': '7/73/Zh-yu%C3%A1n', '个': 'a/a8/Zh-g%C3%A8' };
+function recUrl(c) { var p = REC[c]; return 'https://upload.wikimedia.org/wikipedia/commons/transcoded/' + p + '.ogg/' + p.split('/')[2] + '.ogg.mp3'; }
+var actx = null, bufs = {}, loading = {}, playId = 0, sources = [], audios = [];
+function ctx() {
+  if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { actx = new C(); } catch (e) { return null; } }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function trimmed(b) {
+  var d = b.getChannelData(0), sr = b.sampleRate, th = 0.02, a = 0, z = d.length - 1;
+  while (a < d.length && Math.abs(d[a]) < th) a++;
+  while (z > a && Math.abs(d[z]) < th) z--;
+  a = Math.max(0, a - Math.round(0.015 * sr)); z = Math.min(d.length, z + Math.round(0.05 * sr));
+  return { buf: b, off: a / sr, dur: Math.max(0.05, (z - a) / sr) };
+}
+function loadBuf(c) {
+  if (bufs[c]) return Promise.resolve(bufs[c]);
+  if (!loading[c]) {
+    loading[c] = fetch(recUrl(c)).then(function (r) { if (!r.ok) throw new Error('http'); return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (res, rej) { actx.decodeAudioData(ab, res, rej); }); })
+      .then(function (b) { bufs[c] = trimmed(b); return bufs[c]; });
+    loading[c].catch(function () { delete loading[c]; });
+  }
+  return loading[c];
+}
+function stopAll() {
+  playId++;
+  sources.forEach(function (x) { try { x.stop(); } catch (e) {} }); sources = [];
+  audios.forEach(function (x) { try { x.pause(); } catch (e) {} }); audios = [];
+  if (synth) synth.cancel();
+}
+function gapFor(slow) { return Math.max(0.02, 0.02 + (1 - +rate.value) * 0.35) + (slow ? 0.22 : 0); }
+function sayRec(text, slow) {
+  var c = ctx(); if (!c) return Promise.reject(new Error('no audio'));
+  var id = playId, chars = text.split('');
+  return Promise.all(chars.map(loadBuf)).then(function (list) {
+    if (id !== playId) return;
+    var t = c.currentTime + 0.06, gap = gapFor(slow);
+    $('audioState').textContent = 'audio webaudio ' + list.length;
+    list.forEach(function (x) {
+      var s = c.createBufferSource(); s.buffer = x.buf; s.connect(c.destination);
+      s.start(t, x.off, x.dur); sources.push(s); t += x.dur + gap;
+    });
+  });
+}
+/* Backup if the page cannot read the files directly: play them one after another as plain audio. */
+function sayRecPlain(text, slow) {
+  var id = playId, chars = text.split(''), i = 0;
+  return new Promise(function (res, rej) {
+    function next() {
+      if (id !== playId) return res();
+      if (i >= chars.length) return res();
+      $('audioState').textContent = 'audio plain ' + i;
+      var a = new Audio(recUrl(chars[i++])); audios.push(a);
+      a.onended = function () { setTimeout(next, gapFor(slow) * 1000); };
+      a.onerror = function () { rej(new Error('audio')); };
+      a.play().catch(rej);
+    }
+    next();
+  });
+}
+function sayTTS(text, slow) {
+  $('audioState').textContent = 'audio tts';
+  if (!synth) { $('novoice').hidden = false; $('novoice').textContent = voiceMsg(); return; }
+  var u = new SpeechSynthesisUtterance(text);
+  var v = voices.filter(function (x) { return x.voiceURI === voiceSel.value; })[0] || voices[0];
   if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-CN';
   u.rate = slow ? Math.max(0.4, +rate.value - 0.3) : +rate.value;
   synth.speak(u);
 }
-
+function say(n, slow) {
+  var text = withUnit(n);
+  stopAll();
+  if (voiceSel.value !== '__rec__') { sayTTS(text, slow); return; }
+  var id = playId;
+  sayRec(text, slow).catch(function () {
+    if (id !== playId) return;
+    return sayRecPlain(text, slow);
+  }).catch(function () { if (id === playId) sayTTS(text, slow); });
+}
 var TABS = ['listen', 'speak', 'ref'];
 function showTab(name) {
   TABS.forEach(function (t) { var on = t === name; $('t-' + t).setAttribute('aria-selected', on); $('p-' + t).hidden = !on; });
-  if (synth) synth.cancel();
+  stopAll();
   store.set('tab', name);
   if (name === 'speak' && !$('cards').children.length) newTen();
 }
@@ -431,6 +507,7 @@ onLangChange.push(function () {
   drawVerdict();
   $('rulesVi').hidden = LANG === 'en'; $('rulesEn').hidden = LANG !== 'en';
   if (!$('novoice').hidden) $('novoice').textContent = voiceMsg();
+  var vv = voiceSel.value; loadVoices(); voiceSel.value = vv;
   if ($('cards').children.length) newTen();
 });
 drawStats();
