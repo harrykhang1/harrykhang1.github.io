@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bảng ghép âm – ví dụ · tiếng Trung</title>
+<meta name="description" content="Bảng ghép âm tiếng Trung với một từ ví dụ cho mỗi âm tiết: chữ Hán, pinyin và nghĩa tiếng Việt, trong 14 slide.">
+<meta property="og:title" content="Bảng ghép âm – ví dụ · tiếng Trung">
+<meta property="og:description" content="Bảng ghép âm tiếng Trung với một từ ví dụ cho mỗi âm tiết: chữ Hán, pinyin và nghĩa tiếng Việt, trong 14 slide.">
+<meta property="og:locale" content="vi_VN">
+<meta name="claude:search" content="A 14-slide deck of Chinese pinyin syllable charts with an example word for every syllable: the finals summary with one example each, then initial by final grids showing the syllable, the word in Chinese characters, toned pinyin and a short meaning in Vietnamese (English with the VI/EN switch). Fits a phone; wide charts scroll sideways.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Outfit:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap">
+<style>
+/* Harry's "Bảng ghép âm – ví dụ" deck. Red header row and dark initials as on the slides, on the site's warm paper. */
+:root {
+  --bg: #fbf4e9;
+  --ink: #1d1a16;
+  --muted: #6b6257;
+  --line: #e6dccd;
+  --tile: #ffffff;
+  --red: #c8102e;
+  --dark: #3a3a3a;
+  --cell-line: #d9d9d9;
+  --empty: #f2f2f2;
+  --gloss: #8a8a8a;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-zh: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17;
+    --red: #e0384f; --dark: #4a443b; --cell-line: #3a342b; --empty: #1b1813; --gloss: #a39887; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  min-height: 100svh; display: flex; flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px max(20px, env(safe-area-inset-bottom, 0px));
+}
+.top { max-width: 1240px; width: 100%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.back { color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 500; }
+.back:hover { color: var(--ink); }
+.count { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.topr { display: flex; align-items: center; gap: 14px; }
+.langsw { display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--tile); }
+.langsw button { font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; cursor: pointer; }
+.langsw button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.langsw button:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+
+.stage { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; display: flex; align-items: stretch; min-width: 0; }
+.slide {
+  display: none; flex: 1; min-width: 0; background: var(--tile); border: 1.5px solid var(--line); border-radius: 22px;
+  padding: clamp(18px, 3.4vw, 40px); flex-direction: column; gap: clamp(14px, 2.4vw, 26px);
+}
+.slide[data-on] { display: flex; }
+.slide h2 {
+  font-family: var(--font-display); font-weight: 800; color: var(--red);
+  font-size: clamp(1.3rem, 3.6vw, 2.25rem); margin: 0; line-height: 1.15;
+}
+.slide h2 .inits { color: var(--dark); font-weight: 500; margin-left: .3em; font-size: .8em; }
+@media (prefers-color-scheme: dark) { .slide h2 .inits { color: var(--ink); } }
+.swipehint { display: none; color: var(--muted); font-size: .8125rem; margin: -4px 0 0; }
+.slide.overflows .swipehint { display: block; }
+.note { color: var(--gloss); font-size: .875rem; font-style: italic; margin: 0; }
+
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-width: 100%; }
+
+/* Slide 1: the finals, each with one example */
+.finals { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 3px; }
+.f {
+  min-height: 46px; padding: 8px 10px; border: 1px solid var(--cell-line); background: var(--tile);
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 7px; row-gap: 0; font-size: 1rem;
+}
+.f .fn { color: var(--red); font-weight: 700; }
+.f .hz { font-family: var(--font-zh); font-size: 1.05rem; }
+.f .gl { color: var(--gloss); font-size: .8125rem; }
+.f.head { background: var(--red); border-color: var(--red); color: #fff; }
+.f.head .fn { color: #fff; }
+.f.head .gl { color: #f7e3e6; }
+.f.empty { background: var(--empty); border-color: var(--empty); }
+
+/* Slides 2 to 14: initial by final grids */
+.grid { display: grid; grid-template-columns: minmax(54px, .75fr) repeat(var(--cols), minmax(88px, 1fr)); gap: 3px; }
+.c { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 44px; }
+.c.corner { background: var(--empty); }
+.c.fin { background: var(--red); color: #fff; font-weight: 700; font-size: clamp(1rem, 1.6vw, 1.25rem); }
+.c.ini { background: var(--dark); color: #fff; font-weight: 700; font-size: clamp(1.25rem, 2.2vw, 1.6rem); }
+.c.empty { background: var(--empty); }
+.c.w { background: var(--tile); border: 1px solid var(--cell-line); padding: 8px 4px; min-height: 112px; gap: 1px; }
+.c .syl { color: var(--red); font-weight: 700; font-size: .8125rem; }
+.c .hz { font-family: var(--font-zh); font-size: 1.75rem; line-height: 1.2; }
+.c .hz.two { font-size: 1.4rem; }
+.c .py { font-size: 1rem; }
+.c .gl { color: var(--gloss); font-size: .78rem; line-height: 1.2; }
+.lead { position: sticky; left: 0; z-index: 1; box-shadow: 3px 0 0 0 var(--tile); }
+
+.nav { max-width: 1240px; width: 100%; margin: 14px auto 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.btn {
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px; padding: 11px 20px;
+  border: 1.5px solid var(--line); background: var(--tile); color: var(--ink);
+}
+.btn:hover { border-color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.dots { display: flex; gap: 8px; }
+.dot { width: 9px; height: 9px; border-radius: 999px; background: var(--line); border: 0; padding: 0; cursor: pointer; }
+.dot[aria-current="true"] { background: var(--ink); }
+
+/* Phones */
+@media (max-width: 640px) {
+  body { padding-block: 12px max(12px, env(safe-area-inset-bottom, 0px)); padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .top { margin-bottom: 10px; gap: 10px; }
+  .topr { gap: 10px; }
+  .slide { border-radius: 16px; padding: 16px 10px; gap: 12px; }
+  .slide h2 { font-size: 1.3rem; padding: 0 4px; }
+  .swipehint, .note { padding: 0 4px; }
+  .finals { grid-template-columns: repeat(6, minmax(112px, 1fr)); }
+  .f { padding: 7px 8px; font-size: .9375rem; }
+  .grid { grid-template-columns: 44px repeat(var(--cols), minmax(74px, 1fr)); }
+  .c.w { min-height: 100px; padding: 6px 3px; }
+  .c .hz { font-size: 1.5rem; }
+  .c .hz.two { font-size: 1.2rem; }
+  .c .py { font-size: .9375rem; }
+  .c .gl { font-size: .75rem; }
+  .c.fin { font-size: .9375rem; }
+  .c.ini { font-size: 1.2rem; }
+  .nav { flex-wrap: wrap; margin-top: 10px; row-gap: 6px; }
+  .dots { order: -1; width: 100%; justify-content: center; gap: 0; flex-wrap: wrap; }
+  .dot { width: 22px; height: 26px; background: none; position: relative; }
+  .dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 999px; background: var(--line); }
+  .dot[aria-current="true"] { background: none; }
+  .dot[aria-current="true"]::after { background: var(--ink); }
+  .btn { padding: 11px 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="back" href="../" data-en="← Harry's creations">← Các sản phẩm của Harry</a>
+  <div class="topr"><div class="count"><span id="now">1</span> / <span id="total">14</span></div>
+<div class="langsw" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="vi" aria-pressed="true">VI</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
+</header>
+
+<main class="stage">
+
+  <section class="slide" aria-label="Slide 1">
+    <h2 data-en="All the finals – examples">Tổng hợp vận mẫu – ví dụ</h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="finals">
+      <div class="f head"><b class="fn">a</b> <span class="hz" lang="zh-CN">啊</span> <span class="py">ā</span> <span class="gl" data-en="ah!">à!</span></div>
+      <div class="f head"><b class="fn">o</b> <span class="hz" lang="zh-CN">哦</span> <span class="py">ò</span> <span class="gl" data-en="oh">ồ</span></div>
+      <div class="f head"><b class="fn">e</b> <span class="hz" lang="zh-CN">饿</span> <span class="py">è</span> <span class="gl" data-en="hungry">đói</span></div>
+      <div class="f head"><b class="fn">i</b> <span class="hz" lang="zh-CN">一</span> <span class="py">yī</span> <span class="gl" data-en="one">một</span></div>
+      <div class="f head"><b class="fn">u</b> <span class="hz" lang="zh-CN">五</span> <span class="py">wǔ</span> <span class="gl" data-en="five">năm</span></div>
+      <div class="f head"><b class="fn">ü</b> <span class="hz" lang="zh-CN">鱼</span> <span class="py">yú</span> <span class="gl" data-en="fish">cá</span></div>
+      <div class="f"><b class="fn">ai</b> <span class="hz" lang="zh-CN">爱</span> <span class="py">ài</span> <span class="gl" data-en="love">yêu</span></div>
+      <div class="f"><b class="fn">ou</b> <span class="hz" lang="zh-CN">欧</span> <span class="py">ōu</span> <span class="gl" data-en="Europe">châu Âu</span></div>
+      <div class="f"><b class="fn">ei</b> <span class="hz" lang="zh-CN">北</span> <span class="py">běi</span> <span class="gl" data-en="north">phía bắc</span></div>
+      <div class="f"><b class="fn">ia</b> <span class="hz" lang="zh-CN">家</span> <span class="py">jiā</span> <span class="gl" data-en="home">nhà</span></div>
+      <div class="f"><b class="fn">ua</b> <span class="hz" lang="zh-CN">花</span> <span class="py">huā</span> <span class="gl" data-en="flower">hoa</span></div>
+      <div class="f"><b class="fn">üe</b> <span class="hz" lang="zh-CN">月</span> <span class="py">yuè</span> <span class="gl" data-en="moon">mặt trăng</span></div>
+      <div class="f"><b class="fn">ao</b> <span class="hz" lang="zh-CN">好</span> <span class="py">hǎo</span> <span class="gl" data-en="good">tốt</span></div>
+      <div class="f"><b class="fn">ong</b> <span class="hz" lang="zh-CN">红</span> <span class="py">hóng</span> <span class="gl" data-en="red">màu đỏ</span></div>
+      <div class="f"><b class="fn">en</b> <span class="hz" lang="zh-CN">人</span> <span class="py">rén</span> <span class="gl" data-en="person">người</span></div>
+      <div class="f"><b class="fn">ie</b> <span class="hz" lang="zh-CN">谢</span> <span class="py">xiè</span> <span class="gl" data-en="thank">cảm ơn</span></div>
+      <div class="f"><b class="fn">uo</b> <span class="hz" lang="zh-CN">我</span> <span class="py">wǒ</span> <span class="gl" data-en="I; me">tôi</span></div>
+      <div class="f"><b class="fn">üan</b> <span class="hz" lang="zh-CN">远</span> <span class="py">yuǎn</span> <span class="gl" data-en="far">xa</span></div>
+      <div class="f"><b class="fn">an</b> <span class="hz" lang="zh-CN">安</span> <span class="py">ān</span> <span class="gl" data-en="peace">bình an</span></div>
+      <div class="f empty"></div>
+      <div class="f"><b class="fn">eng</b> <span class="hz" lang="zh-CN">冷</span> <span class="py">lěng</span> <span class="gl" data-en="cold">lạnh</span></div>
+      <div class="f"><b class="fn">iao</b> <span class="hz" lang="zh-CN">小</span> <span class="py">xiǎo</span> <span class="gl" data-en="small">nhỏ</span></div>
+      <div class="f"><b class="fn">uai</b> <span class="hz" lang="zh-CN">快</span> <span class="py">kuài</span> <span class="gl" data-en="fast">nhanh</span></div>
+      <div class="f"><b class="fn">ün</b> <span class="hz" lang="zh-CN">云</span> <span class="py">yún</span> <span class="gl" data-en="cloud">mây</span></div>
+      <div class="f"><b class="fn">ang</b> <span class="hz" lang="zh-CN">忙</span> <span class="py">máng</span> <span class="gl" data-en="busy">bận</span></div>
+      <div class="f empty"></div>
+      <div class="f"><b class="fn">er</b> <span class="hz" lang="zh-CN">二</span> <span class="py">èr</span> <span class="gl" data-en="two">hai</span></div>
+      <div class="f"><b class="fn">iou (iu)</b> <span class="hz" lang="zh-CN">六</span> <span class="py">liù</span> <span class="gl" data-en="six">sáu</span></div>
+      <div class="f"><b class="fn">uei (ui)</b> <span class="hz" lang="zh-CN">对</span> <span class="py">duì</span> <span class="gl" data-en="correct">đúng</span></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f"><b class="fn">ian</b> <span class="hz" lang="zh-CN">天</span> <span class="py">tiān</span> <span class="gl" data-en="sky">bầu trời</span></div>
+      <div class="f"><b class="fn">uan</b> <span class="hz" lang="zh-CN">晚</span> <span class="py">wǎn</span> <span class="gl" data-en="late">muộn</span></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f"><b class="fn">iang</b> <span class="hz" lang="zh-CN">想</span> <span class="py">xiǎng</span> <span class="gl" data-en="think">nghĩ</span></div>
+      <div class="f"><b class="fn">uen (un)</b> <span class="hz" lang="zh-CN">问</span> <span class="py">wèn</span> <span class="gl" data-en="ask">hỏi</span></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f"><b class="fn">in</b> <span class="hz" lang="zh-CN">心</span> <span class="py">xīn</span> <span class="gl" data-en="heart">trái tim</span></div>
+      <div class="f"><b class="fn">uang</b> <span class="hz" lang="zh-CN">黄</span> <span class="py">huáng</span> <span class="gl" data-en="yellow">màu vàng</span></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f"><b class="fn">ing</b> <span class="hz" lang="zh-CN">听</span> <span class="py">tīng</span> <span class="gl" data-en="listen">nghe</span></div>
+      <div class="f"><b class="fn">ueng</b> <span class="hz" lang="zh-CN">翁</span> <span class="py">wēng</span> <span class="gl" data-en="elder">ông lão</span></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+      <div class="f"><b class="fn">iong</b> <span class="hz" lang="zh-CN">熊</span> <span class="py">xióng</span> <span class="gl" data-en="bear">con gấu</span></div>
+      <div class="f empty"></div>
+      <div class="f empty"></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 2">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">b · p · m · f</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ai</div>
+      <div class="c fin">ei</div>
+      <div class="c fin">ao</div>
+      <div class="c fin">ou</div>
+      <div class="c fin">an</div>
+      <div class="c fin">en</div>
+      <div class="c fin">ang</div>
+      <div class="c fin">eng</div>
+      <div class="c fin">ong</div>
+      <div class="c ini lead">b</div>
+      <div class="c w"><span class="syl">bai</span><span class="hz" lang="zh-CN">白</span><span class="py">bái</span><span class="gl" data-en="white">trắng</span></div>
+      <div class="c w"><span class="syl">bei</span><span class="hz" lang="zh-CN">北</span><span class="py">běi</span><span class="gl" data-en="north">phía bắc</span></div>
+      <div class="c w"><span class="syl">bao</span><span class="hz" lang="zh-CN">包</span><span class="py">bāo</span><span class="gl" data-en="bag">cái túi</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">ban</span><span class="hz" lang="zh-CN">半</span><span class="py">bàn</span><span class="gl" data-en="half">một nửa</span></div>
+      <div class="c w"><span class="syl">ben</span><span class="hz" lang="zh-CN">笨</span><span class="py">bèn</span><span class="gl" data-en="clumsy">vụng về</span></div>
+      <div class="c w"><span class="syl">bang</span><span class="hz" lang="zh-CN">帮</span><span class="py">bāng</span><span class="gl" data-en="help">giúp đỡ</span></div>
+      <div class="c w"><span class="syl">beng</span><span class="hz" lang="zh-CN">蹦</span><span class="py">bèng</span><span class="gl" data-en="hop">nhảy tưng</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">p</div>
+      <div class="c w"><span class="syl">pai</span><span class="hz" lang="zh-CN">排</span><span class="py">pái</span><span class="gl" data-en="line up">xếp hàng</span></div>
+      <div class="c w"><span class="syl">pei</span><span class="hz" lang="zh-CN">陪</span><span class="py">péi</span><span class="gl" data-en="accompany">đi cùng</span></div>
+      <div class="c w"><span class="syl">pao</span><span class="hz" lang="zh-CN">跑</span><span class="py">pǎo</span><span class="gl" data-en="run">chạy</span></div>
+      <div class="c w"><span class="syl">pou</span><span class="hz" lang="zh-CN">剖</span><span class="py">pōu</span><span class="gl" data-en="cut open">mổ, xẻ</span></div>
+      <div class="c w"><span class="syl">pan</span><span class="hz" lang="zh-CN">盘</span><span class="py">pán</span><span class="gl" data-en="plate">cái đĩa</span></div>
+      <div class="c w"><span class="syl">pen</span><span class="hz" lang="zh-CN">盆</span><span class="py">pén</span><span class="gl" data-en="basin">cái chậu</span></div>
+      <div class="c w"><span class="syl">pang</span><span class="hz" lang="zh-CN">胖</span><span class="py">pàng</span><span class="gl" data-en="fat">mập</span></div>
+      <div class="c w"><span class="syl">peng</span><span class="hz two" lang="zh-CN">朋友</span><span class="py">péngyou</span><span class="gl" data-en="friend">bạn bè</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">m</div>
+      <div class="c w"><span class="syl">mai</span><span class="hz" lang="zh-CN">买</span><span class="py">mǎi</span><span class="gl" data-en="buy">mua</span></div>
+      <div class="c w"><span class="syl">mei</span><span class="hz" lang="zh-CN">美</span><span class="py">měi</span><span class="gl" data-en="beautiful">đẹp</span></div>
+      <div class="c w"><span class="syl">mao</span><span class="hz" lang="zh-CN">猫</span><span class="py">māo</span><span class="gl" data-en="cat">con mèo</span></div>
+      <div class="c w"><span class="syl">mou</span><span class="hz" lang="zh-CN">某</span><span class="py">mǒu</span><span class="gl" data-en="a certain">nào đó</span></div>
+      <div class="c w"><span class="syl">man</span><span class="hz" lang="zh-CN">慢</span><span class="py">màn</span><span class="gl" data-en="slow">chậm</span></div>
+      <div class="c w"><span class="syl">men</span><span class="hz" lang="zh-CN">门</span><span class="py">mén</span><span class="gl" data-en="door">cửa</span></div>
+      <div class="c w"><span class="syl">mang</span><span class="hz" lang="zh-CN">忙</span><span class="py">máng</span><span class="gl" data-en="busy">bận</span></div>
+      <div class="c w"><span class="syl">meng</span><span class="hz" lang="zh-CN">梦</span><span class="py">mèng</span><span class="gl" data-en="dream">giấc mơ</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">f</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">fei</span><span class="hz" lang="zh-CN">飞</span><span class="py">fēi</span><span class="gl" data-en="fly">bay</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">fou</span><span class="hz" lang="zh-CN">否</span><span class="py">fǒu</span><span class="gl" data-en="no; deny">không; phủ nhận</span></div>
+      <div class="c w"><span class="syl">fan</span><span class="hz" lang="zh-CN">饭</span><span class="py">fàn</span><span class="gl" data-en="meal">cơm, bữa ăn</span></div>
+      <div class="c w"><span class="syl">fen</span><span class="hz" lang="zh-CN">分</span><span class="py">fēn</span><span class="gl" data-en="minute">phút</span></div>
+      <div class="c w"><span class="syl">fang</span><span class="hz" lang="zh-CN">房</span><span class="py">fáng</span><span class="gl" data-en="house">nhà</span></div>
+      <div class="c w"><span class="syl">feng</span><span class="hz" lang="zh-CN">风</span><span class="py">fēng</span><span class="gl" data-en="wind">gió</span></div>
+      <div class="c empty"></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 3">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">b · p · m · f</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ia</div>
+      <div class="c fin">ie</div>
+      <div class="c fin">ian</div>
+      <div class="c fin">iang</div>
+      <div class="c fin">iao</div>
+      <div class="c fin">iu</div>
+      <div class="c fin">in</div>
+      <div class="c fin">ing</div>
+      <div class="c fin">iong</div>
+      <div class="c ini lead">b</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">bie</span><span class="hz" lang="zh-CN">别</span><span class="py">bié</span><span class="gl" data-en="don't">đừng</span></div>
+      <div class="c w"><span class="syl">bian</span><span class="hz" lang="zh-CN">边</span><span class="py">biān</span><span class="gl" data-en="side">bên cạnh</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">biao</span><span class="hz" lang="zh-CN">表</span><span class="py">biǎo</span><span class="gl" data-en="watch">đồng hồ đeo tay</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">bin</span><span class="hz two" lang="zh-CN">宾馆</span><span class="py">bīnguǎn</span><span class="gl" data-en="hotel">khách sạn</span></div>
+      <div class="c w"><span class="syl">bing</span><span class="hz" lang="zh-CN">冰</span><span class="py">bīng</span><span class="gl" data-en="ice">đá, băng</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">p</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">pie</span><span class="hz" lang="zh-CN">撇</span><span class="py">piē</span><span class="gl" data-en="skim off">hớt (bọt)</span></div>
+      <div class="c w"><span class="syl">pian</span><span class="hz two" lang="zh-CN">便宜</span><span class="py">piányi</span><span class="gl" data-en="cheap">rẻ</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">piao</span><span class="hz" lang="zh-CN">票</span><span class="py">piào</span><span class="gl" data-en="ticket">vé</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">pin</span><span class="hz two" lang="zh-CN">拼音</span><span class="py">pīnyīn</span><span class="gl" data-en="pinyin">phiên âm</span></div>
+      <div class="c w"><span class="syl">ping</span><span class="hz" lang="zh-CN">瓶</span><span class="py">píng</span><span class="gl" data-en="bottle">cái chai</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">m</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">mie</span><span class="hz" lang="zh-CN">灭</span><span class="py">miè</span><span class="gl" data-en="put out">dập tắt</span></div>
+      <div class="c w"><span class="syl">mian</span><span class="hz" lang="zh-CN">面</span><span class="py">miàn</span><span class="gl" data-en="noodles">mì</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">miao</span><span class="hz" lang="zh-CN">秒</span><span class="py">miǎo</span><span class="gl" data-en="second">giây</span></div>
+      <div class="c w"><span class="syl">miu</span><span class="hz" lang="zh-CN">谬</span><span class="py">miù</span><span class="gl" data-en="false">sai lầm</span></div>
+      <div class="c w"><span class="syl">min</span><span class="hz" lang="zh-CN">民</span><span class="py">mín</span><span class="gl" data-en="people">dân</span></div>
+      <div class="c w"><span class="syl">ming</span><span class="hz two" lang="zh-CN">名字</span><span class="py">míngzi</span><span class="gl" data-en="name">tên</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">f</div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 4">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">d · t · n · l</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ai</div>
+      <div class="c fin">ei</div>
+      <div class="c fin">ao</div>
+      <div class="c fin">ou</div>
+      <div class="c fin">an</div>
+      <div class="c fin">en</div>
+      <div class="c fin">ang</div>
+      <div class="c fin">eng</div>
+      <div class="c fin">ong</div>
+      <div class="c ini lead">d</div>
+      <div class="c w"><span class="syl">dai</span><span class="hz" lang="zh-CN">带</span><span class="py">dài</span><span class="gl" data-en="bring">mang theo</span></div>
+      <div class="c w"><span class="syl">dei</span><span class="hz" lang="zh-CN">得</span><span class="py">děi</span><span class="gl" data-en="must">phải</span></div>
+      <div class="c w"><span class="syl">dao</span><span class="hz" lang="zh-CN">到</span><span class="py">dào</span><span class="gl" data-en="arrive">đến</span></div>
+      <div class="c w"><span class="syl">dou</span><span class="hz" lang="zh-CN">都</span><span class="py">dōu</span><span class="gl" data-en="all">đều</span></div>
+      <div class="c w"><span class="syl">dan</span><span class="hz" lang="zh-CN">蛋</span><span class="py">dàn</span><span class="gl" data-en="egg">trứng</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">dang</span><span class="hz" lang="zh-CN">当</span><span class="py">dāng</span><span class="gl" data-en="act as">làm (vai trò)</span></div>
+      <div class="c w"><span class="syl">deng</span><span class="hz" lang="zh-CN">等</span><span class="py">děng</span><span class="gl" data-en="wait">đợi</span></div>
+      <div class="c w"><span class="syl">dong</span><span class="hz" lang="zh-CN">东</span><span class="py">dōng</span><span class="gl" data-en="east">phía đông</span></div>
+      <div class="c ini lead">t</div>
+      <div class="c w"><span class="syl">tai</span><span class="hz" lang="zh-CN">太</span><span class="py">tài</span><span class="gl" data-en="too">quá</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">tao</span><span class="hz" lang="zh-CN">桃</span><span class="py">táo</span><span class="gl" data-en="peach">quả đào</span></div>
+      <div class="c w"><span class="syl">tou</span><span class="hz" lang="zh-CN">头</span><span class="py">tóu</span><span class="gl" data-en="head">cái đầu</span></div>
+      <div class="c w"><span class="syl">tan</span><span class="hz" lang="zh-CN">谈</span><span class="py">tán</span><span class="gl" data-en="talk">nói chuyện</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">tang</span><span class="hz" lang="zh-CN">汤</span><span class="py">tāng</span><span class="gl" data-en="soup">canh, súp</span></div>
+      <div class="c w"><span class="syl">teng</span><span class="hz" lang="zh-CN">疼</span><span class="py">téng</span><span class="gl" data-en="hurt">đau</span></div>
+      <div class="c w"><span class="syl">tong</span><span class="hz" lang="zh-CN">同</span><span class="py">tóng</span><span class="gl" data-en="same">giống nhau</span></div>
+      <div class="c ini lead">n</div>
+      <div class="c w"><span class="syl">nai</span><span class="hz" lang="zh-CN">奶</span><span class="py">nǎi</span><span class="gl" data-en="milk">sữa</span></div>
+      <div class="c w"><span class="syl">nei</span><span class="hz" lang="zh-CN">内</span><span class="py">nèi</span><span class="gl" data-en="inside">bên trong</span></div>
+      <div class="c w"><span class="syl">nao</span><span class="hz" lang="zh-CN">脑</span><span class="py">nǎo</span><span class="gl" data-en="brain">não</span></div>
+      <div class="c w"><span class="syl">nou</span><span class="hz" lang="zh-CN">耨</span><span class="py">nòu</span><span class="gl" data-en="hoe (rare)">cái cuốc (hiếm)</span></div>
+      <div class="c w"><span class="syl">nan</span><span class="hz" lang="zh-CN">男</span><span class="py">nán</span><span class="gl" data-en="male">nam</span></div>
+      <div class="c w"><span class="syl">nen</span><span class="hz" lang="zh-CN">嫩</span><span class="py">nèn</span><span class="gl" data-en="tender">non, mềm</span></div>
+      <div class="c w"><span class="syl">nang</span><span class="hz" lang="zh-CN">囊</span><span class="py">náng</span><span class="gl" data-en="pouch">cái túi</span></div>
+      <div class="c w"><span class="syl">neng</span><span class="hz" lang="zh-CN">能</span><span class="py">néng</span><span class="gl" data-en="can">có thể</span></div>
+      <div class="c w"><span class="syl">nong</span><span class="hz" lang="zh-CN">农</span><span class="py">nóng</span><span class="gl" data-en="farming">nông nghiệp</span></div>
+      <div class="c ini lead">l</div>
+      <div class="c w"><span class="syl">lai</span><span class="hz" lang="zh-CN">来</span><span class="py">lái</span><span class="gl" data-en="come">đến</span></div>
+      <div class="c w"><span class="syl">lei</span><span class="hz" lang="zh-CN">累</span><span class="py">lèi</span><span class="gl" data-en="tired">mệt</span></div>
+      <div class="c w"><span class="syl">lao</span><span class="hz" lang="zh-CN">老</span><span class="py">lǎo</span><span class="gl" data-en="old">già</span></div>
+      <div class="c w"><span class="syl">lou</span><span class="hz" lang="zh-CN">楼</span><span class="py">lóu</span><span class="gl" data-en="building">tòa nhà</span></div>
+      <div class="c w"><span class="syl">lan</span><span class="hz" lang="zh-CN">蓝</span><span class="py">lán</span><span class="gl" data-en="blue">màu xanh lam</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">lang</span><span class="hz" lang="zh-CN">狼</span><span class="py">láng</span><span class="gl" data-en="wolf">con sói</span></div>
+      <div class="c w"><span class="syl">leng</span><span class="hz" lang="zh-CN">冷</span><span class="py">lěng</span><span class="gl" data-en="cold">lạnh</span></div>
+      <div class="c w"><span class="syl">long</span><span class="hz" lang="zh-CN">龙</span><span class="py">lóng</span><span class="gl" data-en="dragon">con rồng</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 5">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">d · t · n · l</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ia</div>
+      <div class="c fin">ie</div>
+      <div class="c fin">ian</div>
+      <div class="c fin">iang</div>
+      <div class="c fin">iao</div>
+      <div class="c fin">iu</div>
+      <div class="c fin">in</div>
+      <div class="c fin">ing</div>
+      <div class="c fin">iong</div>
+      <div class="c ini lead">d</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">die</span><span class="hz" lang="zh-CN">爹</span><span class="py">diē</span><span class="gl" data-en="dad">cha</span></div>
+      <div class="c w"><span class="syl">dian</span><span class="hz" lang="zh-CN">电</span><span class="py">diàn</span><span class="gl" data-en="electricity">điện</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">diao</span><span class="hz" lang="zh-CN">钓</span><span class="py">diào</span><span class="gl" data-en="to fish">câu cá</span></div>
+      <div class="c w"><span class="syl">diu</span><span class="hz" lang="zh-CN">丢</span><span class="py">diū</span><span class="gl" data-en="lose">đánh mất</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">ding</span><span class="hz" lang="zh-CN">顶</span><span class="py">dǐng</span><span class="gl" data-en="top">đỉnh</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">t</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">tie</span><span class="hz" lang="zh-CN">铁</span><span class="py">tiě</span><span class="gl" data-en="iron">sắt</span></div>
+      <div class="c w"><span class="syl">tian</span><span class="hz" lang="zh-CN">天</span><span class="py">tiān</span><span class="gl" data-en="sky; day">trời; ngày</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">tiao</span><span class="hz" lang="zh-CN">跳</span><span class="py">tiào</span><span class="gl" data-en="jump">nhảy</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">ting</span><span class="hz" lang="zh-CN">听</span><span class="py">tīng</span><span class="gl" data-en="listen">nghe</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">n</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">nie</span><span class="hz" lang="zh-CN">捏</span><span class="py">niē</span><span class="gl" data-en="pinch">véo, nặn</span></div>
+      <div class="c w"><span class="syl">nian</span><span class="hz" lang="zh-CN">年</span><span class="py">nián</span><span class="gl" data-en="year">năm</span></div>
+      <div class="c w"><span class="syl">niang</span><span class="hz" lang="zh-CN">娘</span><span class="py">niáng</span><span class="gl" data-en="mother">mẹ</span></div>
+      <div class="c w"><span class="syl">niao</span><span class="hz" lang="zh-CN">鸟</span><span class="py">niǎo</span><span class="gl" data-en="bird">con chim</span></div>
+      <div class="c w"><span class="syl">niu</span><span class="hz" lang="zh-CN">牛</span><span class="py">niú</span><span class="gl" data-en="cow">con bò</span></div>
+      <div class="c w"><span class="syl">nin</span><span class="hz" lang="zh-CN">您</span><span class="py">nín</span><span class="gl" data-en="you (polite)">ngài (lịch sự)</span></div>
+      <div class="c w"><span class="syl">ning</span><span class="hz two" lang="zh-CN">宁静</span><span class="py">níngjìng</span><span class="gl" data-en="peaceful">yên tĩnh</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">l</div>
+      <div class="c w"><span class="syl">lia</span><span class="hz" lang="zh-CN">俩</span><span class="py">liǎ</span><span class="gl" data-en="the two">hai người</span></div>
+      <div class="c w"><span class="syl">lie</span><span class="hz" lang="zh-CN">猎</span><span class="py">liè</span><span class="gl" data-en="hunt">săn bắn</span></div>
+      <div class="c w"><span class="syl">lian</span><span class="hz" lang="zh-CN">脸</span><span class="py">liǎn</span><span class="gl" data-en="face">khuôn mặt</span></div>
+      <div class="c w"><span class="syl">liang</span><span class="hz" lang="zh-CN">两</span><span class="py">liǎng</span><span class="gl" data-en="two">hai</span></div>
+      <div class="c w"><span class="syl">liao</span><span class="hz" lang="zh-CN">聊</span><span class="py">liáo</span><span class="gl" data-en="chat">trò chuyện</span></div>
+      <div class="c w"><span class="syl">liu</span><span class="hz" lang="zh-CN">六</span><span class="py">liù</span><span class="gl" data-en="six">sáu</span></div>
+      <div class="c w"><span class="syl">lin</span><span class="hz" lang="zh-CN">林</span><span class="py">lín</span><span class="gl" data-en="woods">rừng</span></div>
+      <div class="c w"><span class="syl">ling</span><span class="hz" lang="zh-CN">零</span><span class="py">líng</span><span class="gl" data-en="zero">số không</span></div>
+      <div class="c empty"></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 6">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">d · t · n · l</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:8">
+      <div class="c corner lead"></div>
+      <div class="c fin">ua</div>
+      <div class="c fin">uo</div>
+      <div class="c fin">uai</div>
+      <div class="c fin">ui</div>
+      <div class="c fin">uan</div>
+      <div class="c fin">un</div>
+      <div class="c fin">uang</div>
+      <div class="c fin">ueng</div>
+      <div class="c ini lead">d</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">duo</span><span class="hz" lang="zh-CN">多</span><span class="py">duō</span><span class="gl" data-en="many">nhiều</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">dui</span><span class="hz" lang="zh-CN">对</span><span class="py">duì</span><span class="gl" data-en="correct">đúng</span></div>
+      <div class="c w"><span class="syl">duan</span><span class="hz" lang="zh-CN">短</span><span class="py">duǎn</span><span class="gl" data-en="short">ngắn</span></div>
+      <div class="c w"><span class="syl">dun</span><span class="hz" lang="zh-CN">吨</span><span class="py">dūn</span><span class="gl" data-en="ton">tấn</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">t</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">tuo</span><span class="hz" lang="zh-CN">脱</span><span class="py">tuō</span><span class="gl" data-en="take off">cởi</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">tui</span><span class="hz" lang="zh-CN">腿</span><span class="py">tuǐ</span><span class="gl" data-en="leg">chân</span></div>
+      <div class="c w"><span class="syl">tuan</span><span class="hz" lang="zh-CN">团</span><span class="py">tuán</span><span class="gl" data-en="group">đoàn, nhóm</span></div>
+      <div class="c w"><span class="syl">tun</span><span class="hz" lang="zh-CN">吞</span><span class="py">tūn</span><span class="gl" data-en="swallow">nuốt</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">n</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">nuo</span><span class="hz" lang="zh-CN">挪</span><span class="py">nuó</span><span class="gl" data-en="move">dời, xê dịch</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">nuan</span><span class="hz" lang="zh-CN">暖</span><span class="py">nuǎn</span><span class="gl" data-en="warm">ấm áp</span></div>
+      <div class="c w"><span class="syl">nun</span><span class="hz" lang="zh-CN">×</span><span class="py">nun</span><span class="gl" data-en="no common word">không có từ thông dụng</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">l</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">luo</span><span class="hz" lang="zh-CN">落</span><span class="py">luò</span><span class="gl" data-en="fall">rơi</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">luan</span><span class="hz" lang="zh-CN">乱</span><span class="py">luàn</span><span class="gl" data-en="messy">lộn xộn</span></div>
+      <div class="c w"><span class="syl">lun</span><span class="hz" lang="zh-CN">轮</span><span class="py">lún</span><span class="gl" data-en="wheel">bánh xe</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+    </div></div>
+    <p class="note" data-en="“nun” appears on the original chart but isn't a standard Mandarin syllable, so it has no common example.">“nun” có trong bảng gốc nhưng không phải âm tiết chuẩn của tiếng phổ thông, nên không có ví dụ thông dụng.</p>
+  </section>
+
+  <section class="slide" aria-label="Slide 7">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">g · k · h</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ai</div>
+      <div class="c fin">ei</div>
+      <div class="c fin">ao</div>
+      <div class="c fin">ou</div>
+      <div class="c fin">an</div>
+      <div class="c fin">en</div>
+      <div class="c fin">ang</div>
+      <div class="c fin">eng</div>
+      <div class="c fin">ong</div>
+      <div class="c ini lead">g</div>
+      <div class="c w"><span class="syl">gai</span><span class="hz" lang="zh-CN">该</span><span class="py">gāi</span><span class="gl" data-en="should">nên</span></div>
+      <div class="c w"><span class="syl">gei</span><span class="hz" lang="zh-CN">给</span><span class="py">gěi</span><span class="gl" data-en="give">cho</span></div>
+      <div class="c w"><span class="syl">gao</span><span class="hz" lang="zh-CN">高</span><span class="py">gāo</span><span class="gl" data-en="tall">cao</span></div>
+      <div class="c w"><span class="syl">gou</span><span class="hz" lang="zh-CN">狗</span><span class="py">gǒu</span><span class="gl" data-en="dog">con chó</span></div>
+      <div class="c w"><span class="syl">gan</span><span class="hz" lang="zh-CN">干</span><span class="py">gān</span><span class="gl" data-en="dry">khô</span></div>
+      <div class="c w"><span class="syl">gen</span><span class="hz" lang="zh-CN">跟</span><span class="py">gēn</span><span class="gl" data-en="with">với</span></div>
+      <div class="c w"><span class="syl">gang</span><span class="hz" lang="zh-CN">刚</span><span class="py">gāng</span><span class="gl" data-en="just now">vừa mới</span></div>
+      <div class="c w"><span class="syl">geng</span><span class="hz" lang="zh-CN">更</span><span class="py">gèng</span><span class="gl" data-en="even more">càng</span></div>
+      <div class="c w"><span class="syl">gong</span><span class="hz" lang="zh-CN">工</span><span class="py">gōng</span><span class="gl" data-en="work">công việc</span></div>
+      <div class="c ini lead">k</div>
+      <div class="c w"><span class="syl">kai</span><span class="hz" lang="zh-CN">开</span><span class="py">kāi</span><span class="gl" data-en="open">mở</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">kao</span><span class="hz" lang="zh-CN">考</span><span class="py">kǎo</span><span class="gl" data-en="test">thi</span></div>
+      <div class="c w"><span class="syl">kou</span><span class="hz" lang="zh-CN">口</span><span class="py">kǒu</span><span class="gl" data-en="mouth">miệng</span></div>
+      <div class="c w"><span class="syl">kan</span><span class="hz" lang="zh-CN">看</span><span class="py">kàn</span><span class="gl" data-en="look">nhìn</span></div>
+      <div class="c w"><span class="syl">ken</span><span class="hz" lang="zh-CN">肯</span><span class="py">kěn</span><span class="gl" data-en="willing">chịu, bằng lòng</span></div>
+      <div class="c w"><span class="syl">kang</span><span class="hz" lang="zh-CN">扛</span><span class="py">káng</span><span class="gl" data-en="shoulder">vác</span></div>
+      <div class="c w"><span class="syl">keng</span><span class="hz" lang="zh-CN">坑</span><span class="py">kēng</span><span class="gl" data-en="pit">cái hố</span></div>
+      <div class="c w"><span class="syl">kong</span><span class="hz" lang="zh-CN">空</span><span class="py">kōng</span><span class="gl" data-en="empty">trống rỗng</span></div>
+      <div class="c ini lead">h</div>
+      <div class="c w"><span class="syl">hai</span><span class="hz" lang="zh-CN">还</span><span class="py">hái</span><span class="gl" data-en="still">vẫn còn</span></div>
+      <div class="c w"><span class="syl">hei</span><span class="hz" lang="zh-CN">黑</span><span class="py">hēi</span><span class="gl" data-en="black">màu đen</span></div>
+      <div class="c w"><span class="syl">hao</span><span class="hz" lang="zh-CN">好</span><span class="py">hǎo</span><span class="gl" data-en="good">tốt</span></div>
+      <div class="c w"><span class="syl">hou</span><span class="hz" lang="zh-CN">后</span><span class="py">hòu</span><span class="gl" data-en="after">sau</span></div>
+      <div class="c w"><span class="syl">han</span><span class="hz two" lang="zh-CN">汉语</span><span class="py">Hànyǔ</span><span class="gl" data-en="Chinese">tiếng Trung</span></div>
+      <div class="c w"><span class="syl">hen</span><span class="hz" lang="zh-CN">很</span><span class="py">hěn</span><span class="gl" data-en="very">rất</span></div>
+      <div class="c w"><span class="syl">hang</span><span class="hz" lang="zh-CN">行</span><span class="py">háng</span><span class="gl" data-en="row">hàng</span></div>
+      <div class="c w"><span class="syl">heng</span><span class="hz" lang="zh-CN">横</span><span class="py">héng</span><span class="gl" data-en="horizontal">nằm ngang</span></div>
+      <div class="c w"><span class="syl">hong</span><span class="hz" lang="zh-CN">红</span><span class="py">hóng</span><span class="gl" data-en="red">màu đỏ</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 8">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">g · k · h</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:8">
+      <div class="c corner lead"></div>
+      <div class="c fin">ua</div>
+      <div class="c fin">uo</div>
+      <div class="c fin">uai</div>
+      <div class="c fin">ui</div>
+      <div class="c fin">uan</div>
+      <div class="c fin">un</div>
+      <div class="c fin">uang</div>
+      <div class="c fin">ueng</div>
+      <div class="c ini lead">g</div>
+      <div class="c w"><span class="syl">gua</span><span class="hz" lang="zh-CN">瓜</span><span class="py">guā</span><span class="gl" data-en="melon">dưa</span></div>
+      <div class="c w"><span class="syl">guo</span><span class="hz" lang="zh-CN">国</span><span class="py">guó</span><span class="gl" data-en="country">đất nước</span></div>
+      <div class="c w"><span class="syl">guai</span><span class="hz" lang="zh-CN">怪</span><span class="py">guài</span><span class="gl" data-en="strange">kỳ lạ</span></div>
+      <div class="c w"><span class="syl">gui</span><span class="hz" lang="zh-CN">贵</span><span class="py">guì</span><span class="gl" data-en="expensive">đắt</span></div>
+      <div class="c w"><span class="syl">guan</span><span class="hz" lang="zh-CN">关</span><span class="py">guān</span><span class="gl" data-en="close">đóng</span></div>
+      <div class="c w"><span class="syl">gun</span><span class="hz" lang="zh-CN">滚</span><span class="py">gǔn</span><span class="gl" data-en="roll">lăn</span></div>
+      <div class="c w"><span class="syl">guang</span><span class="hz" lang="zh-CN">光</span><span class="py">guāng</span><span class="gl" data-en="light">ánh sáng</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">k</div>
+      <div class="c w"><span class="syl">kua</span><span class="hz" lang="zh-CN">夸</span><span class="py">kuā</span><span class="gl" data-en="praise">khen</span></div>
+      <div class="c w"><span class="syl">kuo</span><span class="hz" lang="zh-CN">扩</span><span class="py">kuò</span><span class="gl" data-en="expand">mở rộng</span></div>
+      <div class="c w"><span class="syl">kuai</span><span class="hz" lang="zh-CN">快</span><span class="py">kuài</span><span class="gl" data-en="fast">nhanh</span></div>
+      <div class="c w"><span class="syl">kui</span><span class="hz" lang="zh-CN">亏</span><span class="py">kuī</span><span class="gl" data-en="lose out">thua thiệt</span></div>
+      <div class="c w"><span class="syl">kuan</span><span class="hz" lang="zh-CN">宽</span><span class="py">kuān</span><span class="gl" data-en="wide">rộng</span></div>
+      <div class="c w"><span class="syl">kun</span><span class="hz" lang="zh-CN">困</span><span class="py">kùn</span><span class="gl" data-en="sleepy">buồn ngủ</span></div>
+      <div class="c w"><span class="syl">kuang</span><span class="hz" lang="zh-CN">狂</span><span class="py">kuáng</span><span class="gl" data-en="crazy">điên cuồng</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">h</div>
+      <div class="c w"><span class="syl">hua</span><span class="hz" lang="zh-CN">花</span><span class="py">huā</span><span class="gl" data-en="flower">hoa</span></div>
+      <div class="c w"><span class="syl">huo</span><span class="hz" lang="zh-CN">火</span><span class="py">huǒ</span><span class="gl" data-en="fire">lửa</span></div>
+      <div class="c w"><span class="syl">huai</span><span class="hz" lang="zh-CN">坏</span><span class="py">huài</span><span class="gl" data-en="bad">hư, xấu</span></div>
+      <div class="c w"><span class="syl">hui</span><span class="hz" lang="zh-CN">回</span><span class="py">huí</span><span class="gl" data-en="return">trở về</span></div>
+      <div class="c w"><span class="syl">huan</span><span class="hz" lang="zh-CN">换</span><span class="py">huàn</span><span class="gl" data-en="change">đổi</span></div>
+      <div class="c w"><span class="syl">hun</span><span class="hz" lang="zh-CN">婚</span><span class="py">hūn</span><span class="gl" data-en="marriage">hôn nhân</span></div>
+      <div class="c w"><span class="syl">huang</span><span class="hz" lang="zh-CN">黄</span><span class="py">huáng</span><span class="gl" data-en="yellow">màu vàng</span></div>
+      <div class="c empty"></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 9">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">j · q · x</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ia</div>
+      <div class="c fin">ie</div>
+      <div class="c fin">ian</div>
+      <div class="c fin">iang</div>
+      <div class="c fin">iao</div>
+      <div class="c fin">iu</div>
+      <div class="c fin">in</div>
+      <div class="c fin">ing</div>
+      <div class="c fin">iong</div>
+      <div class="c ini lead">j</div>
+      <div class="c w"><span class="syl">jia</span><span class="hz" lang="zh-CN">家</span><span class="py">jiā</span><span class="gl" data-en="home">nhà</span></div>
+      <div class="c w"><span class="syl">jie</span><span class="hz" lang="zh-CN">姐</span><span class="py">jiě</span><span class="gl" data-en="older sister">chị gái</span></div>
+      <div class="c w"><span class="syl">jian</span><span class="hz" lang="zh-CN">见</span><span class="py">jiàn</span><span class="gl" data-en="see">gặp</span></div>
+      <div class="c w"><span class="syl">jiang</span><span class="hz" lang="zh-CN">讲</span><span class="py">jiǎng</span><span class="gl" data-en="speak">nói, giảng</span></div>
+      <div class="c w"><span class="syl">jiao</span><span class="hz" lang="zh-CN">叫</span><span class="py">jiào</span><span class="gl" data-en="call">gọi</span></div>
+      <div class="c w"><span class="syl">jiu</span><span class="hz" lang="zh-CN">九</span><span class="py">jiǔ</span><span class="gl" data-en="nine">chín</span></div>
+      <div class="c w"><span class="syl">jin</span><span class="hz" lang="zh-CN">近</span><span class="py">jìn</span><span class="gl" data-en="near">gần</span></div>
+      <div class="c w"><span class="syl">jing</span><span class="hz" lang="zh-CN">静</span><span class="py">jìng</span><span class="gl" data-en="quiet">yên tĩnh</span></div>
+      <div class="c w"><span class="syl">jiong</span><span class="hz" lang="zh-CN">窘</span><span class="py">jiǒng</span><span class="gl" data-en="awkward">lúng túng</span></div>
+      <div class="c ini lead">q</div>
+      <div class="c w"><span class="syl">qia</span><span class="hz" lang="zh-CN">恰</span><span class="py">qià</span><span class="gl" data-en="exactly">vừa đúng</span></div>
+      <div class="c w"><span class="syl">qie</span><span class="hz" lang="zh-CN">切</span><span class="py">qiē</span><span class="gl" data-en="cut">cắt</span></div>
+      <div class="c w"><span class="syl">qian</span><span class="hz" lang="zh-CN">钱</span><span class="py">qián</span><span class="gl" data-en="money">tiền</span></div>
+      <div class="c w"><span class="syl">qiang</span><span class="hz" lang="zh-CN">墙</span><span class="py">qiáng</span><span class="gl" data-en="wall">bức tường</span></div>
+      <div class="c w"><span class="syl">qiao</span><span class="hz" lang="zh-CN">桥</span><span class="py">qiáo</span><span class="gl" data-en="bridge">cây cầu</span></div>
+      <div class="c w"><span class="syl">qiu</span><span class="hz" lang="zh-CN">秋</span><span class="py">qiū</span><span class="gl" data-en="autumn">mùa thu</span></div>
+      <div class="c w"><span class="syl">qin</span><span class="hz" lang="zh-CN">亲</span><span class="py">qīn</span><span class="gl" data-en="relative">người thân</span></div>
+      <div class="c w"><span class="syl">qing</span><span class="hz" lang="zh-CN">请</span><span class="py">qǐng</span><span class="gl" data-en="please">xin mời</span></div>
+      <div class="c w"><span class="syl">qiong</span><span class="hz" lang="zh-CN">穷</span><span class="py">qióng</span><span class="gl" data-en="poor">nghèo</span></div>
+      <div class="c ini lead">x</div>
+      <div class="c w"><span class="syl">xia</span><span class="hz" lang="zh-CN">下</span><span class="py">xià</span><span class="gl" data-en="down">xuống</span></div>
+      <div class="c w"><span class="syl">xie</span><span class="hz" lang="zh-CN">谢</span><span class="py">xiè</span><span class="gl" data-en="thank">cảm ơn</span></div>
+      <div class="c w"><span class="syl">xian</span><span class="hz" lang="zh-CN">先</span><span class="py">xiān</span><span class="gl" data-en="first">trước</span></div>
+      <div class="c w"><span class="syl">xiang</span><span class="hz" lang="zh-CN">想</span><span class="py">xiǎng</span><span class="gl" data-en="think">nghĩ</span></div>
+      <div class="c w"><span class="syl">xiao</span><span class="hz" lang="zh-CN">小</span><span class="py">xiǎo</span><span class="gl" data-en="small">nhỏ</span></div>
+      <div class="c w"><span class="syl">xiu</span><span class="hz" lang="zh-CN">休</span><span class="py">xiū</span><span class="gl" data-en="rest">nghỉ</span></div>
+      <div class="c w"><span class="syl">xin</span><span class="hz" lang="zh-CN">新</span><span class="py">xīn</span><span class="gl" data-en="new">mới</span></div>
+      <div class="c w"><span class="syl">xing</span><span class="hz" lang="zh-CN">星</span><span class="py">xīng</span><span class="gl" data-en="star">ngôi sao</span></div>
+      <div class="c w"><span class="syl">xiong</span><span class="hz" lang="zh-CN">熊</span><span class="py">xióng</span><span class="gl" data-en="bear">con gấu</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 10">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">j · q · x</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:5">
+      <div class="c corner lead"></div>
+      <div class="c fin">i</div>
+      <div class="c fin">ü</div>
+      <div class="c fin">üe</div>
+      <div class="c fin">üan</div>
+      <div class="c fin">ün</div>
+      <div class="c ini lead">j</div>
+      <div class="c w"><span class="syl">ji</span><span class="hz" lang="zh-CN">鸡</span><span class="py">jī</span><span class="gl" data-en="chicken">con gà</span></div>
+      <div class="c w"><span class="syl">ju</span><span class="hz" lang="zh-CN">句</span><span class="py">jù</span><span class="gl" data-en="sentence">câu</span></div>
+      <div class="c w"><span class="syl">jue</span><span class="hz two" lang="zh-CN">觉得</span><span class="py">juéde</span><span class="gl" data-en="feel">cảm thấy</span></div>
+      <div class="c w"><span class="syl">juan</span><span class="hz" lang="zh-CN">卷</span><span class="py">juǎn</span><span class="gl" data-en="roll up">cuộn</span></div>
+      <div class="c w"><span class="syl">jun</span><span class="hz" lang="zh-CN">军</span><span class="py">jūn</span><span class="gl" data-en="army">quân đội</span></div>
+      <div class="c ini lead">q</div>
+      <div class="c w"><span class="syl">qi</span><span class="hz" lang="zh-CN">七</span><span class="py">qī</span><span class="gl" data-en="seven">bảy</span></div>
+      <div class="c w"><span class="syl">qu</span><span class="hz" lang="zh-CN">去</span><span class="py">qù</span><span class="gl" data-en="go">đi</span></div>
+      <div class="c w"><span class="syl">que</span><span class="hz" lang="zh-CN">缺</span><span class="py">quē</span><span class="gl" data-en="lack">thiếu</span></div>
+      <div class="c w"><span class="syl">quan</span><span class="hz" lang="zh-CN">全</span><span class="py">quán</span><span class="gl" data-en="whole">toàn bộ</span></div>
+      <div class="c w"><span class="syl">qun</span><span class="hz" lang="zh-CN">裙</span><span class="py">qún</span><span class="gl" data-en="skirt">váy</span></div>
+      <div class="c ini lead">x</div>
+      <div class="c w"><span class="syl">xi</span><span class="hz" lang="zh-CN">西</span><span class="py">xī</span><span class="gl" data-en="west">phía tây</span></div>
+      <div class="c w"><span class="syl">xu</span><span class="hz" lang="zh-CN">需</span><span class="py">xū</span><span class="gl" data-en="need">cần</span></div>
+      <div class="c w"><span class="syl">xue</span><span class="hz" lang="zh-CN">学</span><span class="py">xué</span><span class="gl" data-en="study">học</span></div>
+      <div class="c w"><span class="syl">xuan</span><span class="hz" lang="zh-CN">选</span><span class="py">xuǎn</span><span class="gl" data-en="choose">chọn</span></div>
+      <div class="c w"><span class="syl">xun</span><span class="hz" lang="zh-CN">寻</span><span class="py">xún</span><span class="gl" data-en="search">tìm</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 11">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">zh · ch · sh · r</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ai</div>
+      <div class="c fin">ei</div>
+      <div class="c fin">ao</div>
+      <div class="c fin">ou</div>
+      <div class="c fin">an</div>
+      <div class="c fin">en</div>
+      <div class="c fin">ang</div>
+      <div class="c fin">eng</div>
+      <div class="c fin">ong</div>
+      <div class="c ini lead">zh</div>
+      <div class="c w"><span class="syl">zhai</span><span class="hz" lang="zh-CN">窄</span><span class="py">zhǎi</span><span class="gl" data-en="narrow">hẹp</span></div>
+      <div class="c w"><span class="syl">zhei</span><span class="hz" lang="zh-CN">这</span><span class="py">zhèi</span><span class="gl" data-en="this (spoken)">này (khẩu ngữ)</span></div>
+      <div class="c w"><span class="syl">zhao</span><span class="hz" lang="zh-CN">找</span><span class="py">zhǎo</span><span class="gl" data-en="look for">tìm</span></div>
+      <div class="c w"><span class="syl">zhou</span><span class="hz" lang="zh-CN">周</span><span class="py">zhōu</span><span class="gl" data-en="week">tuần</span></div>
+      <div class="c w"><span class="syl">zhan</span><span class="hz" lang="zh-CN">站</span><span class="py">zhàn</span><span class="gl" data-en="stand">đứng</span></div>
+      <div class="c w"><span class="syl">zhen</span><span class="hz" lang="zh-CN">真</span><span class="py">zhēn</span><span class="gl" data-en="real">thật</span></div>
+      <div class="c w"><span class="syl">zhang</span><span class="hz" lang="zh-CN">长</span><span class="py">zhǎng</span><span class="gl" data-en="grow">lớn lên</span></div>
+      <div class="c w"><span class="syl">zheng</span><span class="hz" lang="zh-CN">正</span><span class="py">zhèng</span><span class="gl" data-en="upright">ngay thẳng</span></div>
+      <div class="c w"><span class="syl">zhong</span><span class="hz" lang="zh-CN">中</span><span class="py">zhōng</span><span class="gl" data-en="middle">giữa</span></div>
+      <div class="c ini lead">ch</div>
+      <div class="c w"><span class="syl">chai</span><span class="hz" lang="zh-CN">拆</span><span class="py">chāi</span><span class="gl" data-en="tear down">tháo dỡ</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">chao</span><span class="hz" lang="zh-CN">吵</span><span class="py">chǎo</span><span class="gl" data-en="noisy">ồn ào</span></div>
+      <div class="c w"><span class="syl">chou</span><span class="hz" lang="zh-CN">臭</span><span class="py">chòu</span><span class="gl" data-en="smelly">hôi</span></div>
+      <div class="c w"><span class="syl">chan</span><span class="hz" lang="zh-CN">产</span><span class="py">chǎn</span><span class="gl" data-en="produce">sản xuất</span></div>
+      <div class="c w"><span class="syl">chen</span><span class="hz" lang="zh-CN">晨</span><span class="py">chén</span><span class="gl" data-en="morning">buổi sáng sớm</span></div>
+      <div class="c w"><span class="syl">chang</span><span class="hz" lang="zh-CN">唱</span><span class="py">chàng</span><span class="gl" data-en="sing">hát</span></div>
+      <div class="c w"><span class="syl">cheng</span><span class="hz" lang="zh-CN">城</span><span class="py">chéng</span><span class="gl" data-en="city">thành phố</span></div>
+      <div class="c w"><span class="syl">chong</span><span class="hz" lang="zh-CN">虫</span><span class="py">chóng</span><span class="gl" data-en="insect">côn trùng</span></div>
+      <div class="c ini lead">sh</div>
+      <div class="c w"><span class="syl">shai</span><span class="hz" lang="zh-CN">晒</span><span class="py">shài</span><span class="gl" data-en="sun-dry">phơi nắng</span></div>
+      <div class="c w"><span class="syl">shei</span><span class="hz" lang="zh-CN">谁</span><span class="py">shéi</span><span class="gl" data-en="who">ai</span></div>
+      <div class="c w"><span class="syl">shao</span><span class="hz" lang="zh-CN">少</span><span class="py">shǎo</span><span class="gl" data-en="few">ít</span></div>
+      <div class="c w"><span class="syl">shou</span><span class="hz" lang="zh-CN">手</span><span class="py">shǒu</span><span class="gl" data-en="hand">tay</span></div>
+      <div class="c w"><span class="syl">shan</span><span class="hz" lang="zh-CN">山</span><span class="py">shān</span><span class="gl" data-en="mountain">núi</span></div>
+      <div class="c w"><span class="syl">shen</span><span class="hz" lang="zh-CN">深</span><span class="py">shēn</span><span class="gl" data-en="deep">sâu</span></div>
+      <div class="c w"><span class="syl">shang</span><span class="hz" lang="zh-CN">上</span><span class="py">shàng</span><span class="gl" data-en="up">trên</span></div>
+      <div class="c w"><span class="syl">sheng</span><span class="hz" lang="zh-CN">生</span><span class="py">shēng</span><span class="gl" data-en="be born">sinh ra</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">r</div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">rao</span><span class="hz" lang="zh-CN">绕</span><span class="py">rào</span><span class="gl" data-en="go around">đi vòng</span></div>
+      <div class="c w"><span class="syl">rou</span><span class="hz" lang="zh-CN">肉</span><span class="py">ròu</span><span class="gl" data-en="meat">thịt</span></div>
+      <div class="c w"><span class="syl">ran</span><span class="hz two" lang="zh-CN">然后</span><span class="py">ránhòu</span><span class="gl" data-en="then">sau đó</span></div>
+      <div class="c w"><span class="syl">ren</span><span class="hz" lang="zh-CN">人</span><span class="py">rén</span><span class="gl" data-en="person">người</span></div>
+      <div class="c w"><span class="syl">rang</span><span class="hz" lang="zh-CN">让</span><span class="py">ràng</span><span class="gl" data-en="let">để, cho</span></div>
+      <div class="c w"><span class="syl">reng</span><span class="hz" lang="zh-CN">扔</span><span class="py">rēng</span><span class="gl" data-en="throw">ném</span></div>
+      <div class="c w"><span class="syl">rong</span><span class="hz two" lang="zh-CN">容易</span><span class="py">róngyì</span><span class="gl" data-en="easy">dễ</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 12">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">zh · ch · sh · r</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:8">
+      <div class="c corner lead"></div>
+      <div class="c fin">ua</div>
+      <div class="c fin">uo</div>
+      <div class="c fin">uai</div>
+      <div class="c fin">ui</div>
+      <div class="c fin">uan</div>
+      <div class="c fin">un</div>
+      <div class="c fin">uang</div>
+      <div class="c fin">ueng</div>
+      <div class="c ini lead">zh</div>
+      <div class="c w"><span class="syl">zhua</span><span class="hz" lang="zh-CN">抓</span><span class="py">zhuā</span><span class="gl" data-en="grab">bắt, chộp</span></div>
+      <div class="c w"><span class="syl">zhuo</span><span class="hz two" lang="zh-CN">桌子</span><span class="py">zhuōzi</span><span class="gl" data-en="table">cái bàn</span></div>
+      <div class="c w"><span class="syl">zhuai</span><span class="hz" lang="zh-CN">拽</span><span class="py">zhuài</span><span class="gl" data-en="yank">kéo mạnh</span></div>
+      <div class="c w"><span class="syl">zhui</span><span class="hz" lang="zh-CN">追</span><span class="py">zhuī</span><span class="gl" data-en="chase">đuổi theo</span></div>
+      <div class="c w"><span class="syl">zhuan</span><span class="hz" lang="zh-CN">转</span><span class="py">zhuǎn</span><span class="gl" data-en="turn">xoay, rẽ</span></div>
+      <div class="c w"><span class="syl">zhun</span><span class="hz" lang="zh-CN">准</span><span class="py">zhǔn</span><span class="gl" data-en="accurate">chính xác</span></div>
+      <div class="c w"><span class="syl">zhuang</span><span class="hz" lang="zh-CN">装</span><span class="py">zhuāng</span><span class="gl" data-en="pack">đựng, đóng gói</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">ch</div>
+      <div class="c w"><span class="syl">chua</span><span class="hz" lang="zh-CN">欻</span><span class="py">chuā</span><span class="gl" data-en="whoosh (rare)">vù (hiếm)</span></div>
+      <div class="c w"><span class="syl">chuo</span><span class="hz" lang="zh-CN">戳</span><span class="py">chuō</span><span class="gl" data-en="poke">chọc</span></div>
+      <div class="c w"><span class="syl">chuai</span><span class="hz" lang="zh-CN">揣</span><span class="py">chuāi</span><span class="gl" data-en="tuck away">nhét, giấu</span></div>
+      <div class="c w"><span class="syl">chui</span><span class="hz" lang="zh-CN">吹</span><span class="py">chuī</span><span class="gl" data-en="blow">thổi</span></div>
+      <div class="c w"><span class="syl">chuan</span><span class="hz" lang="zh-CN">穿</span><span class="py">chuān</span><span class="gl" data-en="wear">mặc</span></div>
+      <div class="c w"><span class="syl">chun</span><span class="hz" lang="zh-CN">春</span><span class="py">chūn</span><span class="gl" data-en="spring">mùa xuân</span></div>
+      <div class="c w"><span class="syl">chuang</span><span class="hz" lang="zh-CN">床</span><span class="py">chuáng</span><span class="gl" data-en="bed">cái giường</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">sh</div>
+      <div class="c w"><span class="syl">shua</span><span class="hz" lang="zh-CN">刷</span><span class="py">shuā</span><span class="gl" data-en="brush">chải, đánh (răng)</span></div>
+      <div class="c w"><span class="syl">shuo</span><span class="hz" lang="zh-CN">说</span><span class="py">shuō</span><span class="gl" data-en="speak">nói</span></div>
+      <div class="c w"><span class="syl">shuai</span><span class="hz" lang="zh-CN">帅</span><span class="py">shuài</span><span class="gl" data-en="handsome">đẹp trai</span></div>
+      <div class="c w"><span class="syl">shui</span><span class="hz" lang="zh-CN">水</span><span class="py">shuǐ</span><span class="gl" data-en="water">nước</span></div>
+      <div class="c w"><span class="syl">shuan</span><span class="hz" lang="zh-CN">涮</span><span class="py">shuàn</span><span class="gl" data-en="rinse; hotpot">nhúng; lẩu</span></div>
+      <div class="c w"><span class="syl">shun</span><span class="hz" lang="zh-CN">顺</span><span class="py">shùn</span><span class="gl" data-en="smooth">thuận lợi</span></div>
+      <div class="c w"><span class="syl">shuang</span><span class="hz" lang="zh-CN">双</span><span class="py">shuāng</span><span class="gl" data-en="pair">đôi</span></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">r</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">ruo</span><span class="hz" lang="zh-CN">弱</span><span class="py">ruò</span><span class="gl" data-en="weak">yếu</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">rui</span><span class="hz" lang="zh-CN">锐</span><span class="py">ruì</span><span class="gl" data-en="sharp">sắc bén</span></div>
+      <div class="c w"><span class="syl">ruan</span><span class="hz" lang="zh-CN">软</span><span class="py">ruǎn</span><span class="gl" data-en="soft">mềm</span></div>
+      <div class="c w"><span class="syl">run</span><span class="hz" lang="zh-CN">润</span><span class="py">rùn</span><span class="gl" data-en="moist">ẩm, mịn</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 13">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">z · c · s</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:9">
+      <div class="c corner lead"></div>
+      <div class="c fin">ai</div>
+      <div class="c fin">ei</div>
+      <div class="c fin">ao</div>
+      <div class="c fin">ou</div>
+      <div class="c fin">an</div>
+      <div class="c fin">en</div>
+      <div class="c fin">ang</div>
+      <div class="c fin">eng</div>
+      <div class="c fin">ong</div>
+      <div class="c ini lead">z</div>
+      <div class="c w"><span class="syl">zai</span><span class="hz" lang="zh-CN">在</span><span class="py">zài</span><span class="gl" data-en="at">ở</span></div>
+      <div class="c w"><span class="syl">zei</span><span class="hz" lang="zh-CN">贼</span><span class="py">zéi</span><span class="gl" data-en="thief">kẻ trộm</span></div>
+      <div class="c w"><span class="syl">zao</span><span class="hz" lang="zh-CN">早</span><span class="py">zǎo</span><span class="gl" data-en="early">sớm</span></div>
+      <div class="c w"><span class="syl">zou</span><span class="hz" lang="zh-CN">走</span><span class="py">zǒu</span><span class="gl" data-en="walk">đi bộ</span></div>
+      <div class="c w"><span class="syl">zan</span><span class="hz two" lang="zh-CN">咱们</span><span class="py">zánmen</span><span class="gl" data-en="we">chúng mình</span></div>
+      <div class="c w"><span class="syl">zen</span><span class="hz two" lang="zh-CN">怎么</span><span class="py">zěnme</span><span class="gl" data-en="how">thế nào</span></div>
+      <div class="c w"><span class="syl">zang</span><span class="hz" lang="zh-CN">脏</span><span class="py">zāng</span><span class="gl" data-en="dirty">bẩn</span></div>
+      <div class="c w"><span class="syl">zeng</span><span class="hz" lang="zh-CN">增</span><span class="py">zēng</span><span class="gl" data-en="increase">tăng</span></div>
+      <div class="c w"><span class="syl">zong</span><span class="hz" lang="zh-CN">总</span><span class="py">zǒng</span><span class="gl" data-en="always">luôn luôn</span></div>
+      <div class="c ini lead">c</div>
+      <div class="c w"><span class="syl">cai</span><span class="hz" lang="zh-CN">菜</span><span class="py">cài</span><span class="gl" data-en="dish">món ăn</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">cao</span><span class="hz" lang="zh-CN">草</span><span class="py">cǎo</span><span class="gl" data-en="grass">cỏ</span></div>
+      <div class="c w"><span class="syl">cou</span><span class="hz" lang="zh-CN">凑</span><span class="py">còu</span><span class="gl" data-en="gather">gom lại</span></div>
+      <div class="c w"><span class="syl">can</span><span class="hz" lang="zh-CN">餐</span><span class="py">cān</span><span class="gl" data-en="meal">bữa ăn</span></div>
+      <div class="c w"><span class="syl">cen</span><span class="hz two" lang="zh-CN">参差</span><span class="py">cēncī</span><span class="gl" data-en="uneven (rare)">so le (hiếm)</span></div>
+      <div class="c w"><span class="syl">cang</span><span class="hz" lang="zh-CN">藏</span><span class="py">cáng</span><span class="gl" data-en="hide">giấu</span></div>
+      <div class="c w"><span class="syl">ceng</span><span class="hz" lang="zh-CN">层</span><span class="py">céng</span><span class="gl" data-en="floor">tầng</span></div>
+      <div class="c w"><span class="syl">cong</span><span class="hz" lang="zh-CN">从</span><span class="py">cóng</span><span class="gl" data-en="from">từ</span></div>
+      <div class="c ini lead">s</div>
+      <div class="c w"><span class="syl">sai</span><span class="hz" lang="zh-CN">赛</span><span class="py">sài</span><span class="gl" data-en="match">cuộc thi đấu</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">sao</span><span class="hz" lang="zh-CN">扫</span><span class="py">sǎo</span><span class="gl" data-en="sweep">quét</span></div>
+      <div class="c w"><span class="syl">sou</span><span class="hz" lang="zh-CN">搜</span><span class="py">sōu</span><span class="gl" data-en="search">tìm kiếm</span></div>
+      <div class="c w"><span class="syl">san</span><span class="hz" lang="zh-CN">三</span><span class="py">sān</span><span class="gl" data-en="three">ba</span></div>
+      <div class="c w"><span class="syl">sen</span><span class="hz two" lang="zh-CN">森林</span><span class="py">sēnlín</span><span class="gl" data-en="forest">rừng</span></div>
+      <div class="c w"><span class="syl">sang</span><span class="hz" lang="zh-CN">桑</span><span class="py">sāng</span><span class="gl" data-en="mulberry">cây dâu tằm</span></div>
+      <div class="c w"><span class="syl">seng</span><span class="hz" lang="zh-CN">僧</span><span class="py">sēng</span><span class="gl" data-en="monk">nhà sư</span></div>
+      <div class="c w"><span class="syl">song</span><span class="hz" lang="zh-CN">送</span><span class="py">sòng</span><span class="gl" data-en="deliver">tặng, đưa</span></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="Slide 14">
+    <h2><span data-en="Syllable chart">Bảng ghép âm</span> <span class="inits">z · c · s</span></h2>
+    <p class="swipehint" data-en="Swipe the chart sideways to see all of it.">Vuốt ngang trong bảng để xem hết.</p>
+    <div class="scrollx"><div class="grid" style="--cols:8">
+      <div class="c corner lead"></div>
+      <div class="c fin">ua</div>
+      <div class="c fin">uo</div>
+      <div class="c fin">uai</div>
+      <div class="c fin">ui</div>
+      <div class="c fin">uan</div>
+      <div class="c fin">un</div>
+      <div class="c fin">uang</div>
+      <div class="c fin">ueng</div>
+      <div class="c ini lead">z</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">zuo</span><span class="hz" lang="zh-CN">坐</span><span class="py">zuò</span><span class="gl" data-en="sit">ngồi</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">zui</span><span class="hz" lang="zh-CN">最</span><span class="py">zuì</span><span class="gl" data-en="most">nhất</span></div>
+      <div class="c w"><span class="syl">zuan</span><span class="hz" lang="zh-CN">钻</span><span class="py">zuān</span><span class="gl" data-en="drill">khoan</span></div>
+      <div class="c w"><span class="syl">zun</span><span class="hz" lang="zh-CN">尊</span><span class="py">zūn</span><span class="gl" data-en="respect">tôn trọng</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">c</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">cuo</span><span class="hz" lang="zh-CN">错</span><span class="py">cuò</span><span class="gl" data-en="wrong">sai</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">cui</span><span class="hz" lang="zh-CN">脆</span><span class="py">cuì</span><span class="gl" data-en="crisp">giòn</span></div>
+      <div class="c w"><span class="syl">cuan</span><span class="hz" lang="zh-CN">窜</span><span class="py">cuàn</span><span class="gl" data-en="flee">chạy trốn</span></div>
+      <div class="c w"><span class="syl">cun</span><span class="hz" lang="zh-CN">村</span><span class="py">cūn</span><span class="gl" data-en="village">làng</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+      <div class="c ini lead">s</div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">suo</span><span class="hz" lang="zh-CN">锁</span><span class="py">suǒ</span><span class="gl" data-en="lock">khóa</span></div>
+      <div class="c empty"></div>
+      <div class="c w"><span class="syl">sui</span><span class="hz" lang="zh-CN">岁</span><span class="py">suì</span><span class="gl" data-en="years old">tuổi</span></div>
+      <div class="c w"><span class="syl">suan</span><span class="hz" lang="zh-CN">酸</span><span class="py">suān</span><span class="gl" data-en="sour">chua</span></div>
+      <div class="c w"><span class="syl">sun</span><span class="hz two" lang="zh-CN">孙子</span><span class="py">sūnzi</span><span class="gl" data-en="grandson">cháu nội trai</span></div>
+      <div class="c empty"></div>
+      <div class="c empty"></div>
+    </div></div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Slides">
+  <button class="btn" id="prev" disabled data-en="← Back">← Trước</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="next" data-en="Next →">Sau →</button>
+</nav>
+
+<script>
+/* Language switch: Vietnamese by default, English on request. Shared key across Harry's Chinese pages. */
+var LANG = 'vi';
+try { LANG = localStorage.getItem('harry-lang') === 'en' ? 'en' : 'vi'; } catch (e) {}
+var PAGE_TITLE = ['Bảng ghép âm – ví dụ · tiếng Trung', 'Syllable charts with examples · Chinese'];
+function applyLang() {
+  document.documentElement.lang = LANG;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en]'), function (el) {
+    if (!el.hasAttribute('data-vi')) el.setAttribute('data-vi', el.innerHTML);
+    el.innerHTML = LANG === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-vi');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
+  document.title = LANG === 'en' ? PAGE_TITLE[1] : PAGE_TITLE[0];
+  markOverflow();
+}
+Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) {
+  b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
+});
+
+var slides = document.querySelectorAll('.slide');
+var at = 1, total = slides.length;
+document.getElementById('total').textContent = total;
+(function () {
+  var box = document.getElementById('dots');
+  for (var i = 1; i <= total; i++) {
+    var b = document.createElement('button');
+    b.className = 'dot'; b.type = 'button'; b.setAttribute('data-go', i); b.setAttribute('aria-label', 'Slide ' + i);
+    b.addEventListener('click', function (e) { show(parseInt(e.currentTarget.getAttribute('data-go'), 10)); });
+    box.appendChild(b);
+  }
+})();
+/* Show a small swipe hint under a chart that is wider than the screen. */
+function markOverflow() {
+  Array.prototype.forEach.call(slides, function (sl) {
+    var w = sl.querySelector('.scrollx');
+    if (!w) return;
+    if (w.scrollWidth > w.clientWidth + 2) sl.classList.add('overflows'); else sl.classList.remove('overflows');
+  });
+}
+function show(n) {
+  at = Math.min(total, Math.max(1, n));
+  for (var i = 0; i < total; i++) {
+    if (i + 1 === at) slides[i].setAttribute('data-on', ''); else slides[i].removeAttribute('data-on');
+  }
+  document.getElementById('now').textContent = at;
+  document.getElementById('prev').disabled = at === 1;
+  document.getElementById('next').disabled = at === total;
+  var dots = document.querySelectorAll('.dot');
+  for (var d = 0; d < dots.length; d++) dots[d].setAttribute('aria-current', (d + 1) === at ? 'true' : 'false');
+  markOverflow();
+}
+document.getElementById('prev').addEventListener('click', function () { show(at - 1); });
+document.getElementById('next').addEventListener('click', function () { show(at + 1); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { show(at + 1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(at - 1); e.preventDefault(); }
+});
+var x0 = null, y0 = null;
+document.querySelector('.stage').addEventListener('touchstart', function (e) {
+  var w = e.target.closest ? e.target.closest('.scrollx') : null;
+  if (w && w.scrollWidth > w.clientWidth + 2) { x0 = null; return; }
+  x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+}, { passive: true });
+document.querySelector('.stage').addEventListener('touchend', function (e) {
+  if (x0 === null) return;
+  var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(dx < 0 ? at + 1 : at - 1);
+  x0 = null;
+}, { passive: true });
+window.addEventListener('resize', markOverflow);
+show(1);
+applyLang();
+</script>
+</body>
+</html>
