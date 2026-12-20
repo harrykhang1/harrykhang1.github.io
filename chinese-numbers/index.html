@@ -224,7 +224,6 @@ header { padding-right: 96px; }
       </ul>
     </div>
   </section>
-  <span id="audioState" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">audio idle</span>
   <p class="note credit" data-en="Real voice: recordings by Wei Gao (Shtooka project, recorded with Vion Nicolas), from &lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Zh-y%C4%AB.ogg&quot;&gt;Wikimedia Commons&lt;/a&gt;, licence &lt;a href=&quot;https://creativecommons.org/licenses/by/2.0/fr/deed.en&quot;&gt;CC BY 2.0 FR&lt;/a&gt;. Each syllable was recorded on its own and the page joins them, so 一 always sounds as yī.">Giọng thật: ghi âm của Wei Gao (dự án Shtooka, thu cùng Vion Nicolas), lấy từ <a href="https://commons.wikimedia.org/wiki/File:Zh-y%C4%AB.ogg">Wikimedia Commons</a>, giấy phép <a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>. Mỗi chữ được ghi âm riêng rồi ghép lại, nên 一 luôn đọc là yī.</p>
 </div>
 
@@ -351,7 +350,6 @@ function sayRec(text, slow) {
   return Promise.all(chars.map(loadBuf)).then(function (list) {
     if (id !== playId) return;
     var t = c.currentTime + 0.06, gap = gapFor(slow);
-    $('audioState').textContent = 'audio webaudio ' + list.length;
     list.forEach(function (x) {
       var s = c.createBufferSource(); s.buffer = x.buf; s.connect(c.destination);
       s.start(t, x.off, x.dur); sources.push(s); t += x.dur + gap;
@@ -365,7 +363,6 @@ function sayRecPlain(text, slow) {
     function next() {
       if (id !== playId) return res();
       if (i >= chars.length) return res();
-      $('audioState').textContent = 'audio plain ' + i;
       var a = new Audio(recUrl(chars[i++])); audios.push(a);
       a.onended = function () { setTimeout(next, gapFor(slow) * 1000); };
       a.onerror = function () { rej(new Error('audio')); };
@@ -375,7 +372,6 @@ function sayRecPlain(text, slow) {
   });
 }
 function sayTTS(text, slow) {
-  $('audioState').textContent = 'audio tts';
   if (!synth) { $('novoice').hidden = false; $('novoice').textContent = voiceMsg(); return; }
   var u = new SpeechSynthesisUtterance(text);
   var v = voices.filter(function (x) { return x.voiceURI === voiceSel.value; })[0] || voices[0];
