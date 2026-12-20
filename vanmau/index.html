@@ -76,6 +76,15 @@ td, th {
 }
 th { font-weight: 400; }
 td.er { color: var(--red); }
+/* Sound buttons from Harry's slide, on i, u and ü */
+.hd { display: inline-flex; align-items: center; gap: 6px; }
+.spk { width: 32px; height: 32px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--tile); color: var(--blue); display: inline-grid; place-items: center; padding: 0; cursor: pointer; flex: none; }
+.spk svg { width: 18px; height: 18px; fill: currentColor; }
+.spk svg .w { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.spk:hover { border-color: var(--blue); }
+.spk.playing { background: var(--blue); color: #fff; border-color: var(--blue); }
+.spk:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+@media (max-width: 640px) { .hd { flex-direction: column; gap: 4px; } .spk { width: 30px; height: 30px; } th { height: auto; } }
 .hint { color: var(--muted); font-size: .8125rem; margin: 0; }
 /* Slides 3 to 15: BẢNG GHÉP ÂM, the syllable charts, tile colors as on Harry's slides */
 .scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; margin: 0 auto; max-width: 100%; }
@@ -167,7 +176,7 @@ td.er { color: var(--red); }
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th>a</th><th>o</th><th>e</th><th>i</th><th>u</th><th>ü</th></tr>
+          <tr><th>a</th><th>o</th><th>e</th><th><span class="hd">i <button type="button" class="spk" data-audio="audio/i.mp3" aria-label="Nghe âm i" data-en-label="Listen to i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button></span></th><th><span class="hd">u <button type="button" class="spk" data-audio="audio/u.mp3" aria-label="Nghe âm u" data-en-label="Listen to u"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button></span></th><th><span class="hd">ü <button type="button" class="spk" data-audio="audio/v.mp3" aria-label="Nghe âm ü" data-en-label="Listen to ü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button></span></th></tr>
         </thead>
         <tbody>
           <tr><td>ai</td><td>ou</td><td>ei</td><td>ia</td><td>ua</td><td>üe</td></tr>
@@ -888,6 +897,7 @@ function show(n) {
     if (i === at) el.setAttribute('data-on', ''); else el.removeAttribute('data-on');
   }
   document.getElementById('now').textContent = at;
+  if (typeof stopSound === 'function') stopSound();
   markOverflow();
   document.getElementById('prev').disabled = at === 1;
   document.getElementById('next').disabled = at === total;
@@ -919,6 +929,26 @@ document.querySelector('.stage').addEventListener('touchend', function (e) {
   x0 = null;
 }, { passive: true });
 window.addEventListener('resize', markOverflow);
+/* Tap a speaker to play; tap again to stop. One sound at a time. */
+var player = new Audio(), playingBtn = null;
+player.preload = 'none';
+function stopSound() { player.pause(); if (playingBtn) playingBtn.classList.remove('playing'); playingBtn = null; }
+player.addEventListener('ended', stopSound);
+Array.prototype.forEach.call(document.querySelectorAll('.spk'), function (b) {
+  b.addEventListener('click', function () {
+    if (playingBtn === b) { stopSound(); return; }
+    stopSound();
+    player.src = b.getAttribute('data-audio');
+    playingBtn = b; b.classList.add('playing');
+    var pr = player.play(); if (pr && pr.catch) pr.catch(function () { stopSound(); });
+  });
+});
+onLangChange.push(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.spk'), function (b) {
+    if (!b.hasAttribute('data-vi-label')) b.setAttribute('data-vi-label', b.getAttribute('aria-label'));
+    b.setAttribute('aria-label', LANG === 'en' ? b.getAttribute('data-en-label') : b.getAttribute('data-vi-label'));
+  });
+});
 show(1);
 applyLang();
 </script>
