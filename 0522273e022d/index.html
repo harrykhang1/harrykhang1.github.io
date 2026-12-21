@@ -11,13 +11,14 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17; --red: #ff6a5a; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
+.wrap { max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
 h1 { font-size: 1.5rem; margin: 4px 0 2px; }
 .sub { color: var(--muted); margin: 0 0 20px; }
-.part { background: var(--tile); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 18px; }
+.part { background: var(--tile); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 18px; scroll-margin-top: env(safe-area-inset-top); }
 .part h2 { font-size: 1.1rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
 .part h2 small { color: var(--muted); font-weight: 400; font-size: .85rem; }
-.frame { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 78vh; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #000; }
+/* The videos have black space under the picture, so the Drive player's controls sit there and not on the captions. Fixed width keeps that space the right size on a phone. */
+.frame { position: relative; width: min(100%, 300px); aspect-ratio: 540 / 1380; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #000; }
 .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .open { display: block; text-align: center; margin-top: 10px; padding: 10px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
 .note { color: var(--muted); font-size: .85rem; }
@@ -32,13 +33,13 @@ a.back { color: var(--muted); font-size: .85rem; }
 
   <section class="part">
     <h2>Phần 1 <small>0:00 – 2:54</small></h2>
-    <div class="frame"><iframe src="https://drive.google.com/file/d/18J6MIpdUP-tmpEBUeSpVrmkLXsszvMce/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Phần 1"></iframe></div>
+    <div class="frame"><iframe src="https://drive.google.com/file/d/1zduA1I0QEE1m5DzhcbGvohyt5Mholh-t/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Phần 1"></iframe></div>
     <a class="open" href="https://drive.google.com/file/d/18J6MIpdUP-tmpEBUeSpVrmkLXsszvMce/view" target="_blank" rel="noopener noreferrer">Mở phần 1 trong Google Drive</a>
   </section>
 
   <section class="part">
     <h2>Phần 2 <small>2:54 – 5:53</small></h2>
-    <div class="frame"><iframe src="https://drive.google.com/file/d/1jaqJYWxewy043S6Vz7RHsMy_TrQjnH4B/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Phần 2"></iframe></div>
+    <div class="frame"><iframe src="https://drive.google.com/file/d/1BpXZzT6X9sGDR-bk_vb0lsAUXYqBYXVI/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Phần 2"></iframe></div>
     <a class="open" href="https://drive.google.com/file/d/1jaqJYWxewy043S6Vz7RHsMy_TrQjnH4B/view" target="_blank" rel="noopener noreferrer">Mở phần 2 trong Google Drive</a>
   </section>
 
