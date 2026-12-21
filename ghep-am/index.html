@@ -152,7 +152,7 @@ body {
 .f[data-snd]:not(.head)::after, .f[data-tts]:not(.head)::after { color: var(--gloss); top: 50%; margin-top: -6px; right: 8px; }
 .f.head::after { top: 50%; margin-top: -6px; right: 8px; opacity: .7; }
 .f[data-snd], .f[data-tts] { padding-right: 26px; }
-[data-snd]:hover, [data-tts]:hover { border-color: var(--red); }
+@media (hover: hover) { [data-snd]:hover, [data-tts]:hover { border-color: var(--red); } }
 [data-snd]:focus-visible, [data-tts]:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
 .playing { box-shadow: inset 0 0 0 2px var(--red); }
 .playing::after { opacity: 1 !important; color: var(--red) !important; }
