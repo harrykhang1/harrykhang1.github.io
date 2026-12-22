@@ -102,7 +102,7 @@ header p { margin: 0; color: var(--muted); }
 
 /* Stroke order: still frames (Thứ tự nét) and an animation (Hoạt ảnh), each behind its own closed toggle. */
 .study { display: flex; flex-direction: column; gap: 10px; }
-.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.toggles { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .tog { font: inherit; font-weight: 700; color: var(--ink); background: var(--tile); border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 16px; min-height: 46px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tog:hover { border-color: var(--ink); }
 .tog:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
@@ -110,6 +110,12 @@ header p { margin: 0; color: var(--muted); }
 .tog .chev { color: var(--muted); transition: transform .2s; }
 .tog[aria-expanded="true"] .chev { transform: rotate(180deg); color: var(--red); }
 .panel { background: var(--tile); border: 1.5px solid var(--line); border-radius: 18px; padding-top: 14px; }
+/* Animation toggle embedded inside the stroke-order panel, under the frames. */
+.an-tog { font: inherit; font-weight: 700; color: var(--ink); background: none; border: none; border-top: 1.5px solid var(--line); width: 100%; padding: 12px 14px; min-height: 46px; cursor: pointer; display: flex; align-items: center; gap: 6px; text-align: left; }
+.an-tog:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.an-tog[aria-expanded="true"] { color: var(--red); }
+.an-tog .chev { color: var(--muted); transition: transform .2s; }
+.an-tog[aria-expanded="true"] .chev { transform: rotate(180deg); color: var(--red); }
 .an-body { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 14px; }
 .an-char { width: min(150px, 40vw); aspect-ratio: 1; border: 1px solid #9cc3e6; cursor: pointer; position: relative; background: var(--tile) no-repeat center / 100% 100%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%239cc3e6' stroke-width='.6' stroke-dasharray='2.4 1.8' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100M50 0V100M0 50H100'/%3E%3C/g%3E%3C/svg%3E"); }
 .an-char.grid3 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%239cc3e6' stroke-width='.6' stroke-dasharray='2.4 1.8' fill='none'%3E%3Cpath d='M33.33 0V100M66.67 0V100M0 33.33H100M0 66.67H100'/%3E%3C/g%3E%3C/svg%3E"); }
@@ -191,12 +197,14 @@ header p { margin: 0; color: var(--muted); }
   <div class="study" id="study" hidden>
     <div class="toggles">
       <button type="button" class="tog" id="soBtn" aria-expanded="false" aria-controls="soPanel"><span data-en="Stroke order">Thứ tự nét</span><span class="chev" aria-hidden="true">▾</span></button>
-      <button type="button" class="tog" id="anBtn" aria-expanded="false" aria-controls="anPanel"><span data-en="Animation">Hoạt ảnh</span><span class="chev" aria-hidden="true">▾</span></button>
     </div>
-    <div class="panel" id="soPanel" hidden><div class="so-body" id="soBody"></div></div>
-    <div class="panel" id="anPanel" hidden>
-      <div class="an-body" id="anBody"></div>
-      <p class="an-hint" data-en="Tap a character to replay it.">Chạm vào chữ để xem lại.</p>
+    <div class="panel" id="soPanel" hidden>
+      <div class="so-body" id="soBody"></div>
+      <button type="button" class="an-tog" id="anBtn" aria-expanded="false" aria-controls="anPanel"><span data-en="Animation">Hoạt ảnh</span><span class="chev" aria-hidden="true">▾</span></button>
+      <div id="anPanel" hidden>
+        <div class="an-body" id="anBody"></div>
+        <p class="an-hint" data-en="Tap a character to replay it.">Chạm vào chữ để xem lại.</p>
+      </div>
     </div>
   </div>
 
@@ -355,7 +363,8 @@ function setPanel(btn, panel, open) {
   panel.hidden = !open;
 }
 soBtn.addEventListener('click', function () {
-  var open = soPanel.hidden; setPanel(soBtn, soPanel, open); if (open) renderStrokes();
+  var open = soPanel.hidden; setPanel(soBtn, soPanel, open);
+  if (open) renderStrokes(); else { setPanel(anBtn, anPanel, false); stopAnimation(); }
 });
 anBtn.addEventListener('click', function () {
   var open = anPanel.hidden; setPanel(anBtn, anPanel, open); if (open) renderAnimation(); else stopAnimation();
