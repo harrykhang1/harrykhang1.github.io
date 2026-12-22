@@ -34,6 +34,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5;
@@ -74,6 +75,15 @@ header p { margin: 0; color: var(--muted); }
 .back-face .han { font-size: clamp(3rem, 16vw, 5.4rem); color: var(--red); }
 .pinyin { font-size: clamp(1.5rem, 7vw, 2.2rem); font-weight: 500; letter-spacing: .02em; }
 .meaning { font-size: clamp(1.15rem, 5vw, 1.5rem); color: var(--muted); text-align: center; max-width: 22ch; text-wrap: balance; }
+/* Rule cards (like Biến điệu của 不) */
+.ftitle { font-size: clamp(1.1rem, 5vw, 1.4rem); font-weight: 700; color: var(--muted); text-align: center; }
+.rules { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.rules li { border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+.rules .say { grid-row: span 2; font-size: clamp(1.3rem, 6vw, 1.7rem); font-weight: 700; color: var(--red); min-width: 2.4ch; text-align: center; }
+.rules .when { font-weight: 700; font-size: clamp(.95rem, 4vw, 1.05rem); line-height: 1.3; }
+.rules .ex { color: var(--muted); font-size: clamp(.85rem, 3.6vw, .95rem); line-height: 1.35; }
+.back-face.is-rule { justify-content: center; padding: 44px 16px 16px; overflow-y: auto; }
+.back-face.is-rule .han { font-size: clamp(2rem, 10vw, 3rem); }
 .rule { width: 48px; height: 3px; border-radius: 2px; background: var(--red-soft); }
 
 /* Controls */
@@ -109,6 +119,7 @@ header p { margin: 0; color: var(--muted); }
     <button type="button" class="card" id="card" aria-live="polite">
       <div class="face front-face">
         <span class="corner" data-en="Characters">Hán tự</span>
+        <div class="ftitle" id="fTitle" hidden></div>
         <div class="han" id="fHan" lang="zh-Hans"></div>
         <span class="hint" data-en="Tap to flip">Chạm để lật</span>
       </div>
@@ -118,6 +129,7 @@ header p { margin: 0; color: var(--muted); }
         <div class="pinyin" id="bPinyin"></div>
         <div class="rule"></div>
         <div class="meaning" id="bMeaning"></div>
+        <ol class="rules" id="bRules" hidden></ol>
       </div>
     </button>
   </div>
@@ -143,7 +155,15 @@ var WORDS = [
   { han: '对不起', pinyin: 'duìbuqǐ',    vi: 'xin lỗi',                     en: 'sorry' },
   { han: '没关系', pinyin: 'méi guānxi', vi: 'không sao',                   en: "it's OK" },
   { han: '不客气', pinyin: 'bú kèqi',    vi: 'không có gì',                 en: "you're welcome" },
-  { han: '不',     pinyin: 'bù',         vi: 'không',                       en: 'no, not' }
+  { han: '不',     pinyin: 'bù',         vi: 'không',                       en: 'no, not' },
+
+  /* A rule card: the front shows a title over a big character, the back lists the rules. */
+  { rule: true, han: '不', title: 'Biến điệu của', titleEn: 'Tone changes of',
+    rules: [
+      { when: 'Trước thanh 1, 2, 3', whenEn: 'Before tones 1, 2, 3', say: 'bù', ex: 'bù chī · bù míngbai · bù hǎokàn' },
+      { when: 'Trước thanh 4',       whenEn: 'Before tone 4',        say: 'bú', ex: 'bú kàn · bú qù · bú shìhé' },
+      { when: 'Giữa cụm 3 âm tiết',  whenEn: 'In the middle of 3 syllables', say: 'bu', ex: 'hǎo bu hǎo · qù bu qù · xǐ bu xǐhuan' }
+    ] }
 ];
 
 /* Language switch: Vietnamese by default, English on request. Shared key across Harry's Chinese pages. */
@@ -175,10 +195,29 @@ var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById
 
 function render() {
   var w = WORDS[order[pos]];
+  var isRule = !!w.rule;
+  var fTitle = document.getElementById('fTitle'), bRules = document.getElementById('bRules');
+  var bPinyin = document.getElementById('bPinyin'), bMeaning = document.getElementById('bMeaning');
   document.getElementById('fHan').textContent = w.han;
   document.getElementById('bHan').textContent = w.han;
-  document.getElementById('bPinyin').textContent = w.pinyin;
-  document.getElementById('bMeaning').textContent = LANG === 'en' ? w.en : w.vi;
+  fTitle.hidden = !isRule; bRules.hidden = !isRule;
+  bPinyin.hidden = isRule; bMeaning.hidden = isRule;
+  document.querySelector('.rule').hidden = isRule;
+  document.querySelector('.back-face').classList.toggle('is-rule', isRule);
+  if (isRule) {
+    fTitle.textContent = LANG === 'en' ? w.titleEn : w.title;
+    bRules.innerHTML = '';
+    w.rules.forEach(function (r) {
+      var li = document.createElement('li');
+      var say = document.createElement('span'); say.className = 'say'; say.textContent = r.say;
+      var when = document.createElement('span'); when.className = 'when'; when.textContent = LANG === 'en' ? r.whenEn : r.when;
+      var ex = document.createElement('span'); ex.className = 'ex'; ex.textContent = r.ex;
+      li.appendChild(say); li.appendChild(when); li.appendChild(ex); bRules.appendChild(li);
+    });
+  } else {
+    bPinyin.textContent = w.pinyin;
+    bMeaning.textContent = LANG === 'en' ? w.en : w.vi;
+  }
   document.getElementById('count').textContent = (pos + 1) + ' / ' + WORDS.length;
   prevBtn.disabled = pos === 0;
   nextBtn.disabled = pos === WORDS.length - 1;
