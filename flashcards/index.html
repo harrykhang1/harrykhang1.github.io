@@ -100,6 +100,27 @@ header p { margin: 0; color: var(--muted); }
 .tools { display: flex; justify-content: center; gap: 10px; }
 .btn.small { font-size: .875rem; padding: 8px 14px; min-height: 40px; font-weight: 500; color: var(--muted); }
 
+/* Word list by HSK level */
+.list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.list h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; margin: 0; }
+.level { background: var(--tile); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
+.level summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; font-weight: 700; font-size: 1.05rem; }
+.level summary::-webkit-details-marker { display: none; }
+.level summary .n { font-weight: 500; color: var(--muted); font-size: .875rem; margin-left: auto; }
+.level summary .chev { color: var(--muted); transition: transform .2s; }
+.level[open] summary .chev { transform: rotate(180deg); }
+.level summary:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.words { list-style: none; margin: 0; padding: 0 8px 8px; }
+.words li + li { border-top: 1px solid var(--line); }
+.words button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: minmax(3.2em, auto) 1fr; column-gap: 14px; align-items: center; padding: 10px 10px; border-radius: 12px; }
+.words button:hover { background: var(--bg); }
+.words button:focus-visible { outline: 2px solid var(--red); }
+.words .wh { font-family: var(--font-han); font-weight: 700; font-size: 1.5rem; line-height: 1.2; grid-row: span 2; }
+.words .wp { font-weight: 500; line-height: 1.3; }
+.words .wm { color: var(--muted); font-size: .9375rem; line-height: 1.3; }
+.words li.current button { background: var(--red-soft); }
+.words li.current .wh { color: var(--red); }
+
 .langsw { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--tile); z-index: 5; }
 .langsw button { font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; cursor: pointer; }
 .langsw button[aria-pressed="true"] { background: var(--red); color: #fff; }
@@ -143,22 +164,28 @@ header p { margin: 0; color: var(--muted); }
     <button type="button" class="btn small" id="shuffle" data-en="Shuffle">Xáo thẻ</button>
     <button type="button" class="btn small" id="restart" data-en="Back to start">Về đầu</button>
   </div>
+
+  <section class="list" aria-labelledby="listTitle">
+    <h2 id="listTitle" data-en="My words">Từ đã học</h2>
+    <div id="levels"></div>
+  </section>
 </main>
 <script>
-/* Word list. To add a word, add one line: { han: '…', pinyin: '…', vi: '…', en: '…' } */
+/* Word list. To add a word, add one line: { hsk: 1, han: '…', pinyin: '…', vi: '…', en: '…' }
+   hsk is the HSK level; the list under the cards groups words by it (HSK 2 shows up as soon as one word has hsk: 2). */
 var WORDS = [
-  { han: '你好',   pinyin: 'nǐ hǎo',     vi: 'xin chào',                    en: 'hello' },
-  { han: '我',     pinyin: 'wǒ',         vi: 'tôi',                         en: 'I, me' },
-  { han: '我们',   pinyin: 'wǒmen',      vi: 'chúng tôi',                   en: 'we, us' },
-  { han: '您',     pinyin: 'nín',        vi: 'ông, bà, ngài (lịch sự)',     en: 'you (polite)' },
-  { han: '谢谢',   pinyin: 'xièxie',     vi: 'cảm ơn',                      en: 'thank you' },
-  { han: '对不起', pinyin: 'duìbuqǐ',    vi: 'xin lỗi',                     en: 'sorry' },
-  { han: '没关系', pinyin: 'méi guānxi', vi: 'không sao',                   en: "it's OK" },
-  { han: '不客气', pinyin: 'bú kèqi',    vi: 'không có gì',                 en: "you're welcome" },
-  { han: '不',     pinyin: 'bù',         vi: 'không',                       en: 'no, not' },
+  { hsk: 1, han: '你好',   pinyin: 'nǐ hǎo',     vi: 'xin chào',                    en: 'hello' },
+  { hsk: 1, han: '我',     pinyin: 'wǒ',         vi: 'tôi',                         en: 'I, me' },
+  { hsk: 1, han: '我们',   pinyin: 'wǒmen',      vi: 'chúng tôi',                   en: 'we, us' },
+  { hsk: 1, han: '您',     pinyin: 'nín',        vi: 'ông, bà, ngài (lịch sự)',     en: 'you (polite)' },
+  { hsk: 1, han: '谢谢',   pinyin: 'xièxie',     vi: 'cảm ơn',                      en: 'thank you' },
+  { hsk: 1, han: '对不起', pinyin: 'duìbuqǐ',    vi: 'xin lỗi',                     en: 'sorry' },
+  { hsk: 1, han: '没关系', pinyin: 'méi guānxi', vi: 'không sao',                   en: "it's OK" },
+  { hsk: 1, han: '不客气', pinyin: 'bú kèqi',    vi: 'không có gì',                 en: "you're welcome" },
+  { hsk: 1, han: '不',     pinyin: 'bù',         vi: 'không',                       en: 'no, not' },
 
   /* A rule card: the front shows a title over a big character, the back lists the rules. */
-  { rule: true, han: '不', title: 'Biến điệu của', titleEn: 'Tone changes of',
+  { hsk: 1, rule: true, han: '不', title: 'Biến điệu của', titleEn: 'Tone changes of',
     rules: [
       { when: 'Trước thanh 1, 2, 3', whenEn: 'Before tones 1, 2, 3', say: 'bù', ex: 'bù chī · bù míngbai · bù hǎokàn' },
       { when: 'Trước thanh 4',       whenEn: 'Before tone 4',        say: 'bú', ex: 'bú kàn · bú qù · bú shìhé' },
@@ -182,6 +209,7 @@ function applyLang() {
   Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
   document.title = LANG === 'en' ? 'Flashcards · 汉字' : 'Thẻ ghi nhớ · 汉字';
   render();
+  buildList();
 }
 Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) {
   b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
@@ -221,6 +249,52 @@ function render() {
   document.getElementById('count').textContent = (pos + 1) + ' / ' + WORDS.length;
   prevBtn.disabled = pos === 0;
   nextBtn.disabled = pos === WORDS.length - 1;
+  markCurrent();
+}
+/* Word list grouped by HSK level. Tap a word to open its card. */
+var openLevels = { 1: true };
+function buildList() {
+  var box = document.getElementById('levels');
+  var levels = [];
+  WORDS.forEach(function (w) { var l = w.hsk || 1; if (levels.indexOf(l) < 0) levels.push(l); });
+  levels.sort(function (a, b) { return a - b; });
+  box.innerHTML = '';
+  levels.forEach(function (l) {
+    var d = document.createElement('details'); d.className = 'level'; d.open = !!openLevels[l];
+    d.addEventListener('toggle', function () { openLevels[l] = d.open; });
+    var items = [];
+    WORDS.forEach(function (w, i) { if ((w.hsk || 1) === l) items.push(i); });
+    var sm = document.createElement('summary');
+    sm.innerHTML = '<span>HSK ' + l + '</span><span class="n">' + items.length + ' ' + L('thẻ', items.length === 1 ? 'card' : 'cards') + '</span><span class="chev" aria-hidden="true">▾</span>';
+    d.appendChild(sm);
+    var ul = document.createElement('ul'); ul.className = 'words';
+    items.forEach(function (i) {
+      var w = WORDS[i];
+      var li = document.createElement('li'); li.setAttribute('data-i', i);
+      var b = document.createElement('button'); b.type = 'button';
+      var h = document.createElement('span'); h.className = 'wh'; h.lang = 'zh-Hans'; h.textContent = w.han;
+      var py = document.createElement('span'); py.className = 'wp';
+      var m = document.createElement('span'); m.className = 'wm';
+      if (w.rule) { py.textContent = w.rules.map(function (r) { return r.say; }).join(' / '); m.textContent = (L(w.title, w.titleEn)) + ' ' + w.han; }
+      else { py.textContent = w.pinyin; m.textContent = L(w.vi, w.en); }
+      b.appendChild(h); b.appendChild(py); b.appendChild(m);
+      b.addEventListener('click', function () { jumpTo(i); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    d.appendChild(ul); box.appendChild(d);
+  });
+  markCurrent();
+}
+function L(vi, en) { return LANG === 'en' ? en : vi; }
+function markCurrent() {
+  var cur = order[pos];
+  Array.prototype.forEach.call(document.querySelectorAll('.words li'), function (li) { li.classList.toggle('current', +li.getAttribute('data-i') === cur); });
+}
+function jumpTo(i) {
+  var wasFlipped = card.classList.contains('flipped');
+  card.classList.remove('flipped');
+  setTimeout(function () { pos = order.indexOf(i); render(); }, wasFlipped ? 250 : 0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function flip() { card.classList.toggle('flipped'); }
 function go(step) {
