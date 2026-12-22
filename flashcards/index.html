@@ -100,6 +100,25 @@ header p { margin: 0; color: var(--muted); }
 .tools { display: flex; justify-content: center; gap: 10px; }
 .btn.small { font-size: .875rem; padding: 8px 14px; min-height: 40px; font-weight: 500; color: var(--muted); }
 
+/* Stroke order: still frames, one per stroke plus the finished character. Newest stroke in red. */
+.so { background: var(--tile); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
+.so summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; font-weight: 700; }
+.so summary::-webkit-details-marker { display: none; }
+.so summary .chev { color: var(--muted); transition: transform .2s; }
+.so[open] summary .chev { transform: rotate(180deg); }
+.so summary:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.so-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+.so-char { display: flex; flex-direction: column; gap: 6px; }
+.so-char .lbl { font-size: .8125rem; color: var(--muted); }
+.so-char .lbl b { font-family: var(--font-han); font-size: 1.1rem; color: var(--ink); margin-right: 6px; }
+.frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 4px; }
+.frames svg { width: 100%; height: auto; aspect-ratio: 1; display: block; background: var(--tile); border: 1px solid #9cc3e6; }
+.frames .guide { stroke: #9cc3e6; stroke-width: 6; stroke-dasharray: 24 18; fill: none; }
+.frames .done { fill: var(--ink); }
+.frames .new { fill: var(--red); }
+.so-msg { color: var(--muted); font-size: .875rem; }
+.credit { font-size: .72rem; color: var(--muted); opacity: .8; margin: 0; }
+
 /* Word list by HSK level */
 .list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .list h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; margin: 0; }
@@ -160,6 +179,11 @@ header p { margin: 0; color: var(--muted); }
     <div class="count" id="count">1 / 1</div>
     <button type="button" class="btn" id="next" aria-label="Thẻ sau" data-en-label="Next card">→</button>
   </div>
+  <details class="so" id="so" hidden>
+    <summary><span data-en="Stroke order">Thứ tự nét</span><span class="chev" aria-hidden="true">▾</span></summary>
+    <div class="so-body" id="soBody"></div>
+  </details>
+
   <div class="tools">
     <button type="button" class="btn small" id="shuffle" data-en="Shuffle">Xáo thẻ</button>
     <button type="button" class="btn small" id="restart" data-en="Back to start">Về đầu</button>
@@ -168,6 +192,7 @@ header p { margin: 0; color: var(--muted); }
   <section class="list" aria-labelledby="listTitle">
     <h2 id="listTitle" data-en="My words">Từ đã học</h2>
     <div id="levels"></div>
+    <p class="credit">Thứ tự nét: dữ liệu Hanzi Writer / Make Me a Hanzi (Arphic Public License).</p>
   </section>
 </main>
 <script>
@@ -250,9 +275,65 @@ function render() {
   prevBtn.disabled = pos === 0;
   nextBtn.disabled = pos === WORDS.length - 1;
   markCurrent();
+  updateStrokeSection();
+  if (so.open) renderStrokes();
 }
+/* Stroke order. Data loads from Hanzi Writer's public stroke files only when the section is opened. */
+var STROKE_URL = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/';
+var strokeCache = {};
+var so = document.getElementById('so'), soBody = document.getElementById('soBody');
+var SVGNS = 'http://www.w3.org/2000/svg';
+function loadStrokes(ch) {
+  if (!strokeCache[ch]) {
+    strokeCache[ch] = fetch(STROKE_URL + encodeURIComponent(ch) + '.json').then(function (r) {
+      if (!r.ok) throw new Error('no data'); return r.json();
+    }).catch(function (e) { delete strokeCache[ch]; throw e; });
+  }
+  return strokeCache[ch];
+}
+function frameSvg(paths, upto, finished) {
+  var svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', '0 0 1024 1024'); svg.setAttribute('aria-hidden', 'true');
+  ['M0 0 L1024 1024', 'M1024 0 L0 1024', 'M512 0 L512 1024', 'M0 512 L1024 512'].forEach(function (d) {
+    var g = document.createElementNS(SVGNS, 'path'); g.setAttribute('d', d); g.setAttribute('class', 'guide'); svg.appendChild(g);
+  });
+  var grp = document.createElementNS(SVGNS, 'g'); grp.setAttribute('transform', 'translate(0, 900) scale(1, -1)');
+  for (var i = 0; i < upto; i++) {
+    var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', paths[i]);
+    p.setAttribute('class', (!finished && i === upto - 1) ? 'new' : 'done'); grp.appendChild(p);
+  }
+  svg.appendChild(grp);
+  return svg;
+}
+function renderStrokes() {
+  var w = WORDS[order[pos]];
+  soBody.innerHTML = '';
+  var chars = Array.from(w.han);
+  chars.forEach(function (ch) {
+    var box = document.createElement('div'); box.className = 'so-char';
+    var lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.innerHTML = '<b lang="zh-Hans"></b><span></span>';
+    lbl.querySelector('b').textContent = ch; lbl.querySelector('span').textContent = L('Đang tải…', 'Loading…');
+    var frames = document.createElement('div'); frames.className = 'frames';
+    box.appendChild(lbl); box.appendChild(frames); soBody.appendChild(box);
+    loadStrokes(ch).then(function (d) {
+      if (WORDS[order[pos]] !== w) return;
+      var n = d.strokes.length;
+      lbl.querySelector('span').textContent = n + ' ' + L('nét', n === 1 ? 'stroke' : 'strokes');
+      for (var k = 1; k <= n; k++) frames.appendChild(frameSvg(d.strokes, k, false));
+      frames.appendChild(frameSvg(d.strokes, n, true));
+    }).catch(function () {
+      lbl.querySelector('span').textContent = L('Không tải được thứ tự nét. Kiểm tra mạng rồi mở lại.', "Couldn't load the stroke order. Check your connection and open it again.");
+    });
+  });
+}
+so.addEventListener('toggle', function () { if (so.open) renderStrokes(); });
+function updateStrokeSection() {
+  var w = WORDS[order[pos]];
+  so.hidden = !card.classList.contains('flipped') || !!w.rule;
+  if (so.hidden) so.open = false;
+}
+
 /* Word list grouped by HSK level. Tap a word to open its card. */
-var openLevels = { 1: true };
+var openLevels = {};
 function buildList() {
   var box = document.getElementById('levels');
   var levels = [];
@@ -296,7 +377,7 @@ function jumpTo(i) {
   setTimeout(function () { pos = order.indexOf(i); render(); }, wasFlipped ? 250 : 0);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function flip() { card.classList.toggle('flipped'); }
+function flip() { card.classList.toggle('flipped'); updateStrokeSection(); }
 function go(step) {
   var to = pos + step;
   if (to < 0 || to >= WORDS.length) return;
