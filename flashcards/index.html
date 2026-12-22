@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thẻ ghi nhớ · 汉字</title>
+<meta name="description" content="Thẻ ghi nhớ tiếng Trung: mặt trước là chữ Hán, mặt sau là chữ Hán, phiên âm và nghĩa tiếng Việt.">
+<meta property="og:title" content="Thẻ ghi nhớ · 汉字">
+<meta property="og:description" content="Thẻ ghi nhớ tiếng Trung: mặt trước là chữ Hán, mặt sau là chữ Hán, phiên âm và nghĩa tiếng Việt.">
+<meta property="og:locale" content="vi_VN">
+<meta name="claude:search" content="Chinese flashcards (thẻ ghi nhớ): one big card at a time, front shows only the Hán tự, tap to flip to the back with the Hán tự, tone-marked pinyin and a short Vietnamese meaning. Previous, next and shuffle buttons, swipe on phones. Warm paper page in the style of Harry's site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Outfit:wght@400;500;700&display=swap">
+<style>
+/* One flip card at a time. Front: Hán tự only. Back: Hán tự, phiên âm, nghĩa. Same warm paper palette as the rest of the site. */
+:root {
+  --bg: #fbf4e9;
+  --ink: #1d1a16;
+  --muted: #6b6257;
+  --line: #e6dccd;
+  --tile: #ffffff;
+  --red: #d2382b;
+  --red-soft: #fde3df;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-han: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Noto Sans SC", "PingFang SC", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17;
+    --red: #ff6a5a; --red-soft: #3a1c18; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px max(28px, env(safe-area-inset-bottom, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 560px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.back { color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 500; }
+.back:hover { color: var(--ink); }
+header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.05; margin: 6px 0 4px; }
+header p { margin: 0; color: var(--muted); }
+
+/* The card */
+.stage { perspective: 1400px; flex: 1; display: flex; align-items: center; min-height: 320px; }
+.card {
+  position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 62vh; margin: 0 auto;
+  border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  touch-action: pan-y;
+}
+@media (min-width: 560px) { .card { aspect-ratio: 4 / 3.4; } }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+.card.flipped { transform: rotateY(180deg); }
+.card:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; border-radius: 26px; }
+.face {
+  position: absolute; inset: 0; border-radius: 26px; border: 1.5px solid var(--line); background: var(--tile);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 10px 30px rgba(60, 40, 20, .08);
+}
+.back-face { transform: rotateY(180deg); }
+.face .corner { position: absolute; top: 16px; left: 20px; font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.face .hint { position: absolute; bottom: 16px; font-size: .8125rem; color: var(--muted); }
+.han { font-family: var(--font-han); font-weight: 700; line-height: 1.1; color: var(--ink); text-align: center; }
+.front-face .han { font-size: clamp(4rem, 26vw, 8.5rem); }
+.back-face .han { font-size: clamp(3rem, 16vw, 5.4rem); color: var(--red); }
+.pinyin { font-size: clamp(1.5rem, 7vw, 2.2rem); font-weight: 500; letter-spacing: .02em; }
+.meaning { font-size: clamp(1.15rem, 5vw, 1.5rem); color: var(--muted); text-align: center; max-width: 22ch; text-wrap: balance; }
+.rule { width: 48px; height: 3px; border-radius: 2px; background: var(--red-soft); }
+
+/* Controls */
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.btn {
+  font: inherit; font-weight: 700; font-size: 1rem; border: 1.5px solid var(--line); background: var(--tile); color: var(--ink);
+  border-radius: 999px; padding: 12px 18px; min-width: 52px; min-height: 48px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn:hover { border-color: var(--ink); }
+.btn:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.btn:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+.count { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.tools { display: flex; justify-content: center; gap: 10px; }
+.btn.small { font-size: .875rem; padding: 8px 14px; min-height: 40px; font-weight: 500; color: var(--muted); }
+
+.langsw { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--tile); z-index: 5; }
+.langsw button { font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; cursor: pointer; }
+.langsw button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.langsw button:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+</style>
+</head>
+<body>
+<div class="langsw" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="vi" aria-pressed="true">VI</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+<main class="wrap">
+  <a class="back" href="../" data-en="← Harry's creations">← Các sản phẩm của Harry</a>
+  <header>
+    <h1 data-en="Flashcards">Thẻ ghi nhớ</h1>
+    <p data-en="Tap the card to flip it. Swipe or use the arrows for the next word.">Chạm vào thẻ để lật. Vuốt hoặc bấm mũi tên để sang từ khác.</p>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="card" id="card" aria-live="polite">
+      <div class="face front-face">
+        <span class="corner" data-en="Characters">Hán tự</span>
+        <div class="han" id="fHan" lang="zh-Hans"></div>
+        <span class="hint" data-en="Tap to flip">Chạm để lật</span>
+      </div>
+      <div class="face back-face">
+        <span class="corner" data-en="Answer">Đáp án</span>
+        <div class="han" id="bHan" lang="zh-Hans"></div>
+        <div class="pinyin" id="bPinyin"></div>
+        <div class="rule"></div>
+        <div class="meaning" id="bMeaning"></div>
+      </div>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="btn" id="prev" aria-label="Thẻ trước" data-en-label="Previous card">←</button>
+    <div class="count" id="count">1 / 1</div>
+    <button type="button" class="btn" id="next" aria-label="Thẻ sau" data-en-label="Next card">→</button>
+  </div>
+  <div class="tools">
+    <button type="button" class="btn small" id="shuffle" data-en="Shuffle">Xáo thẻ</button>
+    <button type="button" class="btn small" id="restart" data-en="Back to start">Về đầu</button>
+  </div>
+</main>
+<script>
+/* Word list. To add a word, add one line: { han: '…', pinyin: '…', vi: '…', en: '…' } */
+var WORDS = [
+  { han: '你好',   pinyin: 'nǐ hǎo',     vi: 'xin chào',                    en: 'hello' },
+  { han: '我',     pinyin: 'wǒ',         vi: 'tôi',                         en: 'I, me' },
+  { han: '我们',   pinyin: 'wǒmen',      vi: 'chúng tôi',                   en: 'we, us' },
+  { han: '您',     pinyin: 'nín',        vi: 'ông, bà, ngài (lịch sự)',     en: 'you (polite)' },
+  { han: '谢谢',   pinyin: 'xièxie',     vi: 'cảm ơn',                      en: 'thank you' },
+  { han: '对不起', pinyin: 'duìbuqǐ',    vi: 'xin lỗi',                     en: 'sorry' },
+  { han: '没关系', pinyin: 'méi guānxi', vi: 'không sao',                   en: "it's OK" },
+  { han: '不客气', pinyin: 'bú kèqi',    vi: 'không có gì',                 en: "you're welcome" }
+];
+
+/* Language switch: Vietnamese by default, English on request. Shared key across Harry's Chinese pages. */
+var LANG = 'vi';
+try { LANG = localStorage.getItem('harry-lang') === 'en' ? 'en' : 'vi'; } catch (e) {}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en]'), function (el) {
+    if (!el.hasAttribute('data-vi')) el.setAttribute('data-vi', el.innerHTML);
+    el.innerHTML = LANG === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-vi');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-en-label]'), function (el) {
+    if (!el.hasAttribute('data-vi-label')) el.setAttribute('data-vi-label', el.getAttribute('aria-label') || '');
+    el.setAttribute('aria-label', LANG === 'en' ? el.getAttribute('data-en-label') : el.getAttribute('data-vi-label'));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
+  document.title = LANG === 'en' ? 'Flashcards · 汉字' : 'Thẻ ghi nhớ · 汉字';
+  render();
+}
+Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) {
+  b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
+});
+
+/* Cards */
+var order = WORDS.map(function (_, i) { return i; });
+var pos = 0;
+var card = document.getElementById('card');
+var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+
+function render() {
+  var w = WORDS[order[pos]];
+  document.getElementById('fHan').textContent = w.han;
+  document.getElementById('bHan').textContent = w.han;
+  document.getElementById('bPinyin').textContent = w.pinyin;
+  document.getElementById('bMeaning').textContent = LANG === 'en' ? w.en : w.vi;
+  document.getElementById('count').textContent = (pos + 1) + ' / ' + WORDS.length;
+  prevBtn.disabled = pos === 0;
+  nextBtn.disabled = pos === WORDS.length - 1;
+}
+function flip() { card.classList.toggle('flipped'); }
+function go(step) {
+  var to = pos + step;
+  if (to < 0 || to >= WORDS.length) return;
+  var wasFlipped = card.classList.contains('flipped');
+  card.classList.remove('flipped');
+  /* Wait for the card to turn back before showing the next word, so the answer is never seen early. */
+  setTimeout(function () { pos = to; render(); }, wasFlipped ? 250 : 0);
+}
+function shuffle() {
+  for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+  card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 250);
+}
+
+var swiped = false;
+card.addEventListener('click', function () { if (swiped) { swiped = false; return; } flip(); });
+prevBtn.addEventListener('click', function () { go(-1); });
+nextBtn.addEventListener('click', function () { go(1); });
+document.getElementById('shuffle').addEventListener('click', shuffle);
+document.getElementById('restart').addEventListener('click', function () {
+  order = WORDS.map(function (_, i) { return i; }); card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 250);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight') go(1);
+  else if (e.key === 'ArrowLeft') go(-1);
+  else if ((e.key === ' ' || e.key === 'Enter') && document.activeElement !== card && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); flip(); }
+});
+
+/* Swipe left or right on phones */
+var x0 = null, y0 = null;
+card.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+card.addEventListener('touchend', function (e) {
+  if (x0 === null) return;
+  var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  x0 = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = true; go(dx < 0 ? 1 : -1); setTimeout(function () { swiped = false; }, 400); }
+}, { passive: true });
+
+applyLang();
+</script>
+</body>
+</html>
