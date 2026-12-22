@@ -100,13 +100,21 @@ header p { margin: 0; color: var(--muted); }
 .tools { display: flex; justify-content: center; gap: 10px; }
 .btn.small { font-size: .875rem; padding: 8px 14px; min-height: 40px; font-weight: 500; color: var(--muted); }
 
-/* Stroke order: still frames, one per stroke plus the finished character. Newest stroke in red. */
-.so { background: var(--tile); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
-.so summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; font-weight: 700; }
-.so summary::-webkit-details-marker { display: none; }
-.so summary .chev { color: var(--muted); transition: transform .2s; }
-.so[open] summary .chev { transform: rotate(180deg); }
-.so summary:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+/* Stroke order: still frames (Thứ tự nét) and an animation (Hoạt ảnh), each behind its own closed toggle. */
+.study { display: flex; flex-direction: column; gap: 10px; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tog { font: inherit; font-weight: 700; color: var(--ink); background: var(--tile); border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 16px; min-height: 46px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tog:hover { border-color: var(--ink); }
+.tog:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.tog[aria-expanded="true"] { border-color: var(--red); color: var(--red); }
+.tog .chev { color: var(--muted); transition: transform .2s; }
+.tog[aria-expanded="true"] .chev { transform: rotate(180deg); color: var(--red); }
+.panel { background: var(--tile); border: 1.5px solid var(--line); border-radius: 18px; padding-top: 14px; }
+.an-body { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 14px; }
+.an-char { width: min(150px, 40vw); aspect-ratio: 1; border: 1px solid #9cc3e6; cursor: pointer; position: relative; background: var(--tile) no-repeat center / 100% 100%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%239cc3e6' stroke-width='.6' stroke-dasharray='2.4 1.8' fill='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100M50 0V100M0 50H100'/%3E%3C/g%3E%3C/svg%3E"); }
+.an-char:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.an-char svg { display: block; }
+.an-hint { margin: 8px 14px 12px; text-align: center; color: var(--muted); font-size: .8125rem; }
 .so-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 14px; }
 .so-char { display: flex; flex-direction: column; gap: 6px; }
 .so-char .lbl { font-size: .8125rem; color: var(--muted); }
@@ -179,10 +187,17 @@ header p { margin: 0; color: var(--muted); }
     <div class="count" id="count">1 / 1</div>
     <button type="button" class="btn" id="next" aria-label="Thẻ sau" data-en-label="Next card">→</button>
   </div>
-  <details class="so" id="so" hidden>
-    <summary><span data-en="Stroke order">Thứ tự nét</span><span class="chev" aria-hidden="true">▾</span></summary>
-    <div class="so-body" id="soBody"></div>
-  </details>
+  <div class="study" id="study" hidden>
+    <div class="toggles">
+      <button type="button" class="tog" id="soBtn" aria-expanded="false" aria-controls="soPanel"><span data-en="Stroke order">Thứ tự nét</span><span class="chev" aria-hidden="true">▾</span></button>
+      <button type="button" class="tog" id="anBtn" aria-expanded="false" aria-controls="anPanel"><span data-en="Animation">Hoạt ảnh</span><span class="chev" aria-hidden="true">▾</span></button>
+    </div>
+    <div class="panel" id="soPanel" hidden><div class="so-body" id="soBody"></div></div>
+    <div class="panel" id="anPanel" hidden>
+      <div class="an-body" id="anBody"></div>
+      <p class="an-hint" data-en="Tap a character to replay it.">Chạm vào chữ để xem lại.</p>
+    </div>
+  </div>
 
   <div class="tools">
     <button type="button" class="btn small" id="shuffle" data-en="Shuffle">Xáo thẻ</button>
@@ -192,7 +207,7 @@ header p { margin: 0; color: var(--muted); }
   <section class="list" aria-labelledby="listTitle">
     <h2 id="listTitle" data-en="My words">Từ đã học</h2>
     <div id="levels"></div>
-    <p class="credit">Thứ tự nét: dữ liệu Hanzi Writer / Make Me a Hanzi (Arphic Public License).</p>
+    <p class="credit">Thứ tự nét và hoạt ảnh: Hanzi Writer (MIT), dữ liệu Make Me a Hanzi (Arphic Public License).</p>
   </section>
 </main>
 <script>
@@ -276,12 +291,15 @@ function render() {
   nextBtn.disabled = pos === WORDS.length - 1;
   markCurrent();
   updateStrokeSection();
-  if (so.open) renderStrokes();
+  if (!soPanel.hidden) renderStrokes();
+  if (!anPanel.hidden) renderAnimation();
 }
 /* Stroke order. Data loads from Hanzi Writer's public stroke files only when the section is opened. */
 var STROKE_URL = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/';
 var strokeCache = {};
-var so = document.getElementById('so'), soBody = document.getElementById('soBody');
+var study = document.getElementById('study'), soBody = document.getElementById('soBody');
+var soBtn = document.getElementById('soBtn'), anBtn = document.getElementById('anBtn');
+var soPanel = document.getElementById('soPanel'), anPanel = document.getElementById('anPanel');
 var SVGNS = 'http://www.w3.org/2000/svg';
 function loadStrokes(ch) {
   if (!strokeCache[ch]) {
@@ -325,11 +343,75 @@ function renderStrokes() {
     });
   });
 }
-so.addEventListener('toggle', function () { if (so.open) renderStrokes(); });
+function setPanel(btn, panel, open) {
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel.hidden = !open;
+}
+soBtn.addEventListener('click', function () {
+  var open = soPanel.hidden; setPanel(soBtn, soPanel, open); if (open) renderStrokes();
+});
+anBtn.addEventListener('click', function () {
+  var open = anPanel.hidden; setPanel(anBtn, anPanel, open); if (open) renderAnimation(); else stopAnimation();
+});
+
+/* Animation: Hanzi Writer (MIT licence), loaded only the first time Hoạt ảnh is opened. Loops like a GIF. */
+var HW_URL = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.7/dist/hanzi-writer.min.js';
+var hwLoading = null, writers = [], anToken = 0;
+function loadHanziWriter() {
+  if (window.HanziWriter) return Promise.resolve();
+  if (!hwLoading) {
+    hwLoading = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = HW_URL; sc.onload = res;
+      sc.onerror = function () { hwLoading = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return hwLoading;
+}
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function stopAnimation() {
+  anToken++;
+  writers.forEach(function (wr) { try { wr.pauseAnimation(); } catch (e) {} });
+  writers = [];
+}
+function renderAnimation() {
+  stopAnimation();
+  var my = anToken;
+  var anBody = document.getElementById('anBody');
+  anBody.innerHTML = '';
+  var w = WORDS[order[pos]];
+  var chars = Array.from(w.han);
+  var boxes = chars.map(function (ch) {
+    var d = document.createElement('div'); d.className = 'an-char'; d.tabIndex = 0;
+    d.setAttribute('role', 'button'); d.setAttribute('aria-label', ch);
+    anBody.appendChild(d); return d;
+  });
+  loadHanziWriter().then(function () {
+    if (my !== anToken) return;
+    var ink = cssVar('--ink') || '#1d1a16', red = cssVar('--red') || '#d2382b', line = cssVar('--line') || '#e6dccd';
+    boxes.forEach(function (box, i) {
+      var size = Math.round(box.getBoundingClientRect().width) || 140;
+      var wr = HanziWriter.create(box, chars[i], {
+        width: size, height: size, padding: Math.round(size * 0.06),
+        showOutline: true, outlineColor: line, strokeColor: ink, highlightColor: red, drawingColor: red,
+        strokeAnimationSpeed: 1, delayBetweenStrokes: 300, delayBetweenLoops: 1500,
+        showCharacter: false,
+        onLoadCharDataError: function () { box.textContent = L('Không tải được', "Couldn't load"); }
+      });
+      writers.push(wr);
+      wr.loopCharacterAnimation();
+      function replay() { if (my !== anToken) return; wr.pauseAnimation(); wr.hideCharacter(); wr.loopCharacterAnimation(); }
+      box.addEventListener('click', replay);
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); replay(); } });
+    });
+  }).catch(function () {
+    anBody.textContent = L('Không tải được hoạt ảnh. Kiểm tra mạng rồi mở lại.', "Couldn't load the animation. Check your connection and open it again.");
+  });
+}
 function updateStrokeSection() {
   var w = WORDS[order[pos]];
-  so.hidden = !card.classList.contains('flipped') || !!w.rule;
-  if (so.hidden) so.open = false;
+  study.hidden = !card.classList.contains('flipped') || !!w.rule;
+  if (study.hidden) { setPanel(soBtn, soPanel, false); setPanel(anBtn, anPanel, false); stopAnimation(); }
 }
 
 /* Word list grouped by HSK level. Tap a word to open its card. */
