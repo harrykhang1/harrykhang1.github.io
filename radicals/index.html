@@ -16,7 +16,7 @@
 /* Same system as Números en español: one narrow column, a tab bar, a big stage, plain controls. Red accent for Chinese. */
 :root {
   --bg: #1a1514; --panel: #241c1a; --line: #3a2e2b; --fg: #f1e9e6; --muted: #a8968f;
-  --accent: #ff7a66; --accent-ink: #2a0e09; --good: #7fd1a0; --bad: #f0a05a;
+  --accent: #ff7a66; --accent-ink: #2a0e09; --good: #7fd1a0; --bad: #f0a05a; --seen-bg: #183526; --seen-line: #3f8a5f;
   --font-body: "Karla", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -25,12 +25,12 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #f6efec; --panel: #ffffff; --line: #e3d3cd; --fg: #1f1513; --muted: #6e5c56;
-    --accent: #c8321f; --accent-ink: #ffffff; --good: #1d7a45; --bad: #a85a00; color-scheme: light;
+    --accent: #c8321f; --accent-ink: #ffffff; --good: #1d7a45; --bad: #a85a00; --seen-bg: #dcf1e3; --seen-line: #7cc49a; color-scheme: light;
   }
 }
 :root[data-theme="light"] {
   --bg: #f6efec; --panel: #ffffff; --line: #e3d3cd; --fg: #1f1513; --muted: #6e5c56;
-  --accent: #c8321f; --accent-ink: #ffffff; --good: #1d7a45; --bad: #a85a00; color-scheme: light;
+  --accent: #c8321f; --accent-ink: #ffffff; --good: #1d7a45; --bad: #a85a00; --seen-bg: #dcf1e3; --seen-line: #7cc49a; color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { font-size: 16px; }
@@ -93,6 +93,12 @@ button { cursor: pointer; }
 .chip { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 0; }
 .chip:hover { border-color: var(--accent); }
 .chip.known { border-color: var(--good); }
+/* A radical that appears in a word on the flashcard page (Thẻ ghi nhớ) turns green. */
+.chip.seen { background: var(--seen-bg); border-color: var(--seen-line); }
+.chip.seen .d { color: var(--good); }
+.seenbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .95rem; }
+.seenbar .sw { width: 18px; height: 18px; border-radius: 5px; background: var(--seen-bg); border: 1px solid var(--seen-line); flex: none; }
+.seenbar b { font-variant-numeric: tabular-nums; }
 .chip .d { grid-row: span 2; font-family: var(--font-zh); font-weight: 700; font-size: 1.9rem; line-height: 1; }
 .chip .p { font-weight: 700; font-size: .9rem; }
 .chip .p small { color: var(--muted); font-weight: 400; }
@@ -165,7 +171,9 @@ header { padding-right: 96px; }
       <div class="row"><button class="btn primary" id="dHear" data-en="▶ Hear">▶ Nghe</button><button class="btn" id="dKnow"></button></div>
     </div>
     <div class="field"><input id="find" type="search" placeholder="Tìm: nước, Thủy, shui, 85" data-en-ph="Find: water, shui, Thủy, 85" autocomplete="off" aria-label="Tìm bộ thủ"></div>
+    <div class="seenbar" id="seenBar" hidden><span class="sw" aria-hidden="true"></span><span id="seenText"></span></div>
     <div id="groups" class="wrap" style="gap:20px"></div>
+    <p class="note" style="margin:0;font-size:.8rem" data-en="Character parts: open cjk-decomp data (Gavin Grover).">Tách chữ thành bộ: dữ liệu mở cjk-decomp (Gavin Grover).</p>
   </section>
 
   <div class="row" id="rangeRow" hidden>
@@ -782,6 +790,7 @@ function factsHTML(r) {
   if (r.v.length) bits.push(L('Dạng khác', 'Other forms') + ' <b class="zh">' + esc(r.v.join(' ')) + '</b>');
   if (r.ex) bits.push(L('Ví dụ', 'Seen in') + ' <b class="zh">' + esc(r.ex) + '</b>');
   h += '<div class="sub">' + bits.join(' · ') + '</div>';
+  if (seenBy[r.n]) h += '<div class="sub" style="color:var(--good)">' + L('Có trong thẻ ghi nhớ của bạn: ', 'In your flashcards: ') + '<b class="zh">' + esc(seenBy[r.n].join(' ')) + '</b></div>';
   return h;
 }
 
@@ -895,6 +904,40 @@ document.addEventListener('keydown', function (e) {
   else if (flipped && (e.key === '2' || e.key === 'Enter')) { e.preventDefault(); $('rGot').click(); }
 });
 
+/* ---------- radicals seen in the flashcard deck ----------
+   Reads the words on the flashcard page (plus words added or deleted there on this phone),
+   splits every character into its parts with open decomposition data (cjk-decomp), and marks
+   each of the 214 radicals that appears in any character, in any of its forms (氵 = 水, 亻 = 人, 讠 = 言). */
+var seenBy = {};
+var radMap = null;
+function loadSeen() {
+  var mapP = radMap ? Promise.resolve(radMap) : fetch('char-radicals.txt').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    radMap = {}; t.split('\n').forEach(function (l) { var i = l.indexOf(':'); if (i > 0) radMap[l.slice(0, i)] = l.slice(i + 1).split(',').map(Number); });
+    return radMap;
+  });
+  var deckP = fetch('../flashcards/index.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    var st = { added: [], hidden: [] };
+    try { var raw = JSON.parse(localStorage.getItem('harry-flashcards-v1') || 'null'); if (raw && raw.added && raw.hidden) st = raw; } catch (e) {}
+    var words = [], re = /\{ hsk: \d+, (rule: true, )?han: '([^']+)'/g, m;
+    while ((m = re.exec(t))) { var id = 'b:' + (m[1] ? 'rule:' : '') + m[2]; if (st.hidden.indexOf(id) < 0) words.push(m[2]); }
+    st.added.forEach(function (w) { if (w && w.han) words.push(w.han); });
+    return words;
+  });
+  return Promise.all([mapP, deckP]).then(function (res) {
+    var map = res[0], words = res[1], by = {};
+    words.forEach(function (w) { Array.from(w).forEach(function (c) {
+      (map[c] || []).forEach(function (n) { by[n] = by[n] || []; if (by[n].indexOf(c) < 0) by[n].push(c); });
+    }); });
+    seenBy = by;
+    var n = Object.keys(by).length;
+    $('seenBar').hidden = false;
+    $('seenText').innerHTML = L('Màu xanh: bộ có trong chữ Hán ở trang thẻ ghi nhớ. Đã gặp <b>' + n + '/214</b> bộ.', 'Green: radicals found in the characters on your flashcard page. Seen <b>' + n + '/214</b>.');
+    if (curTab === 'ref') { drawTable(); drawDetail(); }
+  }).catch(function () {});
+}
+window.addEventListener('pageshow', loadSeen);
+window.addEventListener('storage', function (e) { if (e.key === 'harry-flashcards-v1') loadSeen(); });
+
 /* ---------- radicals table ---------- */
 var sel = R[84];
 function drawDetail() {
@@ -921,7 +964,7 @@ function drawTable() {
     g.innerHTML = '<h3>' + s + ' ' + L('nét', s === 1 ? 'stroke' : 'strokes') + '</h3><div class="chips"></div>';
     var box = g.querySelector('.chips');
     by[s].forEach(function (r) {
-      var b = document.createElement('button'); b.className = 'chip' + (known[r.n] ? ' known' : '');
+      var b = document.createElement('button'); b.className = 'chip' + (known[r.n] ? ' known' : '') + (seenBy[r.n] ? ' seen' : '');
       b.innerHTML = '<span class="d">' + esc(r.c) + '</span><span class="p">' + esc(L(r.hv, r.py)) + '</span><span class="e">' + esc(L(r.vi, r.en)) + '</span>';
       b.addEventListener('click', function () { sel = r; drawDetail(); say(r); window.scrollTo({ top: $('p-ref').offsetTop - 12, behavior: 'smooth' }); });
       box.appendChild(b);
@@ -933,6 +976,7 @@ function drawTable() {
 $('find').addEventListener('input', drawTable);
 
 onLangChange.push(function () {
+  if (radMap) loadSeen();
   drawStrokes(); drawRules(); drawDetail(); drawProgress(); drawVerdict();
   if (curTab === 'ref') drawTable();
   if (curTab === 'read') drawCard();
