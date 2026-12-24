@@ -405,7 +405,7 @@ header p { margin: 0; color: var(--muted); }
         <p class="st-note" id="syncRow" hidden><span id="syncText"></span> <button type="button" class="linkbtn" id="syncBtn"></button></p>
       </div>
     </details>
-    <p class="credit">Thứ tự nét và hoạt ảnh: Hanzi Writer (MIT), dữ liệu Make Me a Hanzi (Arphic Public License). Từ điển tra từ: CC-CEDICT (CC BY-SA 4.0).</p>
+    <p class="credit">Thứ tự nét và hoạt ảnh: Hanzi Writer (MIT), dữ liệu Make Me a Hanzi (Arphic Public License). Từ điển tra từ: CC-CEDICT (CC BY-SA 4.0). Giọng đọc: <a href="https://github.com/hugolpz/audio-cmn/">Audio-CMN</a> (2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, theo giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Các từ 你好, 不客气, 中国, 越南, 李月, 韩国, 英国, 日本, 加拿大, 法国 được ghép từ âm tiết trong bộ này (đã cắt khoảng lặng); bản ghép cũng chia sẻ theo CC BY-SA 4.0. Từ bạn tự thêm dùng giọng đọc của máy.</p>
   </section>
 </main>
 
@@ -879,8 +879,26 @@ function zhVoice() {
   return vs.filter(function (v) { return /^zh[-_]CN/i.test(v.lang); })[0] || vs.filter(function (v) { return /^zh/i.test(v.lang); })[0] || null;
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
+/* Human recordings from Audio-CMN (CC BY-SA 4.0), one file per word in audio/. Words with no recording,
+   such as ones you add yourself, use the browser's voice. */
+var AUDIO = "不|不客气|中国|人|什么|你好|再见|军人|农民|加拿大|医生|叫|名字|吗|商人|学生|对不起|工人|您|我|我们|日本|是|李月|没关系|法国|美国|老师|职员|英国|谢谢|越南|这|那|韩国".split('|');
+var player = null;
 function speakCurrent() {
-  var w = WORDS[order[pos]]; if (!w || !('speechSynthesis' in window)) { toast(L('Trình duyệt này không đọc được tiếng Trung', "This browser can't read Chinese aloud")); return; }
+  var w = WORDS[order[pos]]; if (!w) return;
+  if (AUDIO.indexOf(w.han) >= 0) {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (player) { player.pause(); }
+    player = new Audio('audio/' + encodeURIComponent(w.han) + '.mp3');
+    listenBtn.classList.add('playing');
+    player.onended = function () { listenBtn.classList.remove('playing'); };
+    player.onerror = function () { listenBtn.classList.remove('playing'); speakTTS(w); };
+    var pr = player.play(); if (pr && pr.catch) pr.catch(function () { listenBtn.classList.remove('playing'); speakTTS(w); });
+    return;
+  }
+  speakTTS(w);
+}
+function speakTTS(w) {
+  if (!('speechSynthesis' in window)) { toast(L('Trình duyệt này không đọc được tiếng Trung', "This browser can't read Chinese aloud")); return; }
   speechSynthesis.cancel();
   var u = new SpeechSynthesisUtterance(w.han); u.lang = 'zh-CN'; u.rate = 0.8;
   var v = zhVoice(); if (v) u.voice = v;
