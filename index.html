@@ -73,7 +73,6 @@ h1 .dot { color: var(--red); }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .section-head h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin: 0; }
-.section-head span { color: var(--muted); font-size: .875rem; }
 
 .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
@@ -98,6 +97,8 @@ h1 .dot { color: var(--red); }
 .go span { display: inline-block; }
 .tile:hover .go span { transform: translateX(3px); }
 @media (prefers-reduced-motion: no-preference) { .go span, .tile { transition: transform .15s, border-color .15s; } }
+
+.photo img { display: block; width: 100%; height: auto; border-radius: 22px; background: var(--line); }
 
 footer { color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); padding-top: 18px; }
 .fine { margin-top: 28px; font-size: .72rem; opacity: .7; }
@@ -133,7 +134,7 @@ footer { color: var(--muted); font-size: .875rem; border-top: 1px solid var(--li
   </section>
 
   <section aria-labelledby="made">
-    <div class="section-head"><h2 id="made">Creations</h2><span>Free to use, no sign-up</span></div>
+    <div class="section-head"><h2 id="made">Creations</h2></div>
     <div class="grid" style="margin-top:18px">
       <a class="tile" href="flashcards/">
         <div class="art zh" aria-hidden="true">
@@ -275,6 +276,11 @@ footer { color: var(--muted); font-size: .875rem; border-top: 1px solid var(--li
       </a>
     </div>
   </section>
+
+  <picture class="photo">
+    <source media="(min-width: 640px)" srcset="film/lanterns-wide.jpg" width="2000" height="833">
+    <img src="film/lanterns-phone.jpg" width="1000" height="750" loading="lazy" decoding="async" alt="Colorful silk lanterns hanging in a shop, shot on film">
+  </picture>
 
   <footer>More coming soon.
     <div class="fine"><button type="button" id="terms">Terms &amp; conditions</button></div>
