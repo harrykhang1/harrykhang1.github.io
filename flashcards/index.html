@@ -1251,7 +1251,7 @@ function showDone() {
   doneBox.hidden = false; card.hidden = true; gradeBox.hidden = true;
   document.getElementById('doneTitle').textContent = left ? L('Hết lượt ôn', 'End of the queue') : L('Xong phần ôn hôm nay', "Today's review is done");
   document.getElementById('doneText').textContent = left
-    ? L(left + ' thẻ bạn bỏ qua vẫn đến hạn. Ôn lại hoặc chuyển sang ôn tự do.', left + " skipped cards are still due. Go through them or switch to free review.")
+    ? L('Bạn đã bỏ qua ' + left + ' thẻ chưa trả lời Nhớ / Quên. Ôn lại hoặc chuyển sang ôn tự do.', 'You skipped ' + left + ' cards without answering. Go through them or switch to free review.')
     : L('Không còn thẻ đến hạn. Ôn tự do không thay đổi lịch ôn.', 'Nothing else is due. Free review leaves the schedule alone.');
   var again = document.getElementById('doneAgain');
   again.hidden = !left; again.textContent = L('Ôn lại ' + left + ' thẻ', 'Review ' + left + ' cards');
@@ -1275,7 +1275,7 @@ function drawSrsBar() {
     html = '<span class="mode">' + L('Ôn theo lịch', 'Scheduled') + '</span> ' + L('Hôm nay: ', 'Today: ') + '<b>' + c.due + '</b> ' + L('thẻ đến hạn', 'due') + ' · <b>' + c.fresh + '</b> ' + L('thẻ mới', 'new');
   } else {
     html = '<span class="mode">' + L('Ôn tự do', 'Free review') + '</span> ' + (c.due + c.fresh
-      ? '<b>' + (c.due + c.fresh) + '</b> ' + L('thẻ đến hạn', 'cards due') + ' · <button type="button" class="linkbtn" id="toStudy">' + L('Ôn theo lịch', 'Back to schedule') + '</button>'
+      ? '<b>' + c.due + '</b> ' + L('thẻ đến hạn', 'due') + ' · <b>' + c.fresh + '</b> ' + L('thẻ mới', 'new') + ' · <button type="button" class="linkbtn" id="toStudy">' + L('Ôn theo lịch', 'Back to schedule') + '</button>'
       : L('không còn thẻ đến hạn', 'nothing due'));
   }
   srsBar.innerHTML = html;
