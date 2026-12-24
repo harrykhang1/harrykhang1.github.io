@@ -96,7 +96,8 @@ button { cursor: pointer; }
 /* A radical that appears in a word on the flashcard page (Thẻ ghi nhớ) turns green. */
 .chip.seen { background: var(--seen-bg); border-color: var(--seen-line); }
 .chip.seen .d { color: var(--good); }
-.seenbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .95rem; }
+.seenbar { display: flex; align-items: flex-start; gap: 10px; font-size: .95rem; }
+.seenbar > span:last-child { flex: 1; min-width: 0; }
 .seenbar .sw { width: 18px; height: 18px; border-radius: 5px; background: var(--seen-bg); border: 1px solid var(--seen-line); flex: none; }
 .seenbar b { font-variant-numeric: tabular-nums; }
 .chip .d { grid-row: span 2; font-family: var(--font-zh); font-weight: 700; font-size: 1.9rem; line-height: 1; }
@@ -932,7 +933,7 @@ function loadSeen() {
     var n = Object.keys(by).length;
     $('seenBar').hidden = false;
     $('seenText').innerHTML = L('Màu xanh: bộ có trong chữ Hán ở trang thẻ ghi nhớ. Đã gặp <b>' + n + '/214</b> bộ.', 'Green: radicals found in the characters on your flashcard page. Seen <b>' + n + '/214</b>.');
-    if (curTab === 'ref') { drawTable(); drawDetail(); }
+    drawDetail(); if (curTab === 'ref') drawTable();
   }).catch(function () {});
 }
 window.addEventListener('pageshow', loadSeen);
