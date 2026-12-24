@@ -254,7 +254,7 @@ header p { margin: 0; color: var(--muted); }
 .heat-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
 .heat { display: grid; grid-template-columns: 26px repeat(53, 11px); grid-template-rows: 14px repeat(7, 11px); gap: 3px; width: max-content; font-size: .6875rem; color: var(--muted); }
 .heat .m { grid-row: 1; white-space: nowrap; }
-.heat .d { grid-column: 1; line-height: 11px; }
+.heat .d { grid-column: 1; line-height: 11px; position: sticky; left: 0; background: var(--tile); z-index: 1; }
 .heat .c { width: 11px; height: 11px; border-radius: 2px; background: var(--line); }
 .heat .c.l1 { background: color-mix(in srgb, var(--ink) 30%, var(--line)); }
 .heat .c.l2 { background: color-mix(in srgb, var(--ink) 55%, var(--line)); }
@@ -376,7 +376,7 @@ header p { margin: 0; color: var(--muted); }
         <div class="bar-axis"><span id="stAx0"></span><span id="stAx1"></span></div>
         <h3 data-en="Review activity">Hoạt động ôn tập</h3>
         <div class="st-row"><select id="stYear" aria-label="Năm"></select><span class="muted" id="stYearText"></span></div>
-        <div class="heat-wrap" id="heatWrap"><div class="heat" id="heat"></div></div>
+        <div class="heat-wrap" id="heatWrap"><div class="heat" id="heat" aria-hidden="true"></div></div>
         <div class="legend"><span data-en="Less">Ít</span><span class="c" style="background:var(--line)"></span><span class="c l1"></span><span class="c l2"></span><span class="c l3"></span><span class="c l4" style="background:var(--ink)"></span><span data-en="More">Nhiều</span></div>
         <p class="st-note" data-en="One review = turning a card to its answer, by tap or in hands-off mode. Time counts while you're using the page. Saved in this browser only.">Một lượt ôn = lật thẻ ra mặt đáp án, bằng tay hoặc ở chế độ Tự chạy. Thời gian tính khi bạn đang dùng trang. Chỉ lưu trong trình duyệt này.</p>
       </div>
