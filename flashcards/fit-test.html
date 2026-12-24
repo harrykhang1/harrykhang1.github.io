@@ -6,6 +6,8 @@
 var SIZES = [[950,330],[750,320],[667,300],[852,393],[568,280],[390,660],[375,550],[320,460]];
 var out = document.getElementById('out'), lines = [];
 function log(t){ lines.push(t); out.textContent = lines.join('\n'); }
+var ONLY = new URLSearchParams(location.search).get('only');
+if (ONLY !== null) SIZES = [SIZES[+ONLY]];
 function testSize(i){
   if (i >= SIZES.length) { log('DONE'); return; }
   var w = SIZES[i][0], h = SIZES[i][1];
@@ -36,6 +38,7 @@ function testSize(i){
       log(w + 'x' + h + ': ' + (2*n) + ' faces checked, ' + fails.length + ' clipped' + (fails.length ? ': ' + fails.join(', ') : '') +
           ' | smallest base size ' + minFs + 'px (' + minWho + ') | main area ' + Math.round(W.autoMain.clientWidth) + 'x' + Math.round(W.autoMain.clientHeight) +
           ' | bar inside: ' + (bar.bottom <= h) );
+      if (ONLY !== null) { W.A.apos = 0; W.A.side = new URLSearchParams(location.search).get('side') || 'back'; W.showAutoCard(); }
       testSize(i + 1);
     }, 600);
   };

@@ -160,6 +160,8 @@ header p { margin: 0; color: var(--muted); }
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .auto-top { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8125rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; flex: none; }
 .auto-top .sp { flex: 1; }
+.auto-top > * { white-space: nowrap; }
+@media (max-width: 380px) { .auto-top { letter-spacing: .04em; gap: 6px; } .auto-top .btn.small { padding: 4px 9px; } }
 .auto-top .btn.small { min-height: 34px; padding: 4px 12px; letter-spacing: 0; text-transform: none; font-size: .8125rem; }
 /* The card's text is sized to the space really left on screen (fitAuto), so nothing is cut off in portrait or landscape. */
 .auto-main { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 100px; }
