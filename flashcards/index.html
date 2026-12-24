@@ -783,8 +783,10 @@ document.getElementById('restart').addEventListener('click', function () {
 document.addEventListener('keydown', function (e) {
   var tag = document.activeElement && document.activeElement.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || !document.getElementById('auto').hidden) return;
-  if (e.key === 'ArrowRight') go(1);
-  else if (e.key === 'ArrowLeft') go(-1);
+  if (document.activeElement && document.activeElement.isContentEditable) return;
+  var mod = e.metaKey || e.ctrlKey || e.altKey, k = e.key.toLowerCase();
+  if (e.key === 'ArrowRight' || (!mod && k === 'd')) go(1);
+  else if (e.key === 'ArrowLeft' || (!mod && k === 'a')) go(-1);
   else if ((e.key === ' ' || e.key === 'Enter') && document.activeElement !== card && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); flip(); }
 });
 
