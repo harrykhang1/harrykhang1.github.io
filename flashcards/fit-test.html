@@ -11,7 +11,7 @@ if (ONLY !== null) SIZES = [SIZES[+ONLY]];
 function testSize(i){
   if (i >= SIZES.length) { log('DONE'); return; }
   var w = SIZES[i][0], h = SIZES[i][1];
-  var f = document.createElement('iframe'); f.width = w; f.height = h; f.src = './?fit=' + i;
+  var f = document.createElement('iframe'); f.width = w; f.height = h; f.src = './?fit=' + i + '-' + Date.now();
   document.getElementById('frames').innerHTML = ''; document.getElementById('frames').appendChild(f);
   f.onload = function(){
     setTimeout(function(){
