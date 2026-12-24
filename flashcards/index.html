@@ -379,6 +379,7 @@ header p { margin: 0; color: var(--muted); }
         <div class="heat-wrap" id="heatWrap"><div class="heat" id="heat" aria-hidden="true"></div></div>
         <div class="legend"><span data-en="Less">Ít</span><span class="c" style="background:var(--line)"></span><span class="c l1"></span><span class="c l2"></span><span class="c l3"></span><span class="c l4" style="background:var(--ink)"></span><span data-en="More">Nhiều</span></div>
         <p class="st-note" data-en="One review = turning a card to its answer, by tap or in hands-off mode. Time counts while you're using the page. Saved in this browser only.">Một lượt ôn = lật thẻ ra mặt đáp án, bằng tay hoặc ở chế độ Tự chạy. Thời gian tính khi bạn đang dùng trang. Chỉ lưu trong trình duyệt này.</p>
+        <p class="st-note" id="syncRow" hidden><span id="syncText"></span> <button type="button" class="linkbtn" id="syncBtn"></button></p>
       </div>
     </details>
     <p class="credit">Thứ tự nét và hoạt ảnh: Hanzi Writer (MIT), dữ liệu Make Me a Hanzi (Arphic Public License). Từ điển tra từ: CC-CEDICT (CC BY-SA 4.0).</p>
@@ -465,7 +466,7 @@ var BUILTIN = [
 var STORE_KEY = 'harry-flashcards-v1';
 var store = { added: [], hidden: [] };
 try { var raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (raw && raw.added && raw.hidden) store = raw; } catch (e) {}
-function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} if (window.FCSync) window.FCSync.dirty(); }
 BUILTIN.forEach(function (w) { w.id = 'b:' + (w.rule ? 'rule:' : '') + w.han; });
 var WORDS = [];
 function buildWords() {
@@ -828,7 +829,18 @@ var STATS_KEY = 'harry-flashcards-stats-v1';
 var stats = { days: {}, learned: {} };
 try { var sraw = JSON.parse(localStorage.getItem(STATS_KEY) || 'null'); if (sraw && sraw.days && sraw.learned) stats = sraw; } catch (e) {}
 var lastViewId = null, viewSeq = 0, lastReviewKey = null, lastAct = Date.now();
-function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} }
+function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} if (window.FCSync) window.FCSync.dirty(); }
+/* History from Harry's other devices, filled in only when cloud sync is on (sync.js). The views below add it to this device's. */
+var otherStats = [];
+function viewStats() {
+  if (!otherStats.length) return stats;
+  var v = { days: {}, learned: {} };
+  [stats].concat(otherStats).forEach(function (st) {
+    Object.keys(st.days || {}).forEach(function (k) { var a = v.days[k] = v.days[k] || { r: 0, s: 0 }; a.r += st.days[k].r || 0; a.s += st.days[k].s || 0; });
+    Object.keys(st.learned || {}).forEach(function (id) { if (!v.learned[id] || st.learned[id] < v.learned[id]) v.learned[id] = st.learned[id]; });
+  });
+  return v;
+}
 function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function today() { var k = dayKey(); return stats.days[k] = stats.days[k] || { r: 0, s: 0 }; }
 function touchStudy() { lastAct = Date.now(); }
@@ -854,15 +866,15 @@ function fmtTime(sec) {
   var h = Math.floor(m / 60); return h + L(' giờ ', ' h ') + (m % 60) + L(' phút', ' min');
 }
 function drawTotals() {
-  var r = 0, sec = 0; Object.keys(stats.days).forEach(function (k) { r += stats.days[k].r; sec += stats.days[k].s; });
-  document.getElementById('stLearned').textContent = Object.keys(stats.learned).length;
+  var V = viewStats(), r = 0, sec = 0; Object.keys(V.days).forEach(function (k) { r += V.days[k].r; sec += V.days[k].s; });
+  document.getElementById('stLearned').textContent = Object.keys(V.learned).length;
   document.getElementById('stReviews').textContent = r;
   document.getElementById('stTime').textContent = fmtTime(sec);
 }
 function fmtDay(d) { return LANG === 'en' ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : d.getDate() + '/' + (d.getMonth() + 1); }
 function drawBars() {
-  var n = +document.getElementById('stRange').value, box = document.getElementById('stBars'), now = new Date(), vals = [], max = 0, tot = 0;
-  for (var i = n - 1; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); var v = (stats.days[dayKey(d)] || {}).r || 0; vals.push([d, v]); max = Math.max(max, v); tot += v; }
+  var V = viewStats(), n = +document.getElementById('stRange').value, box = document.getElementById('stBars'), now = new Date(), vals = [], max = 0, tot = 0;
+  for (var i = n - 1; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); var v = (V.days[dayKey(d)] || {}).r || 0; vals.push([d, v]); max = Math.max(max, v); tot += v; }
   box.innerHTML = '';
   vals.forEach(function (p) {
     var b = document.createElement('i'); b.title = fmtDay(p[0]) + ': ' + p[1];
@@ -874,8 +886,8 @@ function drawBars() {
   document.getElementById('stRangeText').textContent = fmtDay(vals[0][0]) + ' → ' + fmtDay(vals[vals.length - 1][0]) + ' · ' + tot + L(' lượt ôn', ' reviews');
 }
 function drawHeat() {
-  var ysel = document.getElementById('stYear'), cur = new Date().getFullYear();
-  var years = Object.keys(stats.days).map(function (k) { return +k.slice(0, 4); }); years.push(cur);
+  var V = viewStats(), ysel = document.getElementById('stYear'), cur = new Date().getFullYear();
+  var years = Object.keys(V.days).map(function (k) { return +k.slice(0, 4); }); years.push(cur);
   years = years.filter(function (y, i) { return years.indexOf(y) === i; }).sort(function (a, b) { return b - a; });
   var want = +ysel.value || cur;
   ysel.innerHTML = years.map(function (y) { return '<option value="' + y + '"' + (y === want ? ' selected' : '') + '>' + y + '</option>'; }).join('');
@@ -888,7 +900,7 @@ function drawHeat() {
   for (var d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     var idx = Math.round((d - start) / 864e5) + off, col = Math.floor(idx / 7) + 2, row = d.getDay() + 2;
     if (d.getMonth() !== lastM && d.getDate() <= 7) { lastM = d.getMonth(); var m = document.createElement('div'); m.className = 'm'; m.style.gridColumn = col; m.textContent = mNames[lastM]; grid.appendChild(m); }
-    var v = (stats.days[dayKey(d)] || {}).r || 0, c = document.createElement('div');
+    var v = (V.days[dayKey(d)] || {}).r || 0, c = document.createElement('div');
     var future = isCur && d > todayD;
     c.className = 'c' + (v >= 20 ? ' l4' : v >= 10 ? ' l3' : v >= 4 ? ' l2' : v >= 1 ? ' l1' : '') + (future ? ' out' : '');
     c.style.gridColumn = col; c.style.gridRow = row; c.title = dayKey(d) + ': ' + v;
@@ -1149,7 +1161,21 @@ if (SR) {
   });
 }
 
+/* Hooks for optional cloud sync (sync.js). Nothing here runs unless sync-config.js exists. */
+window.FC = {
+  getStore: function () { return store; },
+  setStore: function (st) { store = st; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} rebuildDeck(); },
+  getStats: function () { return stats; },
+  setOthers: function (list) { otherStats = list || []; if (statsBox.open) drawStats(); },
+  L: function (vi, en) { return L(vi, en); },
+  toast: function (m) { toast(m); }
+};
+
 applyLang();
+</script>
+<script type="module">
+/* Cloud sync loads only when flashcards/sync-config.js exists; until then the import fails quietly and the page works as before. */
+import('./sync-config.js').then(function (m) { return import('./sync.js').then(function (s) { s.start(m.default); }); }).catch(function () {});
 </script>
 </body>
 </html>
