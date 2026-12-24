@@ -100,6 +100,16 @@ header p { margin: 0; color: var(--muted); }
 .btn:disabled { opacity: .4; cursor: default; border-color: var(--line); }
 .count { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .tools { display: flex; justify-content: center; gap: 10px; }
+.srsbar { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: .9375rem; color: var(--muted); text-align: center; }
+.srsbar b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.srsbar .mode { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.grade { display: flex; gap: 10px; }
+.grade .btn { flex: 1; }
+.done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; min-height: 320px;
+  border: 1.5px dashed var(--line); border-radius: 24px; padding: 24px; }
+.done h2 { margin: 0; font-size: 1.375rem; }
+.done p { margin: 0; color: var(--muted); }
+.done .row2 { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .btn.small { font-size: .875rem; padding: 8px 14px; min-height: 40px; font-weight: 500; color: var(--muted); }
 
 /* Stroke order: still frames (Thứ tự nét) and an animation (Hoạt ảnh), each behind its own closed toggle. */
@@ -283,7 +293,16 @@ header p { margin: 0; color: var(--muted); }
     <p data-en="Tap the card to flip it. Swipe or use the arrows for the next word.">Chạm vào thẻ để lật. Vuốt hoặc bấm mũi tên để sang từ khác.</p>
   </header>
 
+  <div class="srsbar" id="srsBar" aria-live="polite"></div>
   <div class="stage">
+    <div class="done" id="doneBox" hidden>
+      <h2 id="doneTitle"></h2>
+      <p id="doneText"></p>
+      <div class="row2">
+        <button type="button" class="btn" id="doneAgain" hidden></button>
+        <button type="button" class="btn primary" id="doneFree" data-en="Free review">Ôn tự do</button>
+      </div>
+    </div>
     <button type="button" class="card" id="card" aria-live="polite">
       <div class="face front-face">
         <span class="corner" data-en="Characters">Hán tự</span>
@@ -303,6 +322,10 @@ header p { margin: 0; color: var(--muted); }
     </button>
   </div>
 
+  <div class="grade" id="grade" hidden>
+    <button type="button" class="btn" id="gForgot" data-en="Forgot">Quên</button>
+    <button type="button" class="btn primary" id="gKnew" data-en="Remembered">Nhớ</button>
+  </div>
   <div class="controls">
     <button type="button" class="btn" id="prev" aria-label="Thẻ trước" data-en-label="Previous card">←</button>
     <div class="count" id="count">1 / 1</div>
@@ -363,7 +386,7 @@ header p { margin: 0; color: var(--muted); }
       <div class="stats-box">
         <div class="totals">
           <div><span data-en="Cards learned">Thẻ đã học</span><b id="stLearned">0</b></div>
-          <div><span data-en="Remembered">Tỉ lệ nhớ</span><b id="stRet">—</b><small data-en="needs Remembered / Forgot buttons">cần nút Nhớ / Quên</small></div>
+          <div><span data-en="Remembered">Tỉ lệ nhớ</span><b id="stRet">—</b><small id="stRetSub"></small></div>
           <div><span data-en="Total reviews">Tổng lượt ôn</span><b id="stReviews">0</b></div>
           <div><span data-en="Review time">Thời gian ôn</span><b id="stTime">0 giây</b></div>
         </div>
@@ -378,7 +401,7 @@ header p { margin: 0; color: var(--muted); }
         <div class="st-row"><select id="stYear" aria-label="Năm"></select><span class="muted" id="stYearText"></span></div>
         <div class="heat-wrap" id="heatWrap"><div class="heat" id="heat" aria-hidden="true"></div></div>
         <div class="legend"><span data-en="Less">Ít</span><span class="c" style="background:var(--line)"></span><span class="c l1"></span><span class="c l2"></span><span class="c l3"></span><span class="c l4" style="background:var(--ink)"></span><span data-en="More">Nhiều</span></div>
-        <p class="st-note" data-en="One review = turning a card to its answer, by tap or in hands-off mode. Time counts while you're using the page. Saved in this browser only.">Một lượt ôn = lật thẻ ra mặt đáp án, bằng tay hoặc ở chế độ Tự chạy. Thời gian tính khi bạn đang dùng trang. Chỉ lưu trong trình duyệt này.</p>
+        <p class="st-note" data-en="One review = turning a card to its answer, by tap or in hands-off mode. Remembered rate counts only the Remembered / Forgot buttons. Time counts while you're using the page. Saved in this browser only.">Một lượt ôn = lật thẻ ra mặt đáp án, bằng tay hoặc ở chế độ Tự chạy. Tỉ lệ nhớ chỉ tính từ nút Nhớ / Quên. Thời gian tính khi bạn đang dùng trang. Chỉ lưu trong trình duyệt này.</p>
         <p class="st-note" id="syncRow" hidden><span id="syncText"></span> <button type="button" class="linkbtn" id="syncBtn"></button></p>
       </div>
     </details>
@@ -503,8 +526,35 @@ Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), functi
 
 /* Cards */
 function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+/* ---------- Spaced repetition (Nhớ / Quên) ----------
+   Each card's schedule: srs[id] = { k: step, due: time it comes back (ms), t: when last answered (ms) }.
+   Nhớ moves a card up one step: back in 1, 3, 7, 16, 35 days, then about 2.2x longer each time.
+   Quên sends it back a few minutes later (at the end of today's queue) and the next Nhớ starts over at 1 day.
+   A card with no entry is new. Only the buttons change the schedule: free review, Tự chạy and skipping leave it alone.
+   Today's queue: due cards first, then every new card, each group in random order; then free review over all cards.
+   ?test-day=N on the address moves the scheduling clock N days ahead (for checking only; stats keep real dates). */
+var SRS_KEY = 'harry-flashcards-srs-v1';
+var STEPS = [1, 3, 7, 16, 35];
+var srs = {};
+try { srs = JSON.parse(localStorage.getItem(SRS_KEY) || '{}') || {}; } catch (e) { srs = {}; }
+var DAY_SHIFT = (function () { var m = /[?&]test-day=(-?\d+)/.exec(location.search); return m ? +m[1] : 0; })();
+function NOW() { return Date.now() + DAY_SHIFT * 864e5; }
+function saveSrs() { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) {} if (window.FCSync) window.FCSync.dirty(); }
+function gapDays(k) { if (k < STEPS.length) return STEPS[k]; var g = STEPS[STEPS.length - 1]; for (var i = STEPS.length; i <= k; i++) g = Math.round(g * 2.2); return g; }
+function midnightIn(days) { var d = new Date(NOW()); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).getTime(); }
+function isDue(w) { var e = srs[w.id]; return !!e && e.due <= NOW(); }
+function isNew(w) { return !srs[w.id]; }
+var MODE = 'study', answered = {};
+function buildQueue(natural) {
+  var due = [], fresh = [];
+  WORDS.forEach(function (w, i) { if (answered[w.id] === 'ok') return; if (isNew(w)) fresh.push(i); else if (isDue(w)) due.push(i); });
+  if (!natural) { due = shuffled(due); fresh = shuffled(fresh); }
+  return due.concat(fresh);
+}
+function srsCounts() { var d = 0, n = 0; WORDS.forEach(function (w) { if (isNew(w)) n++; else if (isDue(w)) d++; }); return { due: d, fresh: n }; }
 /* The deck is shuffled each time the page opens; the word list below keeps its normal order. */
-var order = shuffled(WORDS.map(function (_, i) { return i; }));
+var order = buildQueue();
+if (!order.length) { MODE = 'free'; order = shuffled(WORDS.map(function (_, i) { return i; })); }
 var pos = 0;
 /* After adding or deleting, keep the current card and the current order where possible. */
 function rebuildDeck(keepId) {
@@ -514,7 +564,7 @@ function rebuildDeck(keepId) {
   var idx = {}; WORDS.forEach(function (w, i) { idx[w.id] = i; });
   var seen = {}; order = [];
   oldIds.forEach(function (id) { if (id in idx && !seen[id]) { order.push(idx[id]); seen[id] = 1; } });
-  WORDS.forEach(function (w, i) { if (!seen[w.id]) order.push(i); });
+  WORDS.forEach(function (w, i) { if (!seen[w.id] && (MODE === 'free' || isNew(w) || isDue(w)) && answered[w.id] !== 'ok') order.push(i); });
   var p = curId in idx ? order.indexOf(idx[curId]) : Math.min(pos, order.length - 1);
   pos = Math.max(0, p);
   card.classList.remove('flipped');
@@ -526,6 +576,8 @@ var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById
 function render() {
   var w = WORDS[order[pos]];
   if (w && w.id !== lastViewId) { lastViewId = w.id; viewSeq++; }
+  doneBox.hidden = true; card.hidden = false;
+  drawSrsBar();
   if (!w) {
     document.getElementById('fHan').textContent = '—'; document.getElementById('bHan').textContent = '—';
     document.getElementById('count').textContent = '0 / 0'; prevBtn.disabled = nextBtn.disabled = true;
@@ -554,9 +606,10 @@ function render() {
     bPinyin.textContent = w.pinyin;
     bMeaning.textContent = LANG === 'en' ? w.en : w.vi;
   }
-  document.getElementById('count').textContent = (pos + 1) + ' / ' + WORDS.length;
+  document.getElementById('count').textContent = (pos + 1) + ' / ' + order.length;
   prevBtn.disabled = pos === 0;
-  nextBtn.disabled = pos === WORDS.length - 1;
+  nextBtn.disabled = pos >= order.length - 1 && MODE === 'free';
+  showGrade();
   markCurrent();
   updateStrokeSection();
   if (!soPanel.hidden) renderStrokes();
@@ -755,21 +808,26 @@ function markCurrent() {
 function jumpTo(i) {
   var wasFlipped = card.classList.contains('flipped');
   card.classList.remove('flipped');
-  setTimeout(function () { pos = order.indexOf(i); render(); }, 0);
+  var at = order.indexOf(i);
+  if (at < 0) { order.splice(pos + 1, 0, i); at = pos + 1; }
+  hideDone();
+  setTimeout(function () { pos = at; render(); }, 0);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function flip() { card.classList.toggle('flipped'); updateStrokeSection(); touchStudy(); if (card.classList.contains('flipped')) recordReview(WORDS[order[pos]], 'card:' + pos + ':' + viewSeq); }
+function flip() { if (!doneBox.hidden) return; card.classList.toggle('flipped'); updateStrokeSection(); showGrade(); touchStudy(); if (card.classList.contains('flipped')) recordReview(WORDS[order[pos]], 'card:' + pos + ':' + viewSeq); }
 function go(step) {
   var to = pos + step;
-  if (to < 0 || to >= WORDS.length) return;
+  if (MODE === 'study' && to >= order.length) { showDone(); return; }
+  if (to < 0 || to >= order.length) return;
   var wasFlipped = card.classList.contains('flipped');
   card.classList.remove('flipped');
   /* Wait for the card to turn back before showing the next word, so the answer is never seen early. */
   setTimeout(function () { pos = to; render(); }, 0);
 }
 function shuffle() {
-  for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-  card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 0);
+  if (MODE === 'study') order = buildQueue();
+  else for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+  hideDone(); card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 0);
 }
 
 var swiped = false;
@@ -778,7 +836,9 @@ prevBtn.addEventListener('click', function () { go(-1); });
 nextBtn.addEventListener('click', function () { go(1); });
 document.getElementById('shuffle').addEventListener('click', shuffle);
 document.getElementById('restart').addEventListener('click', function () {
-  order = WORDS.map(function (_, i) { return i; }); card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 0);
+  order = MODE === 'study' ? buildQueue(true) : WORDS.map(function (_, i) { return i; });
+  if (MODE === 'study' && !order.length) { showDone(); return; }
+  hideDone(); card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 0);
 });
 document.addEventListener('keydown', function (e) {
   var tag = document.activeElement && document.activeElement.tagName;
@@ -838,7 +898,7 @@ function viewStats() {
   if (!otherStats.length) return stats;
   var v = { days: {}, learned: {} };
   [stats].concat(otherStats).forEach(function (st) {
-    Object.keys(st.days || {}).forEach(function (k) { var a = v.days[k] = v.days[k] || { r: 0, s: 0 }; a.r += st.days[k].r || 0; a.s += st.days[k].s || 0; });
+    Object.keys(st.days || {}).forEach(function (k) { var a = v.days[k] = v.days[k] || { r: 0, s: 0, ok: 0, miss: 0 }; a.r += st.days[k].r || 0; a.s += st.days[k].s || 0; a.ok += st.days[k].ok || 0; a.miss += st.days[k].miss || 0; });
     Object.keys(st.learned || {}).forEach(function (id) { if (!v.learned[id] || st.learned[id] < v.learned[id]) v.learned[id] = st.learned[id]; });
   });
   return v;
@@ -868,7 +928,9 @@ function fmtTime(sec) {
   var h = Math.floor(m / 60); return h + L(' giờ ', ' h ') + (m % 60) + L(' phút', ' min');
 }
 function drawTotals() {
-  var V = viewStats(), r = 0, sec = 0; Object.keys(V.days).forEach(function (k) { r += V.days[k].r; sec += V.days[k].s; });
+  var V = viewStats(), r = 0, sec = 0, ok = 0, miss = 0; Object.keys(V.days).forEach(function (k) { r += V.days[k].r; sec += V.days[k].s; ok += V.days[k].ok || 0; miss += V.days[k].miss || 0; });
+  document.getElementById('stRet').textContent = ok + miss ? Math.round(100 * ok / (ok + miss)) + '%' : '—';
+  document.getElementById('stRetSub').textContent = ok + miss ? ok + L(' Nhớ · ', ' remembered · ') + miss + L(' Quên', ' forgot') : L('chưa có lượt Nhớ / Quên', 'no answers yet');
   document.getElementById('stLearned').textContent = Object.keys(V.learned).length;
   document.getElementById('stReviews').textContent = r;
   document.getElementById('stTime').textContent = fmtTime(sec);
@@ -1163,11 +1225,70 @@ if (SR) {
   });
 }
 
+/* ---------- Nhớ / Quên ---------- */
+var gradeBox = document.getElementById('grade'), doneBox = document.getElementById('doneBox');
+function showGrade() {
+  var w = WORDS[order[pos]];
+  gradeBox.hidden = !(MODE === 'study' && w && card.classList.contains('flipped') && doneBox.hidden);
+}
+function answer(ok) {
+  var w = WORDS[order[pos]]; if (!w) return;
+  var e = srs[w.id] || { k: -1 }, t = NOW();
+  if (ok) { var k = e.k < 0 ? 0 : e.k + 1; srs[w.id] = { k: k, due: midnightIn(gapDays(k)), t: Date.now() }; answered[w.id] = 'ok'; }
+  else { srs[w.id] = { k: -1, due: t + 10 * 60000, t: Date.now() }; answered[w.id] = 'miss'; if (order.lastIndexOf(order[pos]) === pos) order.push(order[pos]); }
+  var d = today(); if (ok) d.ok = (d.ok || 0) + 1; else d.miss = (d.miss || 0) + 1;
+  saveStats(); saveSrs(); touchStudy();
+  if (statsBox.open) drawStats();
+  if (pos + 1 >= order.length) { showDone(); return; }
+  go(1);
+}
+document.getElementById('gKnew').addEventListener('click', function () { answer(true); });
+document.getElementById('gForgot').addEventListener('click', function () { answer(false); });
+function leftInQueue() { var n = 0, seen = {}; order.forEach(function (i) { var w = WORDS[i]; if (w && !answered[w.id] && !seen[w.id] && (isNew(w) || isDue(w))) { seen[w.id] = 1; n++; } }); return n; }
+function showDone() {
+  card.classList.remove('flipped'); updateStrokeSection();
+  var left = leftInQueue(), c = srsCounts();
+  doneBox.hidden = false; card.hidden = true; gradeBox.hidden = true;
+  document.getElementById('doneTitle').textContent = left ? L('Hết lượt ôn', 'End of the queue') : L('Xong phần ôn hôm nay', "Today's review is done");
+  document.getElementById('doneText').textContent = left
+    ? L(left + ' thẻ bạn bỏ qua vẫn đến hạn. Ôn lại hoặc chuyển sang ôn tự do.', left + " skipped cards are still due. Go through them or switch to free review.")
+    : L('Không còn thẻ đến hạn. Ôn tự do không thay đổi lịch ôn.', 'Nothing else is due. Free review leaves the schedule alone.');
+  var again = document.getElementById('doneAgain');
+  again.hidden = !left; again.textContent = L('Ôn lại ' + left + ' thẻ', 'Review ' + left + ' cards');
+  document.getElementById('count').textContent = '— / ' + order.length;
+  prevBtn.disabled = false; nextBtn.disabled = true;
+  drawSrsBar();
+}
+function hideDone() { doneBox.hidden = true; card.hidden = false; }
+document.getElementById('doneAgain').addEventListener('click', function () {
+  MODE = 'study'; order = buildQueue().filter(function (i) { return !answered[WORDS[i].id]; });
+  if (!order.length) order = buildQueue();
+  hideDone(); pos = 0; render();
+});
+document.getElementById('doneFree').addEventListener('click', function () { startFree(); });
+function startFree() { MODE = 'free'; order = shuffled(WORDS.map(function (_, i) { return i; })); hideDone(); card.classList.remove('flipped'); pos = 0; render(); }
+function startStudy() { MODE = 'study'; order = buildQueue(); if (!order.length) { startFree(); return; } hideDone(); card.classList.remove('flipped'); pos = 0; render(); }
+var srsBar = document.getElementById('srsBar');
+function drawSrsBar() {
+  var c = srsCounts(), html;
+  if (MODE === 'study') {
+    html = '<span class="mode">' + L('Ôn theo lịch', 'Scheduled') + '</span> ' + L('Hôm nay: ', 'Today: ') + '<b>' + c.due + '</b> ' + L('thẻ đến hạn', 'due') + ' · <b>' + c.fresh + '</b> ' + L('thẻ mới', 'new');
+  } else {
+    html = '<span class="mode">' + L('Ôn tự do', 'Free review') + '</span> ' + (c.due + c.fresh
+      ? '<b>' + (c.due + c.fresh) + '</b> ' + L('thẻ đến hạn', 'cards due') + ' · <button type="button" class="linkbtn" id="toStudy">' + L('Ôn theo lịch', 'Back to schedule') + '</button>'
+      : L('không còn thẻ đến hạn', 'nothing due'));
+  }
+  srsBar.innerHTML = html;
+  var ts = document.getElementById('toStudy'); if (ts) ts.addEventListener('click', startStudy);
+}
+
 /* Hooks for optional cloud sync (sync.js). Nothing here runs unless sync-config.js exists. */
 window.FC = {
   getStore: function () { return store; },
   setStore: function (st) { store = st; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} rebuildDeck(); },
   getStats: function () { return stats; },
+  getSrs: function () { return srs; },
+  setSrs: function (m) { srs = m; try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) {} drawSrsBar(); },
   setOthers: function (list) { otherStats = list || []; if (statsBox.open) drawStats(); },
   L: function (vi, en) { return L(vi, en); },
   toast: function (m) { toast(m); }
