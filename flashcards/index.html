@@ -20,8 +20,10 @@
   --muted: #6b6257;
   --line: #e6dccd;
   --tile: #ffffff;
-  --red: #d2382b;
-  --red-soft: #fde3df;
+  /* Harry asked for no red: accents use the text colour. --hl is kept only for the newest stroke in Thứ tự nét and the delete confirm. */
+  --red: var(--ink);
+  --red-soft: #efe6d8;
+  --hl: #d2382b;
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-han: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Noto Sans SC", "PingFang SC", serif;
@@ -30,7 +32,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #17140f; --ink: #f6efe4; --muted: #b3a897; --line: #2f2a22; --tile: #211d17;
-    --red: #ff6a5a; --red-soft: #3a1c18; color-scheme: dark;
+    --red: var(--ink); --red-soft: #2c2620; --hl: #ff6a5a; color-scheme: dark;
   }
 }
 * { box-sizing: border-box; }
@@ -54,7 +56,7 @@ header p { margin: 0; color: var(--muted); }
 .card {
   position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 62vh; margin: 0 auto;
   border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer;
-  transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  transform-style: preserve-3d; transition: none;
   touch-action: pan-y;
 }
 @media (min-width: 560px) { .card { aspect-ratio: 4 / 3.4; } }
@@ -129,7 +131,7 @@ header p { margin: 0; color: var(--muted); }
 .frames svg { width: 100%; height: auto; aspect-ratio: 1; display: block; background: var(--tile); border: 1px solid #9cc3e6; }
 .frames .guide { stroke: #9cc3e6; stroke-width: 6; stroke-dasharray: 24 18; fill: none; }
 .frames .done { fill: var(--ink); }
-.frames .new { fill: var(--red); }
+.frames .new { fill: var(--hl); }
 .so-msg { color: var(--muted); font-size: .875rem; }
 .credit { font-size: .72rem; color: var(--muted); opacity: .8; margin: 0; }
 
@@ -201,7 +203,7 @@ header p { margin: 0; color: var(--muted); }
 .field small { font-weight: 400; color: var(--muted); }
 .field select, .field input { font: inherit; font-weight: 500; font-size: 1.05rem; color: var(--ink); background: var(--tile); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 46px; width: 100%; }
 .field input:focus, .field select:focus { outline: 3px solid var(--red-soft); border-color: var(--red); }
-.btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.primary { background: var(--red); border-color: var(--red); color: var(--bg); }
 
 /* Add and delete words (saved on this device) */
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -209,7 +211,7 @@ header p { margin: 0; color: var(--muted); }
 .addbox .row { display: flex; gap: 8px; align-items: flex-end; }
 .addbox .row .field { flex: 1; }
 .mic { min-width: 46px; padding: 0; }
-.mic.on { background: var(--red); border-color: var(--red); color: #fff; }
+.mic.on { background: var(--red); border-color: var(--red); color: var(--bg); }
 .cands { display: flex; flex-wrap: wrap; gap: 8px; }
 .cand { font: inherit; text-align: left; cursor: pointer; background: var(--bg); color: var(--ink); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; gap: 0; max-width: 100%; }
 .cand:hover, .cand.sel { border-color: var(--red); }
@@ -220,10 +222,10 @@ header p { margin: 0; color: var(--muted); }
 .words li { display: flex; align-items: center; gap: 4px; }
 .words li > button:first-child { flex: 1; }
 .words .del { all: unset; box-sizing: border-box; cursor: pointer; flex: none; min-width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.1rem; padding: 0 10px; }
-.words .del:hover { color: var(--red); background: var(--red-soft); }
+.words .del:hover { color: var(--hl); background: var(--red-soft); }
 .words .del:focus-visible { outline: 2px solid var(--red); }
-.words .del.arm { background: var(--red); color: #fff; font-size: .8125rem; font-weight: 700; }
-.words .mine { font-size: .6875rem; font-weight: 700; color: var(--red); margin-left: 6px; }
+.words .del.arm { background: var(--hl); color: #fff; font-size: .8125rem; font-weight: 700; }
+.words .mine { font-size: .6875rem; font-weight: 700; color: var(--muted); margin-left: 6px; }
 .linkbtn { all: unset; cursor: pointer; color: var(--muted); font-size: .875rem; text-decoration: underline; text-underline-offset: 2px; }
 .linkbtn:focus-visible { outline: 2px solid var(--red); }
 .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 500; z-index: 60; max-width: calc(100vw - 32px); text-align: center; }
@@ -231,11 +233,44 @@ header p { margin: 0; color: var(--muted); }
 /* Listen button on the back of each card: the browser reads the Chinese aloud. */
 .listen { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1rem; color: var(--red); background: var(--red-soft); border-radius: 999px; padding: 8px 16px; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .listen:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
-.listen.playing { background: var(--red); color: #fff; }
+.listen.playing { background: var(--red); color: var(--bg); }
+
+/* Study stats (Thống kê ôn tập): totals, a daily chart and a year grid of review days. Saved in this browser. */
+.stats-box { display: flex; flex-direction: column; gap: 16px; padding: 4px 14px 16px; }
+.totals { display: grid; grid-template-columns: repeat(2, 1fr); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+@media (min-width: 640px) { .totals { grid-template-columns: repeat(4, 1fr); } }
+.totals div { padding: 12px 8px; text-align: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.totals span { color: var(--muted); font-size: .8125rem; }
+.totals b { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.totals small { color: var(--muted); font-size: .6875rem; line-height: 1.2; }
+.stats-box h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; margin: 0; }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.st-row select { font: inherit; font-size: .875rem; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.st-row .muted { color: var(--muted); font-size: .875rem; }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 110px; border-bottom: 1px solid var(--line); }
+.bars i { flex: 1; min-width: 2px; background: var(--ink); opacity: .85; border-radius: 3px 3px 0 0; }
+.bars i.z { background: var(--line); opacity: 1; height: 2px !important; }
+.bar-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; margin-top: 4px; }
+.heat-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+.heat { display: grid; grid-template-columns: 26px repeat(53, 11px); grid-template-rows: 14px repeat(7, 11px); gap: 3px; width: max-content; font-size: .6875rem; color: var(--muted); }
+.heat .m { grid-row: 1; white-space: nowrap; }
+.heat .d { grid-column: 1; line-height: 11px; }
+.heat .c { width: 11px; height: 11px; border-radius: 2px; background: var(--line); }
+.heat .c.l1 { background: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.heat .c.l2 { background: color-mix(in srgb, var(--ink) 55%, var(--line)); }
+.heat .c.l3 { background: color-mix(in srgb, var(--ink) 78%, var(--line)); }
+.heat .c.l4 { background: var(--ink); }
+.heat .c.out { visibility: hidden; }
+.legend { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: .75rem; }
+.legend .c { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+.legend .c.l1 { background: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.legend .c.l2 { background: color-mix(in srgb, var(--ink) 55%, var(--line)); }
+.legend .c.l3 { background: color-mix(in srgb, var(--ink) 78%, var(--line)); }
+.st-note { color: var(--muted); font-size: .75rem; margin: 0; }
 
 .langsw { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--tile); z-index: 5; }
 .langsw button { font: inherit; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; cursor: pointer; }
-.langsw button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.langsw button[aria-pressed="true"] { background: var(--red); color: var(--bg); }
 .langsw button:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
 </style>
 </head>
@@ -323,6 +358,29 @@ header p { margin: 0; color: var(--muted); }
     </div>
     <div id="levels"></div>
     <p class="note" id="restoreRow" hidden><button type="button" class="linkbtn" id="restoreBtn"></button></p>
+    <details class="level" id="statsBox">
+      <summary><span data-en="Study stats">Thống kê ôn tập</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <div class="stats-box">
+        <div class="totals">
+          <div><span data-en="Cards learned">Thẻ đã học</span><b id="stLearned">0</b></div>
+          <div><span data-en="Remembered">Tỉ lệ nhớ</span><b id="stRet">—</b><small data-en="needs Remembered / Forgot buttons">cần nút Nhớ / Quên</small></div>
+          <div><span data-en="Total reviews">Tổng lượt ôn</span><b id="stReviews">0</b></div>
+          <div><span data-en="Review time">Thời gian ôn</span><b id="stTime">0 giây</b></div>
+        </div>
+        <h3 data-en="Overview">Tổng quan</h3>
+        <div class="st-row">
+          <select id="stRange" aria-label="Khoảng thời gian"><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="90">90 ngày qua</option></select>
+          <span class="muted" id="stRangeText"></span>
+        </div>
+        <div class="bars" id="stBars" aria-hidden="true"></div>
+        <div class="bar-axis"><span id="stAx0"></span><span id="stAx1"></span></div>
+        <h3 data-en="Review activity">Hoạt động ôn tập</h3>
+        <div class="st-row"><select id="stYear" aria-label="Năm"></select><span class="muted" id="stYearText"></span></div>
+        <div class="heat-wrap" id="heatWrap"><div class="heat" id="heat"></div></div>
+        <div class="legend"><span data-en="Less">Ít</span><span class="c" style="background:var(--line)"></span><span class="c l1"></span><span class="c l2"></span><span class="c l3"></span><span class="c l4" style="background:var(--ink)"></span><span data-en="More">Nhiều</span></div>
+        <p class="st-note" data-en="One review = turning a card to its answer, by tap or in hands-off mode. Time counts while you're using the page. Saved in this browser only.">Một lượt ôn = lật thẻ ra mặt đáp án, bằng tay hoặc ở chế độ Tự chạy. Thời gian tính khi bạn đang dùng trang. Chỉ lưu trong trình duyệt này.</p>
+      </div>
+    </details>
     <p class="credit">Thứ tự nét và hoạt ảnh: Hanzi Writer (MIT), dữ liệu Make Me a Hanzi (Arphic Public License). Từ điển tra từ: CC-CEDICT (CC BY-SA 4.0).</p>
   </section>
 </main>
@@ -436,6 +494,7 @@ function applyLang() {
   document.title = LANG === 'en' ? 'Flashcards · 汉字' : 'Thẻ ghi nhớ · 汉字';
   render();
   buildList();
+  if (window.statsBox && statsBox.open) drawStats();
 }
 Array.prototype.forEach.call(document.querySelectorAll('.langsw button'), function (b) {
   b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} applyLang(); });
@@ -465,6 +524,7 @@ var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById
 
 function render() {
   var w = WORDS[order[pos]];
+  if (w && w.id !== lastViewId) { lastViewId = w.id; viewSeq++; }
   if (!w) {
     document.getElementById('fHan').textContent = '—'; document.getElementById('bHan').textContent = '—';
     document.getElementById('count').textContent = '0 / 0'; prevBtn.disabled = nextBtn.disabled = true;
@@ -597,7 +657,7 @@ function renderAnimation() {
   });
   loadHanziWriter().then(function () {
     if (my !== anToken) return;
-    var ink = cssVar('--ink') || '#1d1a16', red = cssVar('--red') || '#d2382b', line = cssVar('--line') || '#e6dccd';
+    var ink = cssVar('--ink') || '#1d1a16', red = cssVar('--hl') || '#d2382b', line = cssVar('--line') || '#e6dccd';
     boxes.forEach(function (box, i) {
       var size = Math.round(box.getBoundingClientRect().width) || 140;
       var wr = HanziWriter.create(box, chars[i], {
@@ -694,21 +754,21 @@ function markCurrent() {
 function jumpTo(i) {
   var wasFlipped = card.classList.contains('flipped');
   card.classList.remove('flipped');
-  setTimeout(function () { pos = order.indexOf(i); render(); }, wasFlipped ? 250 : 0);
+  setTimeout(function () { pos = order.indexOf(i); render(); }, 0);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function flip() { card.classList.toggle('flipped'); updateStrokeSection(); }
+function flip() { card.classList.toggle('flipped'); updateStrokeSection(); touchStudy(); if (card.classList.contains('flipped')) recordReview(WORDS[order[pos]], 'card:' + pos + ':' + viewSeq); }
 function go(step) {
   var to = pos + step;
   if (to < 0 || to >= WORDS.length) return;
   var wasFlipped = card.classList.contains('flipped');
   card.classList.remove('flipped');
   /* Wait for the card to turn back before showing the next word, so the answer is never seen early. */
-  setTimeout(function () { pos = to; render(); }, wasFlipped ? 250 : 0);
+  setTimeout(function () { pos = to; render(); }, 0);
 }
 function shuffle() {
   for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
-  card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 250);
+  card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 0);
 }
 
 var swiped = false;
@@ -717,7 +777,7 @@ prevBtn.addEventListener('click', function () { go(-1); });
 nextBtn.addEventListener('click', function () { go(1); });
 document.getElementById('shuffle').addEventListener('click', shuffle);
 document.getElementById('restart').addEventListener('click', function () {
-  order = WORDS.map(function (_, i) { return i; }); card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 250);
+  order = WORDS.map(function (_, i) { return i; }); card.classList.remove('flipped'); setTimeout(function () { pos = 0; render(); }, 0);
 });
 document.addEventListener('keydown', function (e) {
   var tag = document.activeElement && document.activeElement.tagName;
@@ -759,6 +819,94 @@ function speakCurrent() {
 });
 listenBtn.addEventListener('click', function (e) { e.stopPropagation(); speakCurrent(); });
 listenBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); speakCurrent(); } });
+
+/* ---------- Study stats ----------
+   A review is turning a card to its answer side (a tap, or the answer showing in Tự chạy); flipping the same
+   card back and forth counts once. Review time counts 5-second ticks while the page is open and in use
+   (an action in the last 2 minutes, or Tự chạy running). Everything is saved in this browser (localStorage). */
+var STATS_KEY = 'harry-flashcards-stats-v1';
+var stats = { days: {}, learned: {} };
+try { var sraw = JSON.parse(localStorage.getItem(STATS_KEY) || 'null'); if (sraw && sraw.days && sraw.learned) stats = sraw; } catch (e) {}
+var lastViewId = null, viewSeq = 0, lastReviewKey = null, lastAct = Date.now();
+function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} }
+function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function today() { var k = dayKey(); return stats.days[k] = stats.days[k] || { r: 0, s: 0 }; }
+function touchStudy() { lastAct = Date.now(); }
+function recordReview(w, key) {
+  if (!w || key === lastReviewKey) return;
+  lastReviewKey = key;
+  today().r++;
+  if (!stats.learned[w.id]) stats.learned[w.id] = dayKey();
+  saveStats(); if (statsBox.open) drawStats();
+}
+setInterval(function () {
+  if (document.visibilityState !== 'visible') return;
+  var active = (A.running && !A.paused) || Date.now() - lastAct < 120000;
+  if (!active) return;
+  today().s += 5; saveStats();
+  if (statsBox.open) drawTotals();
+}, 5000);
+['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, touchStudy, { passive: true }); });
+var statsBox = document.getElementById('statsBox');
+function fmtTime(sec) {
+  if (sec < 60) return sec + L(' giây', ' sec');
+  var m = Math.floor(sec / 60); if (m < 60) return m + L(' phút', ' min');
+  var h = Math.floor(m / 60); return h + L(' giờ ', ' h ') + (m % 60) + L(' phút', ' min');
+}
+function drawTotals() {
+  var r = 0, sec = 0; Object.keys(stats.days).forEach(function (k) { r += stats.days[k].r; sec += stats.days[k].s; });
+  document.getElementById('stLearned').textContent = Object.keys(stats.learned).length;
+  document.getElementById('stReviews').textContent = r;
+  document.getElementById('stTime').textContent = fmtTime(sec);
+}
+function fmtDay(d) { return LANG === 'en' ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : d.getDate() + '/' + (d.getMonth() + 1); }
+function drawBars() {
+  var n = +document.getElementById('stRange').value, box = document.getElementById('stBars'), now = new Date(), vals = [], max = 0, tot = 0;
+  for (var i = n - 1; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); var v = (stats.days[dayKey(d)] || {}).r || 0; vals.push([d, v]); max = Math.max(max, v); tot += v; }
+  box.innerHTML = '';
+  vals.forEach(function (p) {
+    var b = document.createElement('i'); b.title = fmtDay(p[0]) + ': ' + p[1];
+    if (!p[1]) b.className = 'z'; else b.style.height = Math.max(4, 100 * p[1] / max) + '%';
+    box.appendChild(b);
+  });
+  document.getElementById('stAx0').textContent = fmtDay(vals[0][0]);
+  document.getElementById('stAx1').textContent = fmtDay(vals[vals.length - 1][0]);
+  document.getElementById('stRangeText').textContent = fmtDay(vals[0][0]) + ' → ' + fmtDay(vals[vals.length - 1][0]) + ' · ' + tot + L(' lượt ôn', ' reviews');
+}
+function drawHeat() {
+  var ysel = document.getElementById('stYear'), cur = new Date().getFullYear();
+  var years = Object.keys(stats.days).map(function (k) { return +k.slice(0, 4); }); years.push(cur);
+  years = years.filter(function (y, i) { return years.indexOf(y) === i; }).sort(function (a, b) { return b - a; });
+  var want = +ysel.value || cur;
+  ysel.innerHTML = years.map(function (y) { return '<option value="' + y + '"' + (y === want ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+  var y = +ysel.value, start = new Date(y, 0, 1), end = new Date(y, 11, 31), grid = document.getElementById('heat');
+  grid.innerHTML = '';
+  var mNames = LANG === 'en' ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['Th1','Th2','Th3','Th4','Th5','Th6','Th7','Th8','Th9','Th10','Th11','Th12'];
+  var dNames = LANG === 'en' ? ['', 'Mon', '', 'Wed', '', 'Fri', ''] : ['', 'T2', '', 'T4', '', 'T6', ''];
+  dNames.forEach(function (t, r) { var e = document.createElement('div'); e.className = 'd'; e.style.gridRow = r + 2; e.textContent = t; grid.appendChild(e); });
+  var off = start.getDay(), total = 0, active = 0, days = 0, lastM = -1, isCur = y === cur, todayD = new Date();
+  for (var d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    var idx = Math.round((d - start) / 864e5) + off, col = Math.floor(idx / 7) + 2, row = d.getDay() + 2;
+    if (d.getMonth() !== lastM && d.getDate() <= 7) { lastM = d.getMonth(); var m = document.createElement('div'); m.className = 'm'; m.style.gridColumn = col; m.textContent = mNames[lastM]; grid.appendChild(m); }
+    var v = (stats.days[dayKey(d)] || {}).r || 0, c = document.createElement('div');
+    var future = isCur && d > todayD;
+    c.className = 'c' + (v >= 20 ? ' l4' : v >= 10 ? ' l3' : v >= 4 ? ' l2' : v >= 1 ? ' l1' : '') + (future ? ' out' : '');
+    c.style.gridColumn = col; c.style.gridRow = row; c.title = dayKey(d) + ': ' + v;
+    grid.appendChild(c);
+    if (!future) { days++; total += v; if (v) active++; }
+  }
+  document.getElementById('stYearText').textContent = LANG === 'en'
+    ? total + ' reviews over ' + days + ' days · ' + active + ' active days'
+    : total + ' lượt ôn trong ' + days + ' ngày · ' + active + ' ngày có học';
+  var wrap = document.getElementById('heatWrap'); wrap.scrollLeft = wrap.scrollWidth;
+}
+function drawStats() {
+  Array.prototype.forEach.call(document.querySelectorAll('#stRange option'), function (o) { o.textContent = L(o.value + ' ngày qua', 'Last ' + o.value + ' days'); });
+  drawTotals(); drawBars(); drawHeat();
+}
+statsBox.addEventListener('toggle', function () { if (statsBox.open) drawStats(); });
+document.getElementById('stRange').addEventListener('change', drawBars);
+document.getElementById('stYear').addEventListener('change', drawHeat);
 
 /* ---------- Hands-off mode (Tự chạy) ---------- */
 var auto = document.getElementById('auto'), autoMain = document.getElementById('autoMain'), autoFill = document.getElementById('autoFill');
@@ -837,6 +985,7 @@ window.addEventListener('orientationchange', refit);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 function startSide(side) {
+  if (side === 'back') { var aw = WORDS[order[A.apos]]; recordReview(aw, 'auto:' + A.apos + ':' + Date.now()); }
   A.side = side; A.total = A.left = (side === 'front' ? +tFront.value : +tBack.value) * 1000; A.last = Date.now();
   showAutoCard();
 }
