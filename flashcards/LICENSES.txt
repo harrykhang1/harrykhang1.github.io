@@ -9,6 +9,7 @@ cedict.tsv
 hsk.tsv
   HSK 2.0 words, levels 1-6, from Complete HSK Vocabulary,
   https://github.com/drkameleon/complete-hsk-vocabulary (MIT, below).
+  Added: a third column for words that the lists have only inside a phrase (电话 in 打电话), with that phrase.
 
 The MIT License (MIT)
 Copyright (c) 2013 Sun Junyi (jieba)

@@ -1231,27 +1231,30 @@ function findCands(q) {
   }
   return out;
 }
-/* HSK level lookup for "Không chắc, tự xếp": hsk.tsv holds the HSK 2.0 word lists, levels 1-6, the version Harry's book uses. */
-var HSK_URL = 'hsk.tsv?v=1', hskMap = null, hskLoading = null, hskFailed = false;
+/* HSK level lookup for "Không chắc, tự xếp": hsk.tsv holds the HSK 2.0 word lists, levels 1-6, the version Harry's book uses.
+   A third column names a listed phrase the word is part of (电话 in 打电话): the word isn't listed by itself, so its level is a suggestion. */
+var HSK_URL = 'hsk.tsv?v=2', hskMap = null, hskIn = Object.create(null), hskLoading = null, hskFailed = false;
 function loadHsk() {
   if (hskMap) return Promise.resolve(hskMap);
   if (!hskLoading) {
     hskFailed = false;
     hskLoading = fetch(HSK_URL).then(function (r) { if (!r.ok) throw new Error('hsk'); return r.text(); }).then(function (t) {
       var m = Object.create(null);
-      t.split('\n').forEach(function (l) { var a = l.split('\t'); if (a.length === 2) m[a[0]] = +a[1]; });
+      t.split('\n').forEach(function (l) { var a = l.split('\t'); if (a.length > 1) m[a[0]] = +a[1]; if (a[2]) hskIn[a[0]] = a[2]; });
       hskMap = m; showLevel(); return m;
     }).catch(function () { hskLoading = null; hskFailed = true; showLevel(); });
   }
   return hskLoading;
 }
 /* 1-6, 0 when the word is on no list, or null when the list isn't loaded. */
-function autoLevel(han) { return hskMap ? (hskMap[han.replace(/[^\u3400-\u9fff]/g, '')] || 0) : null; }
+function onlyHan(s) { return s.replace(/[^\u3400-\u9fff]/g, ''); }
+function autoLevel(han) { return hskMap ? (hskMap[onlyHan(han)] || 0) : null; }
 function showLevel() {
   var hint = document.getElementById('hskHint'), han = document.getElementById('fHanIn').value.trim();
   if (document.getElementById('fHsk').value !== 'auto' || !han) { hint.textContent = ''; return; }
-  var l = autoLevel(han);
+  var l = autoLevel(han), ph = hskIn[onlyHan(han)];
   hint.textContent = l === null ? (hskFailed ? L('Không tải được danh sách HSK. Hãy tự chọn cấp.', "Couldn't load the HSK list. Please pick a level.") : L('Đang tra cấp HSK…', 'Looking up the HSK level…'))
+    : ph ? L(han + ' không có riêng trong danh sách, nhưng nằm trong ' + ph + ' (HSK ' + l + '). Gợi ý: nhóm HSK ' + l + '.', han + " isn't listed by itself, but it's part of " + ph + ' (HSK ' + l + '). Suggested group: HSK ' + l + '.')
     : l ? L(han + ' có trong danh sách HSK ' + l + ', thẻ sẽ vào nhóm HSK ' + l + '.', han + ' is on the HSK ' + l + ' list, so it goes in HSK ' + l + '.')
     : L(han + ' không có trong danh sách HSK 1–6, thẻ sẽ vào nhóm Ngoài HSK.', han + " isn't on any HSK 1–6 list, so it goes in the “Not in HSK” group.");
 }
