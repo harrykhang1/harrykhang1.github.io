@@ -158,15 +158,25 @@ header p { margin: 0; color: var(--muted); }
 .btn.go-auto { color: var(--bg); background: var(--ink); border-color: var(--ink); }
 .auto { position: fixed; inset: 0; z-index: 50; background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.auto-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.auto-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; min-height: 0; overflow: auto; }
-.auto-main .han { font-size: clamp(5rem, 30vw, 14rem); }
-.auto-main.back .han { font-size: clamp(3.5rem, 18vw, 9rem); color: var(--red); }
-.auto-main .pinyin { font-size: clamp(2rem, 9vw, 4rem); }
-.auto-main .meaning { font-size: clamp(1.5rem, 7vw, 3rem); max-width: 18ch; }
-.auto-main .ftitle { font-size: clamp(1.3rem, 6vw, 2rem); }
-.auto-main .rules { max-width: 520px; }
-.auto-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 12px 0; }
+.auto-top { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8125rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; flex: none; }
+.auto-top .sp { flex: 1; }
+.auto-top .btn.small { min-height: 34px; padding: 4px 12px; letter-spacing: 0; text-transform: none; font-size: .8125rem; }
+/* The card's text is sized to the space really left on screen (fitAuto), so nothing is cut off in portrait or landscape. */
+.auto-main { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 100px; }
+.auto-fit { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .05em; line-height: 1.15; }
+.auto-fit > * { margin: 0; }
+.auto-fit .han { font-size: 1em; white-space: nowrap; line-height: 1.1; }
+.auto-fit .ftitle { font-size: .2em; white-space: nowrap; }
+.back .auto-fit .han { font-size: .52em; color: var(--red); }
+.auto-fit .pinyin { font-size: .24em; white-space: nowrap; }
+.auto-fit .meaning { font-size: .19em; max-width: 24em; text-wrap: balance; }
+.auto-fit.is-rule .han { font-size: .3em; }
+.auto-fit .rules { font-size: .085em; width: auto; max-width: 30em; gap: .5em; }
+.auto-fit .rules li { padding: .5em .9em; border-radius: .9em; column-gap: .8em; }
+.auto-fit .rules .say { font-size: 1.6em; }
+.auto-fit .rules .when { font-size: 1em; }
+.auto-fit .rules .ex { font-size: .9em; }
+.auto-bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0 0; flex: none; }
 .auto-bar i { display: block; height: 100%; width: 0; background: var(--red); }
 .auto-ctl { display: flex; justify-content: center; gap: 10px; }
 .auto-setup { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 420px; width: 100%; margin: 0 auto; }
@@ -316,13 +326,12 @@ header p { margin: 0; color: var(--muted); }
     </div>
   </div>
   <div id="autoRun" hidden style="display:contents">
-    <div class="auto-top"><span id="autoStage"></span><span id="autoCount"></span></div>
-    <div class="auto-main" id="autoMain"></div>
-    <div class="auto-bar"><i id="autoFill"></i></div>
-    <div class="auto-ctl">
+    <div class="auto-top"><span id="autoStage"></span><span id="autoCount"></span><span class="sp"></span>
       <button type="button" class="btn small" id="autoPause" data-en="Pause">Tạm dừng</button>
       <button type="button" class="btn small" id="autoStop" data-en="Stop">Dừng</button>
     </div>
+    <div class="auto-main" id="autoMain"></div>
+    <div class="auto-bar"><i id="autoFill"></i></div>
   </div>
 </div>
 <script>
@@ -764,10 +773,11 @@ document.addEventListener('visibilitychange', function () { if (A.running && doc
 function showAutoCard() {
   var w = WORDS[order[A.apos]];
   autoMain.innerHTML = ''; autoMain.className = 'auto-main' + (A.side === 'back' ? ' back' : '');
+  var fit = document.createElement('div'); fit.className = 'auto-fit' + (w && w.rule ? ' is-rule' : ''); autoMain.appendChild(fit);
   document.getElementById('autoStage').textContent = A.side === 'front' ? L('Hán tự', 'Characters') : L('Đáp án', 'Answer');
   document.getElementById('autoCount').textContent = (A.apos + 1) + ' / ' + order.length;
   if (!w) return;
-  function add(cls, text, lang) { var d = document.createElement('div'); d.className = cls; d.textContent = text; if (lang) d.lang = lang; autoMain.appendChild(d); return d; }
+  function add(cls, text, lang) { var d = document.createElement('div'); d.className = cls; d.textContent = text; if (lang) d.lang = lang; fit.appendChild(d); return d; }
   if (A.side === 'front') {
     if (w.rule) add('ftitle', L(w.title, w.titleEn));
     add('han', w.han, 'zh-Hans');
@@ -781,13 +791,33 @@ function showAutoCard() {
         li.children[0].textContent = r.say; li.children[1].textContent = L(r.when, r.whenEn); li.children[2].textContent = r.ex;
         ol.appendChild(li);
       });
-      autoMain.appendChild(ol);
+      fit.appendChild(ol);
     } else {
       add('pinyin', w.pinyin);
       add('meaning', L(w.vi, w.en));
     }
   }
+  fitAuto();
 }
+/* Biggest text size at which the whole card fits between the top bar and the progress bar. */
+function autoFits() {
+  var f = autoMain.firstChild; if (!f) return true;
+  return f.offsetHeight <= autoMain.clientHeight && f.scrollWidth <= autoMain.clientWidth + 1;
+}
+function fitAuto() {
+  if (auto.hidden || !autoMain.firstChild) return;
+  var lo = 8, hi = Math.max(lo, Math.min(autoMain.clientHeight, autoMain.clientWidth, 480));
+  autoMain.style.fontSize = hi + 'px';
+  if (autoFits()) return;
+  for (var i = 0; i < 16; i++) { var mid = (lo + hi) / 2; autoMain.style.fontSize = mid + 'px'; if (autoFits()) lo = mid; else hi = mid; }
+  autoMain.style.fontSize = Math.floor(lo * 0.97) + 'px';
+}
+var fitT = null;
+function refit() { clearTimeout(fitT); fitT = setTimeout(fitAuto, 60); }
+window.addEventListener('resize', refit);
+window.addEventListener('orientationchange', refit);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 function startSide(side) {
   A.side = side; A.total = A.left = (side === 'front' ? +tFront.value : +tBack.value) * 1000; A.last = Date.now();
   showAutoCard();
