@@ -8,15 +8,19 @@
 const V = '10.12.2';
 const OWNER_KEY = 'harry-sync-owner', DEV_KEY = 'harry-sync-device', LOG_KEY = 'harry-sync-deck-v1';
 
-export async function start(cfg) {
-  const FC = window.FC; if (!FC || !cfg || !cfg.firebase) return;
+/* env is only for a local test with stand-ins; on the page everything comes from the browser. */
+export async function start(cfg, env) {
+  env = env || {};
+  const win = env.window || window, document = env.document || win.document, localStorage = env.localStorage || win.localStorage;
+  const location = env.location || win.location;
+  const FC = win.FC; if (!FC || !cfg || !cfg.firebase) return;
   const params = new URLSearchParams(location.search);
   if (params.has('dongbo')) localStorage.setItem(OWNER_KEY, '1');
   const row = document.getElementById('syncRow'), txt = document.getElementById('syncText'), btn = document.getElementById('syncBtn');
   if (localStorage.getItem(OWNER_KEY) !== '1') return;   // hidden for everyone else
   row.hidden = false;
 
-  const [{ initializeApp }, A, F] = await Promise.all([
+  const [{ initializeApp }, A, F] = env.firebase || await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
@@ -77,7 +81,7 @@ export async function start(cfg) {
       await F.setDoc(ref, { devices: { [dev]: { days: st.days, learned: st.learned, t: Date.now() } }, deck: log }, { merge: true });
     } catch (e) { show(e && e.code === 'permission-denied' ? 'denied' : 'err'); }
   }
-  window.FCSync = { dirty() { if (!ref) { diffStore(); return; } clearTimeout(timer); timer = setTimeout(push, 4000); } };
+  win.FCSync = { dirty() { if (!ref) { diffStore(); return; } clearTimeout(timer); timer = setTimeout(push, 4000); } };
 
   A.onAuthStateChanged(auth, u => {
     user = u; if (unsub) { unsub(); unsub = null; } ref = null;
@@ -94,5 +98,5 @@ export async function start(cfg) {
     }, e => show(e && e.code === 'permission-denied' ? 'denied' : 'err'));
     push();
   });
-  window.addEventListener('pagehide', () => { if (ref) push(); });
+  win.addEventListener('pagehide', () => { if (ref) push(); });
 }
