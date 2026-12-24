@@ -181,9 +181,21 @@ header p { margin: 0; color: var(--muted); }
 .auto-bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0 0; flex: none; }
 .auto-bar i { display: block; height: 100%; width: 0; background: var(--red); }
 .auto-ctl { display: flex; justify-content: center; gap: 10px; }
-.auto-setup { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 420px; width: 100%; margin: 0 auto; }
+.auto-setup { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 18px; max-width: 420px; width: 100%; margin: 0 auto; padding: 4px 2px; }
+/* Centred when there is room; starts at the top and scrolls when the screen is short. */
+.auto-setup > :first-child { margin-top: auto; }
+.auto-setup > :last-child { margin-bottom: auto; }
+.auto-fields { display: grid; grid-template-columns: 1fr; gap: 18px; }
 .auto-setup h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; margin: 0; }
 .auto-setup p { margin: 0; color: var(--muted); }
+@media (max-height: 520px) and (min-width: 540px) {
+  .auto-setup { max-width: 680px; gap: 10px; }
+  .auto-setup h2 { font-size: 1.35rem; }
+  .auto-setup p { font-size: .875rem; }
+  .auto-fields { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .auto-setup .field { gap: 4px; font-size: .9375rem; }
+  .auto-setup .field select { min-height: 42px; padding: 8px 10px; }
+}
 .field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
 .field small { font-weight: 400; color: var(--muted); }
 .field select, .field input { font: inherit; font-weight: 500; font-size: 1.05rem; color: var(--ink); background: var(--tile); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 46px; width: 100%; }
@@ -318,10 +330,12 @@ header p { margin: 0; color: var(--muted); }
   <div class="auto-setup" id="autoSetup">
     <h2 data-en="Hands-off mode">Tự chạy</h2>
     <p data-en="Cards play on their own: the characters first, then the answer, then the next card. It loops until you stop it.">Thẻ tự chạy: hiện chữ Hán trước, rồi đáp án, rồi sang thẻ sau. Chạy lặp lại cho đến khi bạn dừng.</p>
+    <div class="auto-fields">
     <label class="field"><span data-en="Characters only for">Chỉ hiện chữ Hán trong</span>
       <select id="tFront"><option value="5">5 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="30">30 giây</option><option value="60">1 phút</option></select></label>
     <label class="field"><span data-en="Then show the answer for">Rồi hiện đáp án trong</span>
       <select id="tBack"><option value="5">5 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="30">30 giây</option></select></label>
+    </div>
     <div class="auto-ctl">
       <button type="button" class="btn" id="autoClose0" data-en="Close">Đóng</button>
       <button type="button" class="btn primary" id="autoStart" data-en="▶ Start">▶ Bắt đầu</button>
@@ -748,10 +762,11 @@ listenBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.
 /* ---------- Hands-off mode (Tự chạy) ---------- */
 var auto = document.getElementById('auto'), autoMain = document.getElementById('autoMain'), autoFill = document.getElementById('autoFill');
 var tFront = document.getElementById('tFront'), tBack = document.getElementById('tBack');
-var autoPrefs = { front: 15, back: 10 };
-try { var ap = JSON.parse(localStorage.getItem('harry-flashcards-auto') || 'null'); if (ap && ap.front && ap.back) autoPrefs = ap; } catch (e) {}
+/* Defaults 30 s / 15 s. The storage key changed so older saved times (15 s / 10 s) don't override the new defaults. */
+var autoPrefs = { front: 30, back: 15 };
+try { var ap = JSON.parse(localStorage.getItem('harry-flashcards-auto-v2') || 'null'); if (ap && ap.front && ap.back) autoPrefs = ap; } catch (e) {}
 tFront.value = String(autoPrefs.front); tBack.value = String(autoPrefs.back);
-if (!tFront.value) tFront.value = '15'; if (!tBack.value) tBack.value = '10';
+if (!tFront.value) tFront.value = '30'; if (!tBack.value) tBack.value = '15';
 var A = { running: false, paused: false, side: 'front', apos: 0, left: 0, total: 0, last: 0, tick: null, lock: null };
 function autoLabels() {
   Array.prototype.forEach.call(document.querySelectorAll('#tFront option, #tBack option'), function (o) {
@@ -836,7 +851,7 @@ function autoStep() {
 function startAutoRun() {
   if (!WORDS.length) return;
   autoPrefs = { front: +tFront.value, back: +tBack.value };
-  try { localStorage.setItem('harry-flashcards-auto', JSON.stringify(autoPrefs)); } catch (e) {}
+  try { localStorage.setItem('harry-flashcards-auto-v2', JSON.stringify(autoPrefs)); } catch (e) {}
   document.getElementById('autoSetup').hidden = true; document.getElementById('autoRun').hidden = false;
   var el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
