@@ -311,7 +311,7 @@ function showResult() {
     if (st === 'no') add('<ul class="notes"><li>' + (j.like ? L('Chữ bạn viết giống ', 'What you drew looks like ') + '<b lang="zh-Hans">' + j.like + '</b>. ' : '') + L('Chữ cần viết là ', 'The character is ') + '<b lang="zh-Hans">' + ch + '</b>' + L(' (nét mờ trong ô).', ' (the faint one in the square).') + '</li></ul>');
     else add('<ul class="notes">' + notes(j).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>');
     if (all && multi) { var good = cells.filter(function (x) { return x.res.state === 'ok'; }).length; add('<h2>' + L('Cả từ: đúng ' + good + ' / ' + cells.length + ' chữ', 'Whole word: ' + good + ' of ' + cells.length + ' correct') + '</h2>'); }
-    r.appendChild(row([!all && btn(L('Chữ tiếp theo', 'Next character'), function () { at = nx; tip(''); refresh(); }, true), btn(L('Viết lại chữ này', 'Draw it again'), again, all && st !== 'ok'),
+    r.appendChild(row([!all && btn(L('Chữ tiếp theo', 'Next character'), function () { at = nx; tip(''); refresh(); }, st !== 'no'), btn(L('Viết lại chữ này', 'Draw it again'), again, st === 'no' || (all && st !== 'ok')),
       all && multi && btn(L('Viết lại cả từ', 'Whole word again'), function () { cells = cells.map(newCell); at = 0; tip(''); refresh(); }), st !== 'ok' && btn(L('Xem nét mờ', 'Show guidelines'), function () { var i = at; setMode('guide'); at = i; refresh(); })]));
     return;
   }

@@ -138,7 +138,7 @@ function twin(c, U) {
   if (U.length !== 2 || '八人入'.indexOf(c) < 0) return 0;
   var a = U[0], b = U[1]; if (b[0] + b[2 * K - 2] < a[0] + a[2 * K - 2]) { a = U[1]; b = U[0]; }
   var gap = 9; for (var i = 0; i < 2 * K; i += 2) gap = Math.min(gap, Math.hypot(a[i] - b[0], a[i + 1] - b[1]), Math.hypot(b[i] - a[0], b[i + 1] - a[1]));
-  return c === '八' ? (gap < 0.14 ? 0.07 : 0) : (gap > 0.24 ? 0.07 : 0);
+  return c === '八' ? (gap < 0.14 ? 0.07 : 0) : (gap > 0.24 ? 0.07 : 0) + (c === '入' && Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.1 ? 0.03 : 0);
 }
 /* Quick first pass: greedy pairing. */
 function quick(U, m, best) {
