@@ -479,6 +479,20 @@ var BUILTIN = [
 
   { hsk: 1, han: '再见',   pinyin: 'zàijiàn',    vi: 'tạm biệt',                    en: 'goodbye' },
 
+  /* HSK1 Bài 4: 她是我的汉语老师 */
+  { hsk: 1, han: '朋友',   pinyin: 'péngyou',    vi: 'bạn bè',                      en: 'friend' },
+  { hsk: 1, han: '同学',   pinyin: 'tóngxué',    vi: 'bạn cùng lớp',                en: 'classmate' },
+  { hsk: 1, han: '她',     pinyin: 'tā',         vi: 'cô ấy, bà ấy',                en: 'she, her' },
+  { hsk: 1, han: '他',     pinyin: 'tā',         vi: 'anh ấy, ông ấy',              en: 'he, him' },
+  { hsk: 1, han: '谁',     pinyin: 'shéi',       vi: 'ai',                          en: 'who' },
+  { hsk: 1, han: '哪',     pinyin: 'nǎ',         vi: 'nào, cái nào',                en: 'which' },
+  { hsk: 1, han: '汉语',   pinyin: 'Hànyǔ',      vi: 'tiếng Trung Quốc',            en: 'Chinese (language)' },
+  { hsk: 1, han: '呢',     pinyin: 'ne',         vi: 'trợ từ nghi vấn, thường đặt cuối câu', en: 'question particle, usually at the end of a sentence' },
+  { hsk: 1, han: '的',     pinyin: 'de',         vi: 'trợ từ: của',                 en: "particle: 's, of" },
+  { hsk: 1, han: '本',     pinyin: 'běn',        vi: 'lượng từ: quyển, tập, sổ',    en: 'measure word for books' },
+  { hsk: 1, han: '个',     pinyin: 'gè',         vi: 'lượng từ: cái, con, quả',     en: 'general measure word' },
+  { hsk: 1, han: '书',     pinyin: 'shū',        vi: 'sách',                        en: 'book' },
+
   /* A rule card: the front shows a title over a big character, the back lists the rules. */
   { hsk: 1, rule: true, han: '不', title: 'Biến điệu của', titleEn: 'Tone changes of',
     rules: [
@@ -495,8 +509,17 @@ try { var raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (raw &
 function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} if (window.FCSync) window.FCSync.dirty(); }
 BUILTIN.forEach(function (w) { w.id = 'b:' + (w.rule ? 'rule:' : '') + w.han; });
 var WORDS = [];
+/* A word you added yourself can later become a built-in card too. Then only your own card shows, with its meaning and progress;
+   if the built-in one was reviewed more recently, that progress moves over to yours. */
+function sameWord(a, b) { var x = pyKey(a.pinyin || ''), y = pyKey(b.pinyin || ''); return !a.rule && !b.rule && a.han === b.han && (!x || !y || x === y); }
+function ownCopy(w) { return store.added.filter(function (a) { return sameWord(a, w); })[0]; }
+function newerSrs(from, to) { var e = srs && srs[from]; if (e && (!srs[to] || (e.t || 0) > (srs[to].t || 0))) srs[to] = Object.assign({}, e); }
 function buildWords() {
-  WORDS = BUILTIN.filter(function (w) { return store.hidden.indexOf(w.id) < 0; }).concat(store.added);
+  WORDS = BUILTIN.filter(function (w) {
+    if (store.hidden.indexOf(w.id) >= 0) return false;
+    var mine = ownCopy(w); if (mine) newerSrs(w.id, mine.id);
+    return !mine;
+  }).concat(store.added);
 }
 buildWords();
 
@@ -542,6 +565,7 @@ var SRS_KEY = 'harry-flashcards-srs-v1';
 var STEPS = [1, 3, 7, 16, 35];
 var srs = {};
 try { srs = JSON.parse(localStorage.getItem(SRS_KEY) || '{}') || {}; } catch (e) { srs = {}; }
+buildWords();   // again, now that the progress is loaded
 var DAY_SHIFT = (function () { var m = /[?&]test-day=(-?\d+)/.exec(location.search); return m ? +m[1] : 0; })();
 function NOW() { return Date.now() + DAY_SHIFT * 864e5; }
 function saveSrs() { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) {} if (window.FCSync) window.FCSync.dirty(); }
@@ -795,7 +819,12 @@ function buildList() {
   markCurrent();
 }
 function deleteWord(w) {
-  if (w.id.indexOf('u:') === 0) store.added = store.added.filter(function (x) { return x.id !== w.id; });
+  if (w.id.indexOf('u:') === 0) {
+    store.added = store.added.filter(function (x) { return x.id !== w.id; });
+    /* Deleting your own copy of a built-in word deletes the word: the built-in card stays hidden until you bring it back. */
+    BUILTIN.forEach(function (b) { if (sameWord(b, w) && !ownCopy(b)) { newerSrs(w.id, b.id); if (store.hidden.indexOf(b.id) < 0) store.hidden.push(b.id); } });
+    saveSrs();
+  }
   else if (store.hidden.indexOf(w.id) < 0) store.hidden.push(w.id);
   saveStore();
   var cur = WORDS[order[pos]];
@@ -887,7 +916,7 @@ function zhVoice() {
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 /* Human recordings from Audio-CMN (CC BY-SA 4.0), one file per word in audio/. Words with no recording,
    such as ones you add yourself, use the browser's voice. */
-var AUDIO = "不|不客气|中国|人|什么|你好|再见|军人|农民|加拿大|医生|叫|名字|吗|商人|学生|对不起|工人|您|我|我们|日本|是|李月|没关系|法国|美国|老师|职员|英国|谢谢|越南|这|那|韩国".split('|');
+var AUDIO = "不|不客气|中国|人|什么|你好|再见|军人|农民|加拿大|医生|叫|名字|吗|商人|学生|对不起|工人|您|我|我们|日本|是|李月|没关系|法国|美国|老师|职员|英国|谢谢|越南|这|那|韩国|朋友|同学|她|他|谁|哪|汉语|呢|的|本|个|书".split('|');
 var player = null;
 function speakCurrent() {
   var w = WORDS[order[pos]]; if (!w) return;
