@@ -276,8 +276,8 @@ function renderStrip() {
 }
 function refresh() {
   var c = cur(), g = guided();
-  $('lede').textContent = word ? (g ? L('Viết theo nét mờ. Chấm xanh là chỗ bắt đầu nét tiếp theo.', 'Trace the faint strokes. The green dot is where the next one starts.') : L('Nhớ lại rồi viết vào ô, xong bấm Kiểm tra.', 'Draw it from memory, then press Submit.'))
-    : L('Viết một chữ vào ô rồi bấm Kiểm tra, hoặc tìm một từ để luyện.', 'Draw a character and press Submit, or find a word to practice.');
+  $('lede').textContent = L('Viết một chữ vào ô rồi bấm Kiểm tra, hoặc tìm một từ để luyện.', 'Draw a character and press Submit, or find a word to practice.');
+  var wr = document.querySelector('.wrap').classList; wr.toggle('locked', !!word); wr.toggle('multi', cells.length > 1);
   $('lock').hidden = !word;
   if (word) {
     var done = cells.every(function (x) { return x.res; }), h = $('lkHan'); h.hidden = !(g || done); h.textContent = word.han;
@@ -289,7 +289,7 @@ function refresh() {
   $('bNext').hidden = !!word; $('bNext').textContent = L('+ Chữ', '+ Next'); $('bNext').setAttribute('aria-label', L('Viết thêm chữ tiếp theo của từ', 'Add the next character of the word')); $('bNext').disabled = !c.s.length || cells.length >= 6;
   $('bGo').hidden = g;
   /* guided: the line under the square counts strokes, unless it is explaining a wrong one */
-  if (g && !bad) { var m = model && model.by[target()]; tip(m && !c.done ? L('Nét ' + (c.s.length + 1) + ' / ' + m.n, 'Stroke ' + (c.s.length + 1) + ' of ' + m.n) : ''); }
+  if (g && !bad) { var m = model && model.by[target()]; tip(m && !c.done ? L('Nét ' + (c.s.length + 1) + ' / ' + m.n + ', bắt đầu từ chấm xanh', 'Stroke ' + (c.s.length + 1) + ' of ' + m.n + ', starting at the green dot') : ''); }
   renderStrip(); showResult(); draw();
 }
 function btn(t, f, p) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (p ? ' primary' : ''); b.textContent = t; b.addEventListener('click', f); return b; }
