@@ -110,7 +110,7 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
 .credit a { color: inherit; }
 @media (min-width: 900px) {
   .wrap { --pad: min(100%, 460px, max(300px, calc(100svh - 330px))); max-width: 980px; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: "head head" "work res" "find res" "cred cred"; column-gap: 40px; grid-template-rows: auto auto 1fr auto; }
-  header { grid-area: head; } .work { grid-area: work; } .side { grid-area: res; } .find { grid-area: find; justify-self: center; width: var(--pad); } .credit { grid-area: cred; }
+  header { grid-area: head; } .work { grid-area: work; align-items: flex-start; } .side { grid-area: res; } .find { grid-area: find; justify-self: start; width: var(--pad); } .credit { grid-area: cred; }
 }
 </style>
 </head>
@@ -157,7 +157,7 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
 
   <p class="credit">Nét chữ: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a> qua Hanzi Writer (Arphic Public License). Nghĩa tiếng Việt: <a href="https://github.com/ph0ngp/CVDICT">CVDICT</a> của Phong Phan (CC BY-SA 4.0). Từ điển: <a href="https://cc-cedict.org/">CC-CEDICT</a> (CC BY-SA 4.0), độ thông dụng từ <a href="https://github.com/fxsjy/jieba">jieba</a> (MIT). Đã rút gọn. <a href="LICENSES.txt">Giấy phép</a></p>
 </main>
-<script src="recog.js"></script>
-<script src="app.js"></script>
+<script src="recog.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

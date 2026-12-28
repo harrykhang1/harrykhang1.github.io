@@ -130,8 +130,16 @@ Model.prototype.compare = function (U, m) {
   var b = matchAny(V, m.s, vl, m.len); if (b.cost < a.cost) a = b; else { V = U; vl = ul; }
   var res = { c: m.c, cost: a.cost, map: a.map, joined: 0, groups: null };
   if (U.length < m.n) { var g = matchJoined(V, m.s, vl, m.len, {}); if (g.joined && g.cost < a.cost * 0.92) { res.cost = g.cost; res.groups = g.groups; res.joined = g.joined; } }
+  res.cost += twin(m.c, U);
   return res;
 };
+/* 八 and 人 have the same two strokes; what tells them apart is whether they touch. A plain ∧ is 人. */
+function twin(c, U) {
+  if (U.length !== 2 || '八人入'.indexOf(c) < 0) return 0;
+  var a = U[0], b = U[1]; if (b[0] + b[2 * K - 2] < a[0] + a[2 * K - 2]) { a = U[1]; b = U[0]; }
+  var gap = 9; for (var i = 0; i < 2 * K; i += 2) gap = Math.min(gap, Math.hypot(a[i] - b[0], a[i + 1] - b[1]), Math.hypot(b[i] - a[0], b[i + 1] - a[1]));
+  return c === '八' ? (gap < 0.14 ? 0.07 : 0) : (gap > 0.24 ? 0.07 : 0);
+}
 /* Quick first pass: greedy pairing. */
 function quick(U, m, best) {
   var T = m.s, n = U.length, k = T.length, used = new Uint8Array(k), sum = 0, i, j;
