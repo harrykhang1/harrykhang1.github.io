@@ -59,7 +59,6 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
 .lock { display: flex; flex-direction: column; gap: 10px; }
 .lock .top { display: flex; align-items: flex-start; gap: 10px; }
 .lock .what { flex: 1; min-width: 0; }
-.lock .han { font-family: var(--font-han); font-weight: 700; font-size: 1.9rem; line-height: 1.15; }
 .lock .py { font-weight: 700; font-size: 1.25rem; line-height: 1.25; }
 .lock .mean { color: var(--muted); font-size: .9375rem; line-height: 1.35; }
 .icon { flex: none; border: 1.5px solid var(--line); background: var(--tile); border-radius: 999px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; font-weight: 700; font-size: .9375rem; }
@@ -159,7 +158,7 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
   <section class="work">
     <div class="lock" id="lock" hidden>
       <div class="top">
-        <div class="what"><div class="han" id="lkHan" lang="zh-Hans"></div><div class="py" id="lkPy"></div><div class="mean" id="lkMean"></div></div>
+        <div class="what"><div class="py" id="lkPy"></div><div class="mean" id="lkMean"></div></div>
         <button type="button" class="icon" id="lkSay" aria-label="Nghe" data-en-label="Listen">🔊</button>
         <button type="button" class="icon" id="lkExit" data-en="Exit">Thoát</button>
       </div>
@@ -199,6 +198,6 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
   <p class="credit">Nét chữ: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a> qua Hanzi Writer (Arphic Public License). Nghĩa tiếng Việt: <a href="https://github.com/ph0ngp/CVDICT">CVDICT</a> của Phong Phan (CC BY-SA 4.0). Từ điển: <a href="https://cc-cedict.org/">CC-CEDICT</a> (CC BY-SA 4.0), độ thông dụng từ <a href="https://github.com/fxsjy/jieba">jieba</a> (MIT). Đã rút gọn. <a href="LICENSES.txt">Giấy phép</a></p>
 </main>
 <script src="recog.js?v=3"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

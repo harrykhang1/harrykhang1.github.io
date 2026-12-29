@@ -177,7 +177,7 @@ function judge(strokes, c, list) {
   var m = model.by[c]; if (!m) return null;
   var U = R.prep(strokes), r = model.compare(U, m), n = U.length, best = 9, bc = null, i;
   list.forEach(function (x) { if (x.c !== c && x.raw < best) { best = x.raw; bc = x.c; } });
-  var j = { m: m, c: c, cost: r.cost, drawn: n, missing: [], extra: [], order: [], rev: 0, joined: r.joined, like: null, state: 'no' };
+  var j = { m: m, c: c, size: sizeOf(strokes, m), cost: r.cost, drawn: n, missing: [], extra: [], order: [], rev: 0, joined: r.joined, like: null, state: 'no' };
   if (r.groups) r.groups.forEach(function (g, i) { if (!g.length) j.extra.push(i); });
   else {
     var used = {}; r.map.forEach(function (k, i) { if (k < 0) j.extra.push(i); else used[k] = i; });
@@ -194,6 +194,10 @@ function judge(strokes, c, list) {
   if (j.state === 'no') { j.order = []; j.rev = 0; j.missing = []; j.extra = []; }
   return j;
 }
+/* How big the drawing is next to the character's own standard size (the faint outline in guided mode): longest side against longest side,
+   so 口 and 一 are held to their own size. Only a note, never part of right or wrong. Below SMALL or above BIG it is worth a word. */
+var SMALL = 0.75, BIG = 1.3;
+function sizeOf(strokes, m) { return placeOver(strokes, m).k / HOME.k; }
 /* Strokes that were drawn out of turn: the ones outside the longest run that is in order. */
 function offOrder(a) {
   var n = a.length, l = [], p = [], b = 0, i, k;
@@ -211,6 +215,10 @@ function notes(j) {
   if (j.order.length) out.push(L('Thứ tự nét chưa đúng. Số vàng là thứ tự chuẩn của nét bị lệch.', 'Stroke order is off. Yellow numbers show where those strokes belong.'));
   if (j.rev) out.push(L(j.rev + ' nét viết ngược chiều.', j.rev + (j.rev > 1 ? ' strokes were' : ' stroke was') + ' drawn backwards.'));
   if (!out.length) out.push(n === 1 ? L('Đúng 1 nét.', 'Right: 1 stroke.') : L('Đủ ' + n + ' nét, đúng thứ tự.', 'All ' + n + ' strokes, in the right order.'));
+  if (!j.missing.length && !j.extra.length) {
+    if (j.size < SMALL) out.push(L('Chữ còn hơi nhỏ, viết to hơn một chút.', 'A bit small. Write it a little bigger.'));
+    else if (j.size > BIG) out.push(L('Chữ hơi to, viết nhỏ lại một chút.', 'A bit big. Write it a little smaller.'));
+  }
   return out;
 }
 
@@ -281,7 +289,6 @@ function refresh() {
   var wr = document.querySelector('.wrap').classList; wr.toggle('locked', !!word); wr.toggle('multi', cells.length > 1);
   $('lock').hidden = !word;
   if (word) {
-    var done = cells.every(function (x) { return x.res; }), h = $('lkHan'); h.hidden = !(g || done); h.textContent = word.han;
     $('lkPy').textContent = word.py; $('lkMean').textContent = mean(word);
     $('mBlind').setAttribute('aria-pressed', !g); $('mGuide').setAttribute('aria-pressed', g);
   }
@@ -290,7 +297,7 @@ function refresh() {
   $('bNext').hidden = !!word; $('bNext').textContent = L('+ Chữ', '+ Next'); $('bNext').setAttribute('aria-label', L('Viết thêm chữ tiếp theo của từ', 'Add the next character of the word')); $('bNext').disabled = !c.s.length || cells.length >= 6;
   $('bGo').hidden = g;
   /* guided: the line under the square counts strokes, unless it is explaining a wrong one */
-  if (g && !bad) { var m = model && model.by[target()]; tip(m && !c.done ? L('Nét ' + (c.s.length + 1) + ' / ' + m.n + ', bắt đầu từ chấm xanh', 'Stroke ' + (c.s.length + 1) + ' of ' + m.n + ', starting at the green dot') : ''); }
+  if (g && !bad) { var m = model && model.by[target()]; tip(m && !c.done ? L('Nét ' + (c.s.length + 1) + ' / ' + m.n, 'Stroke ' + (c.s.length + 1) + ' of ' + m.n) : ''); }
   renderStrip(); showResult(); draw(); markCurrent();
 }
 function btn(t, f, p) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (p ? ' primary' : ''); b.textContent = t; b.addEventListener('click', f); return b; }
