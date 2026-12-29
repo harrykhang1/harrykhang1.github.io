@@ -111,13 +111,39 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
 .find input::placeholder { color: var(--muted); opacity: 1; }
 .find input:focus { outline: 3px solid var(--soft); border-color: var(--ink); }
 .find .msg { margin: 0; color: var(--muted); font-size: .9375rem; }
+/* The flashcard words, pinyin and meaning only: the characters stay out so the list can't give them away. */
+.right { display: contents; }
+.words-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.words-box h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1.2; margin: 0; }
+.words-box .msg { margin: 0; color: var(--muted); font-size: .9375rem; }
+#levels { display: flex; flex-direction: column; gap: 10px; }
+#levels:empty { display: none; }
+.level { background: var(--tile); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
+.level summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; font-weight: 700; font-size: 1.05rem; }
+.level summary::-webkit-details-marker { display: none; }
+.level summary .n { font-weight: 500; color: var(--muted); font-size: .875rem; margin-left: auto; }
+.level summary .chev { color: var(--muted); }
+.level[open] summary .chev { transform: rotate(180deg); }
+.level summary:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.words { list-style: none; margin: 0; padding: 0 8px 8px; }
+.words li + li { border-top: 1px solid var(--line); }
+.words button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 48px; display: flex; flex-direction: column; justify-content: center; padding: 10px; border-radius: 12px; overflow-wrap: anywhere; }
+.words button:hover, .words button[aria-current="true"] { background: var(--bg); }
+.words button[aria-current="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.words button:focus-visible { outline: 2px solid var(--ink); }
+.words button:disabled { cursor: default; opacity: .55; background: none; }
+.words .wp { font-weight: 500; line-height: 1.3; }
+.words .wm { color: var(--muted); font-size: .9375rem; line-height: 1.3; }
+.words .mine { font-size: .6875rem; font-weight: 700; color: var(--muted); margin-left: 6px; }
 .credit { font-size: .72rem; color: var(--muted); margin: 8px 0 0; }
 .credit a { color: inherit; }
+/* Phone: square, result, search, list. Computer: the result and the list share the right column. */
+@media (max-width: 899.98px) { .find { order: 1; } .words-box { order: 2; } .credit { order: 3; } }
 @media (min-width: 900px) {
   .wrap, .wrap.locked { --pad: min(100%, 460px, max(300px, calc(100svh - 330px))); }
   .wrap.multi, .wrap.locked.multi { --pad: min(100%, 460px, max(280px, calc(100svh - 394px))); }
-  .wrap { max-width: 980px; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: "head head" "work res" "find res" "cred cred"; column-gap: 40px; grid-template-rows: auto auto 1fr auto; }
-  header { grid-area: head; } .work { grid-area: work; align-items: flex-start; } .side { grid-area: res; } .find { grid-area: find; justify-self: start; width: var(--pad); } .credit { grid-area: cred; }
+  .wrap { max-width: 980px; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: "head head" "work right" "find right" "cred cred"; column-gap: 40px; grid-template-rows: auto auto 1fr auto; }
+  header { grid-area: head; } .work { grid-area: work; align-items: flex-start; } .right { grid-area: right; display: flex; flex-direction: column; gap: 20px; min-width: 0; } .side:not(:has(.res:not([hidden]))) { display: none; } .find { grid-area: find; justify-self: start; width: var(--pad); } .credit { grid-area: cred; }
 }
 </style>
 </head>
@@ -153,11 +179,19 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
     </div>
   </section>
 
-  <div class="side"><section class="res" id="res" aria-live="polite" hidden></section></div>
+  <div class="right">
+    <div class="side"><section class="res" id="res" aria-live="polite" hidden></section></div>
+    <section class="words-box" aria-labelledby="listTitle">
+      <h2 id="listTitle" data-en="My words">Từ đã học</h2>
+      <p class="msg" id="listMsg"></p>
+      <div id="levels"></div>
+      <button type="button" class="btn" id="listRetry" data-en="Try again" hidden>Thử lại</button>
+    </section>
+  </div>
 
   <section class="find">
     <form id="form" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-      placeholder="Tìm từ: 朋友, pengyou, bạn" data-en-ph="Find a word: 朋友, pengyou, friend" aria-label="Tìm một từ để luyện viết" data-en-label="Find a word to practice"><button type="submit" class="btn" data-en="Find">Tìm</button></form>
+      placeholder="Tìm chữ Hán, pinyin, nghĩa" data-en-ph="Hanzi, pinyin or meaning" aria-label="Tìm một từ để luyện viết" data-en-label="Find a word to practice"><button type="submit" class="btn" data-en="Find">Tìm</button></form>
     <p class="msg" id="msg" aria-live="polite" hidden></p>
     <div class="cands" id="sug"></div>
   </section>
@@ -165,6 +199,6 @@ header p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.4
   <p class="credit">Nét chữ: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a> qua Hanzi Writer (Arphic Public License). Nghĩa tiếng Việt: <a href="https://github.com/ph0ngp/CVDICT">CVDICT</a> của Phong Phan (CC BY-SA 4.0). Từ điển: <a href="https://cc-cedict.org/">CC-CEDICT</a> (CC BY-SA 4.0), độ thông dụng từ <a href="https://github.com/fxsjy/jieba">jieba</a> (MIT). Đã rút gọn. <a href="LICENSES.txt">Giấy phép</a></p>
 </main>
 <script src="recog.js?v=3"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

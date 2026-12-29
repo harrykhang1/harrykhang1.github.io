@@ -245,10 +245,11 @@ function pickFree(k) {
 }
 
 /* ---------- Locked on a word ---------- */
-function lockOn(e, m) {
+/* secret: picked from the pinyin list, so the characters stay out of the address too */
+function lockOn(e, m, secret) {
   word = e; if (m) mode = m; cells = Array.from(e.han).map(newCell); at = 0; free = null; bad = null; tip('');
   Array.from(e.han).forEach(function (c) { loadOutline(c).then(function () { draw(); }); });
-  try { history.replaceState(null, '', '#' + encodeURIComponent(e.han)); } catch (x) {}
+  try { history.replaceState(null, '', secret ? location.pathname + location.search : '#' + encodeURIComponent(e.han)); } catch (x) {}
   refresh();
 }
 function exit() { word = null; cells = [newCell()]; at = 0; free = null; bad = null; tip(''); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} refresh(); }
@@ -290,7 +291,7 @@ function refresh() {
   $('bGo').hidden = g;
   /* guided: the line under the square counts strokes, unless it is explaining a wrong one */
   if (g && !bad) { var m = model && model.by[target()]; tip(m && !c.done ? L('Nét ' + (c.s.length + 1) + ' / ' + m.n + ', bắt đầu từ chấm xanh', 'Stroke ' + (c.s.length + 1) + ' of ' + m.n + ', starting at the green dot') : ''); }
-  renderStrip(); showResult(); draw();
+  renderStrip(); showResult(); draw(); markCurrent();
 }
 function btn(t, f, p) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (p ? ' primary' : ''); b.textContent = t; b.addEventListener('click', f); return b; }
 function row(bs) { var d = document.createElement('div'); d.className = 'row'; bs.forEach(function (b) { if (b) d.appendChild(b); }); return d; }
@@ -387,6 +388,56 @@ qEl.addEventListener('compositionstart', function () { composing = true; }); qEl
 qEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (composing || e.isComposing || e.keyCode === 229)) e.stopPropagation(); });
 $('form').addEventListener('submit', function (e) { e.preventDefault(); if (composing) return; clearTimeout(typeT); suggest().then(function (l) { if (l.length) choose(l[0]); }); });
 
+/* ---------- Words from the flashcards: pinyin and meaning only, tap one to write it from memory ----------
+   The deck is read from the flashcard page itself (its BUILTIN list), plus the words added or deleted there in this browser,
+   so a new card shows up here on its own. Same rules as buildWords() in flashcards/index.html. */
+var deck = null, deckBad = false, deckWords = [], openLevels = {}, STORE_KEY = 'harry-flashcards-v1';
+function loadDeck() {
+  return fetch('../flashcards/index.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('deck'); return r.text(); }).then(function (t) {
+    var a = t.indexOf('var BUILTIN = ['), b = t.indexOf('\n];', a); if (a < 0 || b < 0) throw new Error('deck');
+    deck = new Function('return ' + t.slice(a + 14, b + 2))(); deckBad = false;
+  }).catch(function () { deckBad = !deck; }).then(buildList);
+}
+function sameWord(a, b) { var x = pyKey(a.pinyin || ''), y = pyKey(b.pinyin || ''); return a.han === b.han && (!x || !y || x === y); }
+function noHan(s) { return String(s || '').replace(/\p{Script=Han}+/gu, '…').trim(); }
+function readWords() {
+  var st = { added: [], hidden: [] };
+  try { var raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (raw && raw.added && raw.hidden) st = raw; } catch (e) {}
+  var mine = st.added.filter(function (w) { return w && w.han; });
+  return (deck || []).filter(function (w) {
+    return !w.rule && st.hidden.indexOf('b:' + w.han) < 0 && !mine.some(function (m) { return sameWord(m, w); });
+  }).concat(mine).map(function (w) {
+    var h = (w.han.match(/\p{Script=Han}/gu) || []).join('');
+    return { id: w.id || 'b:' + w.han, own: !!w.id, hsk: w.hsk === 0 ? 0 : w.hsk || 1, han: h, py: noHan(w.pinyin) || (dict && h ? entry(h).py : ''), vi: noHan(w.vi), en: noHan(w.en) };
+  }).filter(function (w) { return w.han; });
+}
+function canWrite(h) { return !model || Array.from(h).every(function (c) { return model.by[c]; }); }
+function buildList() {
+  var box = $('levels'), levels = []; deckWords = readWords(); box.innerHTML = '';
+  $('listMsg').textContent = deckBad ? L('Không tải được danh sách từ.', "Couldn't load the word list.") : !deck ? L('Đang tải…', 'Loading…')
+    : deckWords.length ? L('Chọn một từ để viết theo trí nhớ.', 'Pick a word to write from memory.') : L('Chưa có từ nào trong thẻ ghi nhớ.', 'No words in your flashcards yet.');
+  $('listRetry').hidden = !deckBad;
+  deckWords.forEach(function (w) { if (levels.indexOf(w.hsk) < 0) levels.push(w.hsk); });
+  levels.sort(function (a, b) { return (a || 99) - (b || 99); });
+  levels.forEach(function (l) {
+    var d = document.createElement('details'), ul = document.createElement('ul'), items = deckWords.filter(function (w) { return w.hsk === l; });
+    d.className = 'level'; d.open = !!openLevels[l]; d.addEventListener('toggle', function () { openLevels[l] = d.open; }); ul.className = 'words';
+    d.innerHTML = '<summary><span>' + (l ? 'HSK ' + l : L('Ngoài HSK', 'Not in HSK')) + '</span><span class="n">' + items.length + ' ' + L('từ', items.length === 1 ? 'word' : 'words') + '</span><span class="chev" aria-hidden="true">▾</span></summary>';
+    items.forEach(function (w) {
+      var li = document.createElement('li'), b = document.createElement('button'), ok = canWrite(w.han); b.type = 'button'; b.disabled = !ok; b.wid = w.id;
+      b.innerHTML = '<span class="wp">' + esc(w.py || '…') + (w.own ? '<span class="mine">' + L('mới', 'new') + '</span>' : '') + '</span><span class="wm">' + esc(LANG === 'en' ? w.en || w.vi : w.vi || w.en) + (ok ? '' : L(' (chưa có dữ liệu nét)', ' (no stroke data yet)')) + '</span>';
+      b.addEventListener('click', function () { clearTimeout(typeT); qEl.value = ''; $('sug').innerHTML = ''; msg(''); lockOn({ id: w.id, han: w.han, py: w.py, vi: w.vi, en: w.en }, 'blind', true); scrollTo(0, 0); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    d.appendChild(ul); box.appendChild(d);
+  });
+  markCurrent();
+}
+function markCurrent() { Array.prototype.forEach.call(document.querySelectorAll('.words button'), function (b) { if (word && word.id === b.wid) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
+$('listRetry').addEventListener('click', loadDeck);
+addEventListener('pageshow', function (e) { if (e.persisted) loadDeck(); });
+addEventListener('storage', function (e) { if (e.key === STORE_KEY || e.key === null) buildList(); });
+
 /* ---------- Buttons ---------- */
 $('bUndo').addEventListener('click', function () { var c = cur(); c.s.pop(); bad = null; if (!word && c.res) { free = null; cells.forEach(function (x) { x.res = null; }); } c.res = null; c.done = false; tip(''); refresh(); });
 $('bClear').addEventListener('click', function () { bad = null; tip('');
@@ -416,12 +467,12 @@ function applyLang() {
     });
   });
   each('.langsw button', function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
-  if (qEl.value.trim() && dict && !word) suggest(); refresh();
+  if (qEl.value.trim() && dict && !word) suggest(); buildList(); refresh();
 }
 each('.langsw button', function (b) { b.addEventListener('click', function () { LANG = b.getAttribute('data-lang'); try { localStorage.setItem('harry-lang', LANG); } catch (e) {} tip(''); applyLang(); }); });
 if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', function () { refresh(); }); }
 if (window.ResizeObserver) new ResizeObserver(fit).observe(pad); else addEventListener('resize', fit);
-applyLang(); fit();
-loadAll().then(function () { var h = ''; try { h = han(decodeURIComponent(location.hash.slice(1))).join(''); } catch (e) {} if (h && Array.from(h).length <= 8 && Array.from(h).every(function (c) { return model.by[c]; })) lockOn(entry(h)); else refresh(); }).catch(function () {});
+applyLang(); fit(); loadDeck();
+loadAll().then(function () { buildList(); if (word && !canWrite(word.han)) exit(); var h = ''; try { h = han(decodeURIComponent(location.hash.slice(1))).join(''); } catch (e) {} if (h && Array.from(h).length <= 8 && Array.from(h).every(function (c) { return model.by[c]; })) lockOn(entry(h)); else refresh(); }).catch(function () {});
 window.__write = { state: function () { return { word: word && word.han, mode: mode, at: at, cells: cells, free: free }; }, judge: judge, search: search, model: function () { return model; }, home: HOME };
 })();
