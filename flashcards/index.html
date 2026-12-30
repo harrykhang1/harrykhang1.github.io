@@ -90,6 +90,7 @@ header p { margin: 0; color: var(--muted); }
 .ask { font-size: clamp(1rem, 4.4vw, 1.2rem); color: var(--muted); text-align: center; max-width: 24ch; text-wrap: balance; line-height: 1.35; }
 .card.is-gram.flipped { aspect-ratio: auto; max-height: none; height: auto; }
 .card.is-gram.flipped .back-face { position: relative; inset: auto; min-height: min(62vh, 420px); overflow: visible; justify-content: flex-start; padding: 46px 14px 16px; }
+.card.is-gram .front-face .han { font-size: clamp(3.4rem, 22vw, 7rem); }
 .gname { font-size: clamp(1.25rem, 5.6vw, 1.5rem); font-weight: 700; line-height: 1.25; text-align: center; }
 .gram { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
 .gram li { border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 14px; line-height: 1.35; }
@@ -215,10 +216,11 @@ header p { margin: 0; color: var(--muted); }
 .auto-fit .gram li { padding: .45em .9em; border-radius: .9em; }
 .auto-fit .gram .gw, .auto-fit .gram .gm { font-size: .85em; }
 .auto-fit .gram .gp, .auto-fit .gram .gy { font-size: .95em; }
-.auto-fit .gram .gh { font-size: 1.2em; }
+.auto-fit .gram .gh { font-size: 1.2em; white-space: nowrap; }
+.auto-fit .gname, .auto-fit .gram, .auto-fit .gnote { color: var(--ink); }
 .auto-fit .gram .gx { gap: .35em 1.4em; margin-top: .2em; }
 .auto-fit .gnote { font-size: .075em; }
-@media (orientation: landscape) { .auto-fit .gram { flex-direction: row; justify-content: center; max-width: none; } .auto-fit .gram li { flex: 0 1 auto; min-width: 0; } }
+@media (orientation: landscape) { .auto-fit .gram { flex-direction: row; justify-content: center; max-width: none; } .auto-fit .gram li { flex: 0 1 auto; } }
 .auto-bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0 0; flex: none; }
 .auto-bar i { display: block; height: 100%; width: 0; background: var(--red); }
 .auto-ctl { display: flex; justify-content: center; gap: 10px; }
@@ -569,7 +571,7 @@ var BUILTIN = [
     ] },
   { hsk: 1, rule: true, han: '一本书', gram: true, title: 'Lượng từ trong', titleEn: 'The measure word in', name: 'Lượng từ', nameEn: 'Measure words',
     sum: 'số hoặc 这/那 + lượng từ + danh từ', sumEn: 'number or 这/那 + measure word + noun', ask: 'Lượng từ đứng ở đâu?', askEn: 'Where does the measure word go?',
-    note: '一 đổi thanh khi nói: yì běn, yì zhāng, nhưng yí gè.', noteEn: '一 changes tone in speech: yì běn, yì zhāng, but yí gè.',
+    note: 'Khi nói, yī đổi thanh: yì běn, yì zhāng, nhưng yí gè.', noteEn: 'In speech, yī changes tone: yì běn, yì zhāng, but yí gè.',
     pts: [
       ['Đếm', 'Counting', 'Số đếm + Lượng từ + Danh từ', 'Number + Measure word + Noun', [
         ['一个名字', 'yí gè míngzi', 'một cái tên', 'a name'],

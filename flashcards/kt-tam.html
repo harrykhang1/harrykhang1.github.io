@@ -2,7 +2,10 @@
 <script>
 var m=new URLSearchParams(location.search).get('m')||'back',o=document.getElementById('o');
 var S={back:[390,760],front:[390,760],port:[390,664],land:[844,390],landf:[844,390],small:[375,560]}[m];
-for(let k=0;k<8;k++){let f=document.createElement('iframe');f.width=S[0];f.height=S[1];f.src='./?t='+Date.now();document.body.appendChild(f);
+if(m=='snd'){fetch('./').then(r=>r.text()).then(t=>{var A=/var AUDIO = "([^"]+)"/.exec(t)[1].split('|');Promise.all(A.map(h=>new Promise(z=>{var a=new Audio('audio/'+encodeURIComponent(h)+'.mp3');a.onloadedmetadata=()=>z(h+' '+a.duration.toFixed(2));a.onerror=()=>z(h+' LOI')}))).then(x=>{o.textContent+=x.length+' tieng: '+x.join(', ')+'\n';
+ var f=document.createElement('iframe');f.width=390;f.height=760;f.src='../viet-chu/';document.body.appendChild(f);f.onload=()=>setTimeout(()=>{var L=[...f.contentDocument.querySelectorAll('.words button')];o.textContent+='viet-chu '+L.length+': '+L.slice(-18).map(b=>b.textContent+(b.disabled?' [tat]':'')).join(' | ')+'\n';
+ var g=document.createElement('iframe');g.width=800;g.height=760;g.src='../radicals/';document.body.appendChild(g);g.onload=()=>setTimeout(()=>{o.textContent+='radicals: '+g.contentDocument.getElementById('seenText').textContent+' XONG'},4000)},9000)})})}
+else for(let k=0;k<8;k++){let f=document.createElement('iframe');f.width=S[0];f.height=S[1];f.src='./?t='+Date.now();document.body.appendChild(f);
 f.onload=function(){setTimeout(function(){var w=f.contentWindow,d=w.document,i=w.eval("WORDS.map((x,i)=>x.rule?i:-1).filter(i=>i>=0)")[k];w.eval('jumpTo('+i+')');
  if(m=='front')w.eval("card.classList.remove('flipped')");
  if(m!='back'&&m!='front'&&m!='small'){w.eval("auto.hidden=false;document.getElementById('autoSetup').hidden=true;document.getElementById('autoRun').hidden=false;A.apos=pos;A.side='"+(m=='landf'?'front':'back')+"';showAutoCard()");}
