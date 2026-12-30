@@ -86,6 +86,22 @@ header p { margin: 0; color: var(--muted); }
 .rules .ex { color: var(--muted); font-size: clamp(.85rem, 3.6vw, .95rem); line-height: 1.35; }
 .back-face.is-rule { justify-content: center; padding: 44px 16px 16px; overflow-y: auto; }
 .back-face.is-rule .han { font-size: clamp(2rem, 10vw, 3rem); }
+/* Grammar cards: the turned card grows with its text, so nothing has to scroll inside it. */
+.ask { font-size: clamp(1rem, 4.4vw, 1.2rem); color: var(--muted); text-align: center; max-width: 24ch; text-wrap: balance; line-height: 1.35; }
+.card.is-gram.flipped { aspect-ratio: auto; max-height: none; height: auto; }
+.card.is-gram.flipped .back-face { position: relative; inset: auto; min-height: min(62vh, 420px); overflow: visible; justify-content: flex-start; padding: 46px 14px 16px; }
+.gname { font-size: clamp(1.25rem, 5.6vw, 1.5rem); font-weight: 700; line-height: 1.25; text-align: center; }
+.gram { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.gram li { border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 14px; line-height: 1.35; }
+.gram .gw { color: var(--muted); font-size: .9375rem; }
+.gram .gp { font-weight: 700; font-size: 1.0625rem; }
+.gram .gx { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 6px; }
+.gram .gx > div { max-width: 100%; }
+.gram .gh { display: block; font-family: var(--font-han); font-weight: 700; font-size: 1.3125rem; line-height: 1.3; }
+.gram .gy { display: block; font-size: 1rem; }
+.gram .gm { display: block; color: var(--muted); font-size: .9375rem; }
+.gnote { font-size: .9375rem; line-height: 1.4; text-align: center; margin: 0; max-width: 34em; }
+.words .gtag { font-weight: 500; font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; }
 .rule { width: 48px; height: 3px; border-radius: 2px; background: var(--red-soft); }
 
 /* Controls */
@@ -192,6 +208,17 @@ header p { margin: 0; color: var(--muted); }
 .auto-fit .rules .say { font-size: 1.6em; }
 .auto-fit .rules .when { font-size: 1em; }
 .auto-fit .rules .ex { font-size: .9em; }
+.auto-fit .ask { font-size: .13em; max-width: 24em; }
+.back .auto-fit.is-gram { gap: .06em; }
+.auto-fit .gname { font-size: .12em; }
+.auto-fit .gram { font-size: .085em; gap: .5em; max-width: 34em; }
+.auto-fit .gram li { padding: .45em .9em; border-radius: .9em; }
+.auto-fit .gram .gw, .auto-fit .gram .gm { font-size: .85em; }
+.auto-fit .gram .gp, .auto-fit .gram .gy { font-size: .95em; }
+.auto-fit .gram .gh { font-size: 1.2em; }
+.auto-fit .gram .gx { gap: .35em 1.4em; margin-top: .2em; }
+.auto-fit .gnote { font-size: .075em; }
+@media (orientation: landscape) { .auto-fit .gram { flex-direction: row; justify-content: center; max-width: none; } .auto-fit .gram li { flex: 0 1 auto; min-width: 0; } }
 .auto-bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0 0; flex: none; }
 .auto-bar i { display: block; height: 100%; width: 0; background: var(--red); }
 .auto-ctl { display: flex; justify-content: center; gap: 10px; }
@@ -312,6 +339,7 @@ header p { margin: 0; color: var(--muted); }
         <span class="corner" data-en="Characters">Hán tự</span>
         <div class="ftitle" id="fTitle" hidden></div>
         <div class="han" id="fHan" lang="zh-Hans"></div>
+        <div class="ask" id="fAsk" hidden></div>
         <span class="hint" data-en="Tap to flip">Chạm để lật</span>
       </div>
       <div class="face back-face">
@@ -321,6 +349,7 @@ header p { margin: 0; color: var(--muted); }
         <div class="rule"></div>
         <div class="meaning" id="bMeaning"></div>
         <ol class="rules" id="bRules" hidden></ol>
+        <div id="bGram" style="display:contents" hidden></div>
         <span class="listen" id="listen" role="button" tabindex="0" aria-label="Nghe phát âm" data-en-label="Listen"><span aria-hidden="true">🔊</span> <span data-en="Listen">Nghe</span></span>
       </div>
     </button>
@@ -408,7 +437,7 @@ header p { margin: 0; color: var(--muted); }
         <p class="st-note" id="syncRow" hidden><span id="syncText"></span> <button type="button" class="linkbtn" id="syncBtn"></button></p>
       </div>
     </details>
-    <p class="credit">Thứ tự nét và hoạt ảnh: Hanzi Writer (MIT), dữ liệu Make Me a Hanzi (Arphic Public License). Từ điển tra từ: <a href="https://cc-cedict.org/">CC-CEDICT</a> (CC BY-SA 4.0, đã rút gọn nghĩa), xếp theo độ thông dụng từ <a href="https://github.com/fxsjy/jieba">jieba</a> (MIT). Cấp HSK: danh sách HSK 2.0 (cấp 1–6) từ <a href="https://github.com/drkameleon/complete-hsk-vocabulary">Complete HSK Vocabulary</a> (MIT). Giọng đọc: <a href="https://github.com/hugolpz/audio-cmn/">Audio-CMN</a> (2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, theo giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Các từ 你好, 不客气, 中国, 越南, 李月, 韩国, 英国, 日本, 加拿大, 法国 được ghép từ âm tiết trong bộ này (đã cắt khoảng lặng); bản ghép cũng chia sẻ theo CC BY-SA 4.0. Từ bạn tự thêm dùng giọng đọc của máy.</p>
+    <p class="credit">Thứ tự nét và hoạt ảnh: Hanzi Writer (MIT), dữ liệu Make Me a Hanzi (Arphic Public License). Từ điển tra từ: <a href="https://cc-cedict.org/">CC-CEDICT</a> (CC BY-SA 4.0, đã rút gọn nghĩa), xếp theo độ thông dụng từ <a href="https://github.com/fxsjy/jieba">jieba</a> (MIT). Cấp HSK: danh sách HSK 2.0 (cấp 1–6) từ <a href="https://github.com/drkameleon/complete-hsk-vocabulary">Complete HSK Vocabulary</a> (MIT). Giọng đọc: <a href="https://github.com/hugolpz/audio-cmn/">Audio-CMN</a> (2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, theo giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Các từ 你好, 不客气, 中国, 越南, 李月, 韩国, 英国, 日本, 加拿大, 法国 được ghép từ âm tiết trong bộ này (đã cắt khoảng lặng); bản ghép cũng chia sẻ theo CC BY-SA 4.0. 了 được cắt từ 对了. Từ bạn tự thêm và thẻ ngữ pháp dùng giọng đọc của máy.</p>
   </section>
 </main>
 
@@ -493,12 +522,108 @@ var BUILTIN = [
   { hsk: 1, han: '个',     pinyin: 'gè',         vi: 'lượng từ: cái, con, quả',     en: 'general measure word' },
   { hsk: 1, han: '书',     pinyin: 'shū',        vi: 'sách',                        en: 'book' },
 
+  /* HSK1 Bài 5: 她女儿今年二十岁 */
+  { hsk: 1, han: '家',     pinyin: 'jiā',        vi: 'nhà, gia đình',               en: 'home, family' },
+  { hsk: 1, han: '女儿',   pinyin: "nǚ'ér",      vi: 'con gái',                     en: 'daughter' },
+  { hsk: 1, han: '儿子',   pinyin: 'érzi',       vi: 'con trai',                    en: 'son' },
+  { hsk: 1, han: '今年',   pinyin: 'jīnnián',    vi: 'năm nay',                     en: 'this year' },
+  { hsk: 1, han: '岁',     pinyin: 'suì',        vi: 'lượng từ: tuổi',              en: 'years old' },
+  { hsk: 1, han: '年纪',   pinyin: 'niánjì',     vi: 'tuổi, tuổi tác',              en: 'age' },
+  { hsk: 1, han: '有',     pinyin: 'yǒu',        vi: 'có',                          en: 'to have, there is' },
+  { hsk: 1, han: '没有',   pinyin: 'méiyǒu',     vi: 'không có',                    en: 'to not have' },
+  { hsk: 1, han: '几',     pinyin: 'jǐ',         vi: 'mấy, bao nhiêu',              en: 'how many (a small number)' },
+  { hsk: 1, han: '口',     pinyin: 'kǒu',        vi: 'lượng từ: dùng cho người trong nhà', en: 'measure word for people in a family' },
+  { hsk: 1, han: '多',     pinyin: 'duō',        vi: 'phó từ chỉ mức độ: bao nhiêu', en: 'adverb of degree: how (old, big…)' },
+  { hsk: 1, han: '大',     pinyin: 'dà',         vi: 'lớn, to, rộng',               en: 'big' },
+  { hsk: 1, han: '了',     pinyin: 'le',         vi: 'trợ từ: chỉ sự thay đổi hoặc tình huống mới', en: 'particle: a change or a new situation' },
+  { hsk: 1, han: '张',     pinyin: 'zhāng',      vi: 'lượng từ: dùng cho bàn',      en: 'measure word for tables' },
+  { hsk: 1, han: '桌子',   pinyin: 'zhuōzi',     vi: 'cái bàn',                     en: 'table, desk' },
+
   /* A rule card: the front shows a title over a big character, the back lists the rules. */
   { hsk: 1, rule: true, han: '不', title: 'Biến điệu của', titleEn: 'Tone changes of',
     rules: [
       { when: 'Trước thanh 1, 2, 3', whenEn: 'Before tones 1, 2, 3', say: 'bù', ex: 'bù chī · bù míngbai · bù hǎokàn' },
       { when: 'Trước thanh 4',       whenEn: 'Before tone 4',        say: 'bú', ex: 'bú kàn · bú qù · bú shìhé' },
       { when: 'Giữa cụm 3 âm tiết',  whenEn: 'In the middle of 3 syllables', say: 'bu', ex: 'hǎo bu hǎo · qù bu qù · xǐ bu xǐhuan' }
+    ] },
+
+  /* Grammar cards (HSK1 Bài 5). The front asks, the back shows each pattern with examples. id: 'b:rule:' + han, so han must be unique among rule cards.
+     pts: [name, name in English, pattern, pattern in English, examples]; an example: [characters, pinyin, Vietnamese, English]. */
+  { hsk: 1, rule: true, han: '有', gram: true, title: 'Câu chữ', titleEn: 'Sentences with', name: 'Câu chữ 有', nameEn: 'Sentences with 有',
+    sum: 'khẳng định, phủ định, hỏi', sumEn: 'statement, negative, question', ask: 'Nói có, không có, và hỏi “có … không?”', askEn: 'Say you have, don’t have, and ask',
+    pts: [
+      ['Khẳng định', 'Statement', 'Chủ ngữ + 有 + Danh từ', 'Subject + 有 + Noun', [
+        ['我有一个女儿。', 'Wǒ yǒu yí gè nǚ\'ér.', 'Tôi có một con gái.', 'I have a daughter.']]],
+      ['Phủ định', 'Negative', 'Chủ ngữ + 没有 + Danh từ', 'Subject + 没有 + Noun', [
+        ['我没有女儿。', 'Wǒ méiyǒu nǚ\'ér.', 'Tôi không có con gái.', 'I don’t have a daughter.']]],
+      ['Hỏi', 'Question', 'Chủ ngữ + 有 + Danh từ + 吗？', 'Subject + 有 + Noun + 吗？', [
+        ['你有女儿吗？', 'Nǐ yǒu nǚ\'ér ma?', 'Bạn có con gái không?', 'Do you have a daughter?']]]
+    ] },
+  { hsk: 1, rule: true, han: '几', gram: true, title: 'Hỏi số lượng với', titleEn: 'Asking how many with', name: 'Hỏi số lượng với 几', nameEn: 'Asking how many with 几',
+    sum: 'mấy, thường dưới 10', sumEn: 'how many, usually under 10', ask: 'Câu trả lời thường là số nào? Đặt câu thế nào?', askEn: 'What size of answer? How is the sentence built?',
+    pts: [
+      ['Khi câu trả lời thường dưới 10', 'When the answer is usually under 10', '几 + Lượng từ + Danh từ', '几 + Measure word + Noun', [
+        ['你有几个汉语老师？', 'Nǐ yǒu jǐ gè Hànyǔ lǎoshī?', 'Bạn có mấy giáo viên tiếng Trung?', 'How many Chinese teachers do you have?'],
+        ['李老师家有几口人？', 'Lǐ lǎoshī jiā yǒu jǐ kǒu rén?', 'Nhà giáo viên Lý có mấy người?', 'How many people are in Teacher Li’s family?'],
+        ['你有几本书？', 'Nǐ yǒu jǐ běn shū?', 'Bạn có mấy quyển sách?', 'How many books do you have?']]]
+    ] },
+  { hsk: 1, rule: true, han: '一本书', gram: true, title: 'Lượng từ trong', titleEn: 'The measure word in', name: 'Lượng từ', nameEn: 'Measure words',
+    sum: 'số hoặc 这/那 + lượng từ + danh từ', sumEn: 'number or 这/那 + measure word + noun', ask: 'Lượng từ đứng ở đâu?', askEn: 'Where does the measure word go?',
+    note: '一 đổi thanh khi nói: yì běn, yì zhāng, nhưng yí gè.', noteEn: '一 changes tone in speech: yì běn, yì zhāng, but yí gè.',
+    pts: [
+      ['Đếm', 'Counting', 'Số đếm + Lượng từ + Danh từ', 'Number + Measure word + Noun', [
+        ['一个名字', 'yí gè míngzi', 'một cái tên', 'a name'],
+        ['一本书', 'yì běn shū', 'một quyển sách', 'a book'],
+        ['一张桌子', 'yì zhāng zhuōzi', 'một cái bàn', 'a table']]],
+      ['Này, kia', 'This, that', '这/那 + Lượng từ + Danh từ', '这/那 + Measure word + Noun', [
+        ['这本书', 'zhè běn shū', 'quyển sách này', 'this book'],
+        ['那个人是我妈妈。', 'Nà gè rén shì wǒ māma.', 'Người kia là mẹ tôi.', 'That person is my mother.']]]
+    ] },
+  { hsk: 1, rule: true, han: '了', gram: true, title: 'Ở cuối câu có', titleEn: 'At the end of a sentence:', name: '了 cuối câu', nameEn: '了 at the end of a sentence',
+    sum: 'việc đã xảy ra, tình hình thay đổi', sumEn: 'something happened, or things changed', ask: 'Dùng trong hai trường hợp nào?', askEn: 'Which two uses?',
+    pts: [
+      ['Việc đã xảy ra', 'It has happened', 'Câu + 了', 'Sentence + 了', [
+        ['我叫他了。', 'Wǒ jiào tā le.', 'Tôi gọi anh ấy rồi.', 'I called him.']]],
+      ['Tình hình thay đổi', 'The situation changed', 'Câu + 了', 'Sentence + 了', [
+        ['李老师50岁了。', 'Lǐ lǎoshī wǔshí suì le.', 'Giáo viên Lý 50 tuổi rồi.', 'Teacher Li is 50 now.'],
+        ['我朋友的女儿四岁了。', 'Wǒ péngyou de nǚ\'ér sì suì le.', 'Con gái của bạn tôi bốn tuổi rồi.', 'My friend’s daughter is four now.']]]
+    ] },
+  { hsk: 1, rule: true, han: '岁', gram: true, title: 'Cách hỏi tuổi', titleEn: 'Asking someone’s age', name: 'Cách hỏi tuổi', nameEn: 'Asking someone’s age',
+    sum: 'em nhỏ, chung chung, người lớn tuổi', sumEn: 'a child, anyone, an older person', ask: 'Hỏi em nhỏ, hỏi chung và hỏi người lớn tuổi thế nào?', askEn: 'How do you ask a child, anyone, an older person?',
+    pts: [
+      ['Em nhỏ dưới 10 tuổi', 'A child under 10', '几岁了？', '几岁了？', [
+        ['你几岁了？', 'Nǐ jǐ suì le?', 'Em mấy tuổi rồi?', 'How old are you?']]],
+      ['Hỏi chung chung', 'Anyone', '多大了？', '多大了？', [
+        ['你多大了？', 'Nǐ duō dà le?', 'Bạn bao nhiêu tuổi rồi?', 'How old are you?']]],
+      ['Người lớn tuổi', 'An older person', '多大年纪了？', '多大年纪了？', [
+        ['你妈妈多大年纪了？', 'Nǐ māma duō dà niánjì le?', 'Mẹ bạn bao nhiêu tuổi rồi?', 'How old is your mother?']]],
+      ['Trả lời', 'Answer', 'Số + 岁 (了)', 'Number + 岁 (了)', [
+        ['她女儿今年二十岁。', 'Tā nǚ\'ér jīnnián èrshí suì.', 'Con gái cô ấy năm nay hai mươi tuổi.', 'Her daughter is twenty this year.']]]
+    ] },
+  { hsk: 1, rule: true, han: '九十九', gram: true, title: 'Số dưới 100', titleEn: 'Numbers under 100', name: 'Số dưới 100', nameEn: 'Numbers under 100',
+    sum: 'cách ghép số với 十', sumEn: 'building numbers with 十', ask: 'Số này là bao nhiêu? Ghép thế nào?', askEn: 'Which number is this? How is it built?',
+    pts: [
+      ['0 đến 10', '0 to 10', '', '', [
+        ['零 一 二 三 四 五', 'líng yī èr sān sì wǔ', '0 1 2 3 4 5', '0 1 2 3 4 5'],
+        ['六 七 八 九 十', 'liù qī bā jiǔ shí', '6 7 8 9 10', '6 7 8 9 10']]],
+      ['11 đến 19', '11 to 19', '十 + số', '十 + digit', [
+        ['十一', 'shíyī', '11', '11'],
+        ['十九', 'shíjiǔ', '19', '19']]],
+      ['20, 30 … 90', '20, 30 … 90', 'số + 十', 'digit + 十', [
+        ['二十', 'èrshí', '20', '20']]],
+      ['21 đến 99', '21 to 99', 'số + 十 + số', 'digit + 十 + digit', [
+        ['二十五', 'èrshíwǔ', '25', '25'],
+        ['六十四', 'liùshísì', '64', '64'],
+        ['九十九', 'jiǔshíjiǔ', '99', '99']]]
+    ] },
+  { hsk: 1, rule: true, han: '李月', gram: true, title: 'Họ tên và xưng hô', titleEn: 'Names and forms of address', name: 'Họ tên người Trung Quốc', nameEn: 'Chinese names',
+    sum: 'họ đứng trước; họ + nghề nghiệp', sumEn: 'surname first; surname + job', ask: 'Đâu là họ? Gọi theo nghề nghiệp thế nào?', askEn: 'Which part is the surname? How do you address someone by job?',
+    pts: [
+      ['Họ tên', 'Full name', 'Họ + Tên', 'Surname + Given name', [
+        ['李月', 'Lǐ Yuè', 'họ Lý, tên Nguyệt', 'surname Li, given name Yue']]],
+      ['Xưng hô', 'Forms of address', 'Họ + Nghề nghiệp', 'Surname + Job', [
+        ['李老师', 'Lǐ lǎoshī', 'giáo viên Lý', 'Teacher Li'],
+        ['阮医生', 'Ruǎn yīshēng', 'bác sĩ Nguyễn', 'Doctor Nguyen']]]
     ] }
 ];
 
@@ -602,6 +727,25 @@ function rebuildDeck(keepId) {
 var card = document.getElementById('card');
 var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
 
+/* The back of a grammar card, used on the card itself and in Tự chạy. */
+function gramParts(w) {
+  function el(tag, cls, text, lang) { var e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; if (lang) e.lang = lang; return e; }
+  var ol = el('ol', 'gram');
+  w.pts.forEach(function (p) {
+    var li = el('li', ''), gx = el('div', 'gx');
+    li.appendChild(el('div', 'gw', L(p[0], p[1])));
+    if (p[2]) li.appendChild(el('div', 'gp', L(p[2], p[3])));
+    p[4].forEach(function (x) {
+      var d = el('div', '');
+      d.appendChild(el('span', 'gh', x[0], 'zh-Hans')); d.appendChild(el('span', 'gy', x[1], 'zh-Latn')); d.appendChild(el('span', 'gm', L(x[2], x[3])));
+      gx.appendChild(d);
+    });
+    li.appendChild(gx); ol.appendChild(li);
+  });
+  var out = [el('div', 'gname', L(w.name, w.nameEn)), ol];
+  if (w.note) out.push(el('p', 'gnote', L(w.note, w.noteEn)));
+  return out;
+}
 function render() {
   var w = WORDS[order[pos]];
   if (w && w.id !== lastViewId) { lastViewId = w.id; viewSeq++; }
@@ -613,19 +757,24 @@ function render() {
     document.getElementById('count').textContent = '0 / 0'; prevBtn.disabled = nextBtn.disabled = true;
     study.hidden = true; return;
   }
-  var isRule = !!w.rule;
+  var isRule = !!w.rule, isGram = !!w.gram;
+  var fAsk = document.getElementById('fAsk'), bGram = document.getElementById('bGram');
+  card.classList.toggle('is-gram', isGram);
+  fAsk.hidden = !isGram; fAsk.textContent = isGram ? L(w.ask, w.askEn) : '';
+  bGram.innerHTML = ''; bGram.hidden = !isGram; document.getElementById('bHan').hidden = isGram;
   var fTitle = document.getElementById('fTitle'), bRules = document.getElementById('bRules');
   var bPinyin = document.getElementById('bPinyin'), bMeaning = document.getElementById('bMeaning');
   document.getElementById('fHan').textContent = w.han;
   document.getElementById('bHan').textContent = w.han;
-  fTitle.hidden = !isRule; bRules.hidden = !isRule;
+  fTitle.hidden = !isRule; bRules.hidden = !isRule || isGram;
   bPinyin.hidden = isRule; bMeaning.hidden = isRule;
   document.querySelector('.rule').hidden = isRule;
   document.querySelector('.back-face').classList.toggle('is-rule', isRule);
   if (isRule) {
     fTitle.textContent = LANG === 'en' ? w.titleEn : w.title;
     bRules.innerHTML = '';
-    w.rules.forEach(function (r) {
+    if (isGram) gramParts(w).forEach(function (el) { bGram.appendChild(el); });
+    else w.rules.forEach(function (r) {
       var li = document.createElement('li');
       var say = document.createElement('span'); say.className = 'say'; say.textContent = r.say;
       var when = document.createElement('span'); when.className = 'when'; when.textContent = LANG === 'en' ? r.whenEn : r.when;
@@ -793,13 +942,14 @@ function buildList() {
       var h = document.createElement('span'); h.className = 'wh'; h.lang = 'zh-Hans'; h.textContent = w.han;
       var py = document.createElement('span'); py.className = 'wp';
       var m = document.createElement('span'); m.className = 'wm';
-      if (w.rule) { py.textContent = w.rules.map(function (r) { return r.say; }).join(' / '); m.textContent = (L(w.title, w.titleEn)) + ' ' + w.han; }
+      if (w.gram) { py.textContent = L(w.name, w.nameEn); m.textContent = L(w.sum, w.sumEn); var gt = document.createElement('span'); gt.className = 'gtag'; gt.textContent = L('ngữ pháp', 'grammar'); py.appendChild(gt); }
+      else if (w.rule) { py.textContent = w.rules.map(function (r) { return r.say; }).join(' / '); m.textContent = (L(w.title, w.titleEn)) + ' ' + w.han; }
       else { py.textContent = w.pinyin; m.textContent = L(w.vi, w.en); }
       if (w.id.indexOf('u:') === 0) { var tag = document.createElement('span'); tag.className = 'mine'; tag.textContent = L('mới', 'new'); py.appendChild(tag); }
       b.appendChild(h); b.appendChild(py); b.appendChild(m);
       b.addEventListener('click', function () { jumpTo(i); });
       var del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '×';
-      del.setAttribute('aria-label', L('Xoá ', 'Delete ') + w.han);
+      del.setAttribute('aria-label', L('Xoá ', 'Delete ') + (w.gram ? L('thẻ ngữ pháp ', 'grammar card ') + w.han : w.han));
       var armT = null;
       del.addEventListener('click', function () {
         if (!del.classList.contains('arm')) {
@@ -829,7 +979,8 @@ function deleteWord(w) {
   saveStore();
   var cur = WORDS[order[pos]];
   rebuildDeck(cur && cur.id !== w.id ? cur.id : null);
-  toast(L('Đã xoá ' + w.han, 'Deleted ' + w.han));
+  var nm = w.gram ? L('thẻ ', 'card ') + L(w.name, w.nameEn) : w.han;
+  toast(L('Đã xoá ', 'Deleted ') + nm);
 }
 document.getElementById('restoreBtn').addEventListener('click', function () { store.hidden = []; saveStore(); rebuildDeck(); toast(L('Đã hiện lại các thẻ có sẵn', 'Built-in cards are back')); });
 var toastT = null;
@@ -915,12 +1066,12 @@ function zhVoice() {
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 /* Human recordings from Audio-CMN (CC BY-SA 4.0), one file per word in audio/. Words with no recording,
-   such as ones you add yourself, use the browser's voice. */
-var AUDIO = "不|不客气|中国|人|什么|你好|再见|军人|农民|加拿大|医生|叫|名字|吗|商人|学生|对不起|工人|您|我|我们|日本|是|李月|没关系|法国|美国|老师|职员|英国|谢谢|越南|这|那|韩国|朋友|同学|她|他|谁|哪|汉语|呢|的|本|个|书".split('|');
+   such as ones you add yourself, use the browser's voice. So do grammar cards, which read out all their examples. */
+var AUDIO = "不|不客气|中国|人|什么|你好|再见|军人|农民|加拿大|医生|叫|名字|吗|商人|学生|对不起|工人|您|我|我们|日本|是|李月|没关系|法国|美国|老师|职员|英国|谢谢|越南|这|那|韩国|朋友|同学|她|他|谁|哪|汉语|呢|的|本|个|书|家|女儿|儿子|今年|岁|年纪|有|没有|几|口|多|大|了|张|桌子".split('|');
 var player = null;
 function speakCurrent() {
   var w = WORDS[order[pos]]; if (!w) return;
-  if (AUDIO.indexOf(w.han) >= 0) {
+  if (!w.gram && AUDIO.indexOf(w.han) >= 0) {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (player) { player.pause(); }
     player = new Audio('audio/' + encodeURIComponent(w.han) + '.mp3');
@@ -935,7 +1086,7 @@ function speakCurrent() {
 function speakTTS(w) {
   if (!('speechSynthesis' in window)) { toast(L('Trình duyệt này không đọc được tiếng Trung', "This browser can't read Chinese aloud")); return; }
   speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(w.han); u.lang = 'zh-CN'; u.rate = 0.8;
+  var u = new SpeechSynthesisUtterance(w.gram ? w.pts.map(function (p) { return p[4].map(function (x) { return x[0].replace(/ /g, '，'); }).join('。'); }).join('。').replace(/([。？])。/g, '$1') : w.han); u.lang = 'zh-CN'; u.rate = 0.8;
   var v = zhVoice(); if (v) u.voice = v;
   u.onstart = function () { listenBtn.classList.add('playing'); };
   u.onend = u.onerror = function () { listenBtn.classList.remove('playing'); };
@@ -1079,7 +1230,7 @@ document.addEventListener('visibilitychange', function () { if (A.running && doc
 function showAutoCard() {
   var w = WORDS[order[A.apos]];
   autoMain.innerHTML = ''; autoMain.className = 'auto-main' + (A.side === 'back' ? ' back' : '');
-  var fit = document.createElement('div'); fit.className = 'auto-fit' + (w && w.rule ? ' is-rule' : ''); autoMain.appendChild(fit);
+  var fit = document.createElement('div'); fit.className = 'auto-fit' + (w && w.gram ? ' is-gram' : w && w.rule ? ' is-rule' : ''); autoMain.appendChild(fit);
   document.getElementById('autoStage').textContent = A.side === 'front' ? L('Hán tự', 'Characters') : L('Đáp án', 'Answer');
   document.getElementById('autoCount').textContent = (A.apos + 1) + ' / ' + order.length;
   if (!w) return;
@@ -1087,6 +1238,9 @@ function showAutoCard() {
   if (A.side === 'front') {
     if (w.rule) add('ftitle', L(w.title, w.titleEn));
     add('han', w.han, 'zh-Hans');
+    if (w.gram) add('ask', L(w.ask, w.askEn));
+  } else if (w.gram) {
+    gramParts(w).forEach(function (el) { fit.appendChild(el); });
   } else {
     add('han', w.han, 'zh-Hans');
     if (w.rule) {
