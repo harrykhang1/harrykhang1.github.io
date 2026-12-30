@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Trang kiểm tra tạm</title><style>body{margin:0;display:flex;flex-wrap:wrap;gap:8px;background:#999}iframe{border:0;background:#fff}#o{width:100%;font:12px monospace;background:#fff;white-space:pre-wrap}</style><div id="o"></div>
+<script>
+var m=new URLSearchParams(location.search).get('m')||'back',o=document.getElementById('o');
+var S={back:[390,760],front:[390,760],port:[390,664],land:[844,390],landf:[844,390],small:[375,560]}[m];
+for(let k=0;k<8;k++){let f=document.createElement('iframe');f.width=S[0];f.height=S[1];f.src='./?t='+Date.now();document.body.appendChild(f);
+f.onload=function(){setTimeout(function(){var w=f.contentWindow,d=w.document,i=w.eval("WORDS.map((x,i)=>x.rule?i:-1).filter(i=>i>=0)")[k];w.eval('jumpTo('+i+')');
+ if(m=='front')w.eval("card.classList.remove('flipped')");
+ if(m!='back'&&m!='front'&&m!='small'){w.eval("auto.hidden=false;document.getElementById('autoSetup').hidden=true;document.getElementById('autoRun').hidden=false;A.apos=pos;A.side='"+(m=='landf'?'front':'back')+"';showAutoCard()");}
+ w.scrollTo(0,m=='back'||m=='small'?d.getElementById('card').getBoundingClientRect().top+w.scrollY-6:0);
+ setTimeout(function(){var g=d.querySelector(m=='back'||m=='small'?'#bGram .gh':'.auto-fit .gh'),b=d.getElementById('card').getBoundingClientRect(),bf=d.querySelector('.back-face');
+ o.textContent+=k+': card '+Math.round(b.height)+' gh '+(g?w.getComputedStyle(g).fontSize:'-')+' overflowX '+(bf.scrollWidth-bf.clientWidth)+' page '+(d.documentElement.scrollWidth-w.innerWidth)+' | ';},900);},1200);};}
+</script>
