@@ -102,7 +102,7 @@ function draw() {
   if (guided() && model && (m = model.by[target()])) {
     for (i = 0; i < m.n; i++) modelStroke(m, i, p, css(i === c.s.length ? '--next' : '--ghost'));
   } else if (c.res && c.res.j && c.res.j.m) {
-    m = c.res.j.m; p = placeOver(c.s, m); var j = c.res.j;
+    m = c.res.j.m; var j = c.res.j; /* the answer stands at its full standard size and place (p = HOME), so size and proportion can be compared */
     for (i = 0; i < m.n; i++) modelStroke(m, i, p, j.missing.indexOf(i) >= 0 ? css('--warn-line') : css('--ghost'));
   }
   cx.strokeStyle = css('--ink');
